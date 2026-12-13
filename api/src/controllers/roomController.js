@@ -3,7 +3,71 @@ const prisma = require('../utils/prisma');
 const ApiError = require('../utils/ApiError');
 const catchAsync = require('../utils/catchAsync');
 const { logAudit } = require('../utils/audit');
-const { emitRoomStatusChanged } = require('../sockets');
+const { emitRoomStatusChanged, emitRoomsUpdated } = require('../sockets');
+
+function formatPublicRoomType(rt) {
+  const rooms = Array.isArray(rt.rooms) ? rt.rooms : [];
+  const availableRoomsCount = rooms.filter((r) => r.status === 'READY' || r.status === 'INSPECTED').length;
+  return {
+    id: rt.id,
+    name: rt.name,
+    description: rt.description,
+    basePrice: Number(rt.basePrice),
+    usdBasePrice: rt.usdBasePrice != null ? Number(rt.usdBasePrice) : null,
+    maxCapacity: rt.maxCapacity,
+    bedType: rt.bedType,
+    sizeSqm: rt.sizeSqm,
+    amenities: rt.amenities || [],
+    images: rt.images || [],
+    sortOrder: rt.sortOrder,
+    totalRoomsCount: rooms.length,
+    availableRoomsCount,
+  };
+}
+
+// GET /api/public/rooms  (for portfolio & public booking pages)
+exports.getPublicRoomTypes = catchAsync(async (req, res) => {
+  const hotel = await prisma.hotel.findFirst({ select: { id: true } });
+  if (!hotel) throw new ApiError(404, 'Hotel not configured yet');
+
+  const roomTypes = await prisma.roomType.findMany({
+    where: { hotelId: hotel.id, isActive: true },
+    include: {
+      rooms: {
+        where: { isActive: true },
+        select: { id: true, status: true },
+      },
+    },
+    orderBy: { sortOrder: 'asc' },
+  });
+
+  res.json({ success: true, data: roomTypes.map(formatPublicRoomType) });
+});
+
+// GET /api/public/rooms/:id  (matches UUID or slugified room type name)
+exports.getPublicRoomTypeById = catchAsync(async (req, res) => {
+  const hotel = await prisma.hotel.findFirst({ select: { id: true } });
+  if (!hotel) throw new ApiError(404, 'Hotel not configured yet');
+
+  const roomTypes = await prisma.roomType.findMany({
+    where: { hotelId: hotel.id, isActive: true },
+    include: {
+      rooms: {
+        where: { isActive: true },
+        select: { id: true, status: true },
+      },
+    },
+  });
+
+  const target = String(req.params.id || '').toLowerCase().trim();
+  const match = roomTypes.find((rt) => {
+    const slug = rt.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return rt.id.toLowerCase() === target || slug === target;
+  });
+
+  if (!match) throw new ApiError(404, 'Room type not found');
+  res.json({ success: true, data: formatPublicRoomType(match) });
+});
 
 const createRoomSchema = z.object({
   roomTypeId: z.string().uuid(),
@@ -22,6 +86,7 @@ const createRoomTypeSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
   basePrice: z.number(),
+  usdBasePrice: z.number().positive().optional().nullable(),
   maxCapacity: z.number().int().min(1).default(2),
   bedType: z.string().optional(),
   sizeSqm: z.number().int().optional(),
@@ -65,6 +130,7 @@ exports.listRoomTypes = catchAsync(async (req, res) => {
     name: rt.name,
     description: rt.description,
     basePrice: rt.basePrice,
+    usdBasePrice: rt.usdBasePrice,
     maxCapacity: rt.maxCapacity,
     bedType: rt.bedType,
     sizeSqm: rt.sizeSqm,
@@ -104,6 +170,7 @@ exports.createRoom = catchAsync(async (req, res) => {
     include: { roomType: { select: { id: true, name: true } } },
   });
 
+  emitRoomsUpdated({ type: 'room:created', roomId: room.id });
   res.status(201).json({ success: true, data: room });
 });
 
@@ -130,6 +197,7 @@ exports.updateRoom = catchAsync(async (req, res) => {
     include: { roomType: { select: { id: true, name: true } } },
   });
 
+  emitRoomsUpdated({ type: 'room:updated', roomId: updated.id });
   res.json({ success: true, data: updated });
 });
 
@@ -162,6 +230,7 @@ exports.updateRoomStatus = catchAsync(async (req, res) => {
 
   // Emit real-time event
   emitRoomStatusChanged(updated);
+  emitRoomsUpdated({ type: 'room:status', roomId: updated.id });
 
   res.json({ success: true, data: updated });
 });
@@ -176,6 +245,7 @@ exports.createRoomType = catchAsync(async (req, res) => {
       name: body.name,
       description: body.description,
       basePrice: body.basePrice,
+      usdBasePrice: body.usdBasePrice ?? null,
       maxCapacity: body.maxCapacity,
       bedType: body.bedType,
       sizeSqm: body.sizeSqm,
@@ -184,6 +254,7 @@ exports.createRoomType = catchAsync(async (req, res) => {
     },
   });
 
+  emitRoomsUpdated({ type: 'room_type:created', roomTypeId: roomType.id });
   res.status(201).json({ success: true, data: roomType });
 });
 
@@ -202,5 +273,6 @@ exports.updateRoomType = catchAsync(async (req, res) => {
     data: body,
   });
 
+  emitRoomsUpdated({ type: 'room_type:updated', roomTypeId: updated.id });
   res.json({ success: true, data: updated });
 });

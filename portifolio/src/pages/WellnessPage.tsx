@@ -4,6 +4,7 @@ import { PageHero } from '../components/ui/PageHero';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { Button } from '../components/ui/Button';
 import { wellnessServices } from '../data/siteData';
+import { formatETB } from '../lib/api';
 
 const iconMap: Record<string, ReactNode> = {
   Sparkles: <Sparkles className="w-5 h-5 text-gold" />,
@@ -40,7 +41,7 @@ export default function WellnessPage() {
                     <div key={service.name} className="bg-surface border border-white/5 p-6 hover:border-gold/20 transition-colors duration-300">
                       <div className="flex items-start justify-between mb-3">
                         <h4 className="text-ivory text-base font-medium">{service.name}</h4>
-                        <span className="text-gold text-sm font-medium whitespace-nowrap ml-4">{service.price > 0 ? `$${service.price}` : 'Complimentary'}</span>
+                        <span className="text-gold text-sm font-medium whitespace-nowrap ml-4">{service.price > 0 ? formatETB(service.price) : 'Complimentary'}</span>
                       </div>
                       <p className="text-ivory/40 text-xs mb-3">{service.duration}</p>
                       <p className="text-ivory/50 text-sm font-light leading-relaxed">{service.description}</p>

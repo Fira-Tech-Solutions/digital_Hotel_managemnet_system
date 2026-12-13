@@ -9,6 +9,7 @@ interface FilterModalProps {
   onResetFilters: () => void;
   priceSort: 'all' | 'under50' | 'under100' | 'high';
   onSelectPriceSort: (val: 'all' | 'under50' | 'under100' | 'high') => void;
+  showPrices: boolean;
 }
 
 export function FilterModal({
@@ -19,6 +20,7 @@ export function FilterModal({
   onResetFilters,
   priceSort,
   onSelectPriceSort,
+  showPrices,
 }: FilterModalProps) {
   if (!isOpen) return null;
 
@@ -30,10 +32,10 @@ export function FilterModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm transition-opacity">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/80 backdrop-blur-sm transition-opacity overscroll-none touch-none">
       <div className="absolute inset-0" onClick={onClose} />
 
-      <div className="relative z-10 w-full max-w-md bg-[#14110e] border-t border-[#362d22] rounded-t-3xl p-5 pb-8 space-y-6 max-h-[85dvh] overflow-y-auto animate-in slide-in-from-bottom duration-300 shadow-2xl">
+      <div className="relative z-10 w-full max-w-md md:max-w-lg bg-[#14110e] border-t md:border border-[#362d22] rounded-t-3xl md:rounded-3xl p-5 md:p-6 pb-8 md:pb-6 space-y-6 max-h-[85dvh] overflow-y-auto overscroll-y-contain touch-pan-y animate-in slide-in-from-bottom md:zoom-in-95 duration-300 shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#29221a] pb-3">
           <h3 className="font-serif-luxury text-2xl font-bold text-[#f5ebd6]">
@@ -90,35 +92,37 @@ export function FilterModal({
           </div>
         </div>
 
-        {/* Price Tier */}
-        <div className="space-y-3">
-          <label className="block text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
-            Price Range
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { id: 'all', label: 'All Selections' },
-              { id: 'under50', label: 'Under $50' },
-              { id: 'under100', label: '$50 – $100' },
-              { id: 'high', label: '$100+ Reserve' },
-            ].map((p) => {
-              const isSelected = priceSort === p.id;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => onSelectPriceSort(p.id as any)}
-                  className={`py-2 px-3 rounded-xl text-xs font-medium border text-center transition-all ${
-                    isSelected
-                      ? 'bg-[#292015] border-[#e5be52] text-[#f7e096]'
-                      : 'bg-[#181410] border-[#2d261e] text-[#a89985] hover:border-[#42372a]'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              );
-            })}
+        {/* Price Tier (only shown when QR location is active and prices are unlocked) */}
+        {showPrices && (
+          <div className="space-y-3">
+            <label className="block text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
+              Price Range
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: 'all', label: 'All Selections' },
+                { id: 'under50', label: 'Under ETB 50' },
+                { id: 'under100', label: 'ETB 50 – ETB 100' },
+                { id: 'high', label: 'ETB 100+ Reserve' },
+              ].map((p) => {
+                const isSelected = priceSort === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => onSelectPriceSort(p.id as any)}
+                    className={`py-2 px-3 rounded-xl text-xs font-medium border text-center transition-all ${
+                      isSelected
+                        ? 'bg-[#292015] border-[#e5be52] text-[#f7e096]'
+                        : 'bg-[#181410] border-[#2d261e] text-[#a89985] hover:border-[#42372a]'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Actions */}
         <div className="pt-2 flex items-center gap-3">

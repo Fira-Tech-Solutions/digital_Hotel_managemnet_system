@@ -2,6 +2,14 @@ const { z } = require('zod');
 const prisma = require('../utils/prisma');
 const ApiError = require('../utils/ApiError');
 const catchAsync = require('../utils/catchAsync');
+const { deleteImageByUrl } = require('../services/cloudinary.service');
+const { emitMenuUpdated } = require('../sockets');
+
+const ITEM_INCLUDE = {
+  category: { select: { id: true, name: true } },
+  department: { select: { id: true, name: true } },
+  customizationGroups: { include: { options: true } },
+};
 
 // ==========================================================
 // PUBLIC (guest menu app)
@@ -58,7 +66,9 @@ exports.createCategory = catchAsync(async (req, res) => {
   const data = categorySchema.parse(req.body);
   const category = await prisma.category.create({
     data: { ...data, hotelId: req.staff.hotelId },
+    include: { _count: { select: { items: true } } },
   });
+  emitMenuUpdated({ type: 'category:created', categoryId: category.id });
   res.status(201).json({ success: true, data: category });
 });
 
@@ -68,13 +78,16 @@ exports.updateCategory = catchAsync(async (req, res) => {
   const category = await prisma.category.update({
     where: { id: req.params.id, hotelId: req.staff.hotelId },
     data,
+    include: { _count: { select: { items: true } } },
   });
+  emitMenuUpdated({ type: 'category:updated', categoryId: category.id });
   res.json({ success: true, data: category });
 });
 
 // DELETE /api/admin/menu/categories/:id
 exports.deleteCategory = catchAsync(async (req, res) => {
   await prisma.category.delete({ where: { id: req.params.id, hotelId: req.staff.hotelId } });
+  emitMenuUpdated({ type: 'category:deleted', categoryId: req.params.id });
   res.json({ success: true, message: 'Category deleted' });
 });
 
@@ -96,10 +109,11 @@ const customizationGroupSchema = z.object({
 
 const itemSchema = z.object({
   categoryId: z.string().uuid(),
+  departmentId: z.string().uuid().optional().nullable(),
   name: z.string().min(1),
   description: z.string().optional(),
   price: z.number().nonnegative(),
-  imageUrl: z.string().url().optional(),
+  imageUrl: z.string().optional().nullable(),
   isAvailable: z.boolean().optional(),
   isChefSpecial: z.boolean().optional(),
   prepTimeMins: z.number().int().nonnegative().optional(),
@@ -119,7 +133,7 @@ exports.listItems = catchAsync(async (req, res) => {
       ...(categoryId ? { categoryId } : {}),
     },
     orderBy: { sortOrder: 'asc' },
-    include: { customizationGroups: { include: { options: true } } },
+    include: ITEM_INCLUDE,
   });
   res.json({ success: true, data: items });
 });
@@ -128,6 +142,7 @@ exports.listItems = catchAsync(async (req, res) => {
 exports.createItem = catchAsync(async (req, res) => {
   const data = itemSchema.parse(req.body);
   const { customizationGroups, ...itemData } = data;
+  if (itemData.imageUrl === '') itemData.imageUrl = null;
 
   // Ensure the category belongs to this hotel
   const category = await prisma.category.findFirst({
@@ -135,10 +150,17 @@ exports.createItem = catchAsync(async (req, res) => {
   });
   if (!category) throw new ApiError(404, 'Category not found');
 
+  if (itemData.departmentId) {
+    const dept = await prisma.department.findFirst({
+      where: { id: itemData.departmentId, hotelId: req.staff.hotelId },
+    });
+    if (!dept) throw new ApiError(404, 'Department not found');
+  }
+
   const item = await prisma.menuItem.create({
     data: {
       ...itemData,
-      customizationGroups: customizationGroups
+      customizationGroups: customizationGroups && customizationGroups.length > 0
         ? {
             create: customizationGroups.map((g) => ({
               name: g.name,
@@ -149,9 +171,10 @@ exports.createItem = catchAsync(async (req, res) => {
           }
         : undefined,
     },
-    include: { customizationGroups: { include: { options: true } } },
+    include: ITEM_INCLUDE,
   });
 
+  emitMenuUpdated({ type: 'item:created', itemId: item.id, categoryId: item.categoryId });
   res.status(201).json({ success: true, data: item });
 });
 
@@ -159,18 +182,67 @@ exports.createItem = catchAsync(async (req, res) => {
 exports.updateItem = catchAsync(async (req, res) => {
   const data = itemSchema.partial().parse(req.body);
   const { customizationGroups, ...itemData } = data;
+  if (itemData.imageUrl === '') itemData.imageUrl = null;
 
   const existing = await prisma.menuItem.findFirst({
     where: { id: req.params.id, category: { hotelId: req.staff.hotelId } },
   });
   if (!existing) throw new ApiError(404, 'Menu item not found');
 
-  const item = await prisma.menuItem.update({
-    where: { id: req.params.id },
-    data: itemData,
-    include: { customizationGroups: { include: { options: true } } },
+  if (itemData.categoryId) {
+    const category = await prisma.category.findFirst({
+      where: { id: itemData.categoryId, hotelId: req.staff.hotelId },
+    });
+    if (!category) throw new ApiError(404, 'Category not found');
+  }
+
+  if (itemData.departmentId) {
+    const dept = await prisma.department.findFirst({
+      where: { id: itemData.departmentId, hotelId: req.staff.hotelId },
+    });
+    if (!dept) throw new ApiError(404, 'Department not found');
+  }
+
+  const item = await prisma.$transaction(async (tx) => {
+    if (customizationGroups !== undefined) {
+      await tx.customizationOption.deleteMany({
+        where: { group: { menuItemId: req.params.id } },
+      });
+      await tx.customizationGroup.deleteMany({
+        where: { menuItemId: req.params.id },
+      });
+    }
+
+    return tx.menuItem.update({
+      where: { id: req.params.id },
+      data: {
+        ...itemData,
+        ...(customizationGroups !== undefined && customizationGroups.length > 0
+          ? {
+              customizationGroups: {
+                create: customizationGroups.map((g) => ({
+                  name: g.name,
+                  isRequired: g.isRequired,
+                  allowMultiple: g.allowMultiple,
+                  options: { create: g.options },
+                })),
+              },
+            }
+          : {}),
+      },
+      include: ITEM_INCLUDE,
+    });
   });
 
+  if (
+    itemData.imageUrl !== undefined &&
+    existing.imageUrl &&
+    existing.imageUrl !== itemData.imageUrl
+  ) {
+    deleteImageByUrl(existing.imageUrl);
+  }
+
+  emitMenuUpdated({ type: 'item:updated', itemId: item.id, categoryId: item.categoryId });
   res.json({ success: true, data: item });
 });
 
@@ -187,8 +259,14 @@ exports.setAvailability = catchAsync(async (req, res) => {
   const item = await prisma.menuItem.update({
     where: { id: req.params.id },
     data: { isAvailable },
+    include: ITEM_INCLUDE,
   });
 
+  emitMenuUpdated({
+    type: 'item:availability',
+    itemId: item.id,
+    isAvailable: item.isAvailable,
+  });
   res.json({ success: true, data: item });
 });
 
@@ -200,5 +278,9 @@ exports.deleteItem = catchAsync(async (req, res) => {
   if (!existing) throw new ApiError(404, 'Menu item not found');
 
   await prisma.menuItem.delete({ where: { id: req.params.id } });
+  if (existing.imageUrl) {
+    deleteImageByUrl(existing.imageUrl);
+  }
+  emitMenuUpdated({ type: 'item:deleted', itemId: req.params.id, categoryId: existing.categoryId });
   res.json({ success: true, message: 'Menu item deleted' });
 });

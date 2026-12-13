@@ -1,15 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  INITIAL_CATEGORIES,
-  INITIAL_HOTEL_PROFILE,
-  INITIAL_MENU_ITEMS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_ORDERS,
-  INITIAL_TABLES,
-  INITIAL_THEME,
-  INITIAL_USERS,
-} from './mockData';
-import {
   CategoryInfo,
   HotelProfileConfig,
   MenuItem,
@@ -26,6 +16,10 @@ import {
   BookingStatus,
   Guest,
   Role,
+  FamilyPlanItem,
+  LocationQR,
+  RoomOption,
+  RoomTypeConfig,
 } from './types';
 import { Sidebar } from './components/Sidebar';
 import { TopNavbar } from './components/TopNavbar';
@@ -40,21 +34,71 @@ import { AuthModal } from './components/AuthModal';
 import { LoginPage } from './components/LoginPage';
 import { StationLogin } from './components/StationLogin';
 import { ExecutiveCommandCenter } from './components/ExecutiveCommandCenter';
-import { KitchenDisplayScreen } from './components/KitchenDisplayScreen';
 import { FrontDeskScreen } from './components/FrontDeskScreen';
 import { HousekeepingScreen } from './components/HousekeepingScreen';
+import { RoomsScreen } from './components/RoomsScreen';
 import { BarScreen } from './components/BarScreen';
 import { NotificationDrawer } from './components/NotificationDrawer';
-import { GuestMenuPreviewModal } from './components/GuestMenuPreviewModal';
 import { DepartmentsScreen } from './components/DepartmentsScreen';
 import { StationsScreen } from './components/StationsScreen';
 import { BookingsScreen } from './components/BookingsScreen';
 import { GuestsScreen } from './components/GuestsScreen';
+import { FamilyPlansScreen } from './components/FamilyPlansScreen';
 import { RolesScreen } from './components/RolesScreen';
+import { HrPayrollScreen } from './components/HrPayrollScreen';
 import { playKitchenChime } from './utils/audio';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { apiRequest } from './lib/api';
+import { apiRequest, getAuthToken } from './lib/api';
 import { getSocket, connectSocket } from './lib/socket';
+
+const DEFAULT_THEME: ThemeConfig = {
+  primaryColor: '#D4AF37',
+  backgroundColor: '#F8FAFC',
+  primaryFont: 'Inter (Default)',
+  guestMenuLogo: '',
+  layoutTemplate: 'luxury-cards',
+  restaurantName: '',
+  tagline: 'Digital Guest Menu',
+};
+
+const DEFAULT_OPERATING_HOURS: HotelProfileConfig['operatingHours'] = [
+  { day: 'Monday', openTime: '06:30', closeTime: '23:00', kitchenCutoff: '22:30', isOpen: true },
+  { day: 'Tuesday', openTime: '06:30', closeTime: '23:00', kitchenCutoff: '22:30', isOpen: true },
+  { day: 'Wednesday', openTime: '06:30', closeTime: '23:00', kitchenCutoff: '22:30', isOpen: true },
+  { day: 'Thursday', openTime: '06:30', closeTime: '23:00', kitchenCutoff: '22:30', isOpen: true },
+  { day: 'Friday', openTime: '06:30', closeTime: '23:30', kitchenCutoff: '23:00', isOpen: true },
+  { day: 'Saturday', openTime: '07:00', closeTime: '23:30', kitchenCutoff: '23:00', isOpen: true },
+  { day: 'Sunday', openTime: '07:00', closeTime: '22:30', kitchenCutoff: '22:00', isOpen: true },
+];
+
+const SUPPORTED_LANGUAGES: { code: string; name: string; flag: string }[] = [
+  { code: 'en', name: 'English', flag: '🇬🇧' },
+  { code: 'am', name: 'Amharic (አማርኛ)', flag: '🇪🇹' },
+  { code: 'om', name: 'Afaan Oromoo', flag: '🇪🇹' },
+  { code: 'fr', name: 'Français', flag: '🇫🇷' },
+  { code: 'ar', name: 'العربية', flag: '🇸🇦' },
+];
+
+const EMPTY_HOTEL_PROFILE: HotelProfileConfig = {
+  hotelName: '',
+  slogan: '',
+  logoUrl: '',
+  menuBaseUrl: '',
+  primaryAddress: '',
+  officialWebsite: '',
+  operatingHours: DEFAULT_OPERATING_HOURS,
+  contactInfo: {
+    reservationsPhone: '',
+    conciergeEmail: '',
+    emergencyManager: '',
+    socialHandle: '',
+  },
+  languages: SUPPORTED_LANGUAGES.map((l) => ({
+    ...l,
+    isEnabled: l.code === 'en',
+    isDefault: l.code === 'en',
+  })),
+};
 
 const statusMap: Record<string, OrderStatus> = {
   PENDING: 'new',
@@ -91,8 +135,8 @@ function mapApiOrder(raw: any): Order {
 
   return {
     id: raw.id,
-    orderNumber: raw.id.slice(-6).toUpperCase(),
-    tableNumber: raw.table?.number || 'N/A',
+    orderNumber: raw.orderNumber ? String(raw.orderNumber) : raw.id.slice(-6).toUpperCase(),
+    tableNumber: raw.locationName || raw.table?.number || 'Unassigned',
     isVip: raw.table?.zone === 'VIP_LOUNGE' || false,
     timeAgo,
     timestamp: raw.createdAt ? new Date(raw.createdAt).getTime() : Date.now(),
@@ -112,18 +156,41 @@ function mapApiOrder(raw: any): Order {
 }
 
 function mapApiMenuItem(raw: any): MenuItem {
+  const groups = Array.isArray(raw.customizationGroups)
+    ? raw.customizationGroups.map((g: any) => ({
+        id: g.id,
+        name: g.name,
+        isRequired: Boolean(g.isRequired),
+        allowMultiple: Boolean(g.allowMultiple),
+        options: Array.isArray(g.options)
+          ? g.options.map((o: any) => ({
+              id: o.id,
+              label: o.label,
+              priceDelta: Number(o.priceDelta) || 0,
+            }))
+          : [],
+      }))
+    : [];
+
   return {
     id: raw.id,
     name: raw.name,
-    category: (raw.category?.name || 'Mains') as MenuItem['category'],
+    category: raw.category?.name || 'Mains',
+    categoryId: raw.categoryId || raw.category?.id,
+    departmentId: raw.departmentId ?? null,
+    departmentName: raw.department?.name || '',
     price: Number(raw.price) || 0,
-    image: raw.imageUrl || raw.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80',
+    image: raw.imageUrl || raw.image || '',
     isAvailable: raw.isAvailable !== false,
     isSoldOut: raw.isAvailable === false,
-    station: raw.customizationGroups?.[0]?.name || 'Garde Manger',
+    isChefSpecial: Boolean(raw.isChefSpecial),
+    prepTimeMins: typeof raw.prepTimeMins === 'number' ? raw.prepTimeMins : null,
+    sortOrder: typeof raw.sortOrder === 'number' ? raw.sortOrder : 0,
+    station: raw.department?.name || groups[0]?.name || 'Main Kitchen',
     description: raw.description || '',
-    allergens: raw.dietaryTags || [],
+    allergens: Array.isArray(raw.dietaryTags) ? raw.dietaryTags : [],
     tags: raw.isChefSpecial ? ['Chef Signature'] : [],
+    customizationGroups: groups,
     ordersCount: 0,
   };
 }
@@ -131,17 +198,29 @@ function mapApiMenuItem(raw: any): MenuItem {
 function mapApiCategory(raw: any): CategoryInfo {
   return {
     id: raw.id,
-    name: raw.name as CategoryInfo['name'],
+    name: raw.name,
     count: raw._count?.items || 0,
+    isActive: raw.isActive !== false,
+    sortOrder: typeof raw.sortOrder === 'number' ? raw.sortOrder : 0,
   };
 }
 
 function mapApiTable(raw: any): TableQR {
+  const numStr = String(raw.number || '').trim();
+  const formattedNumber = /^\d+$/.test(numStr)
+    ? `Table ${numStr}`
+    : numStr || `Table ${raw.id.slice(-2)}`;
+  const rawZone = String(raw.zone || 'MAIN DINING').replace(/_/g, ' ');
   return {
     id: raw.id,
-    tableNumber: raw.number || `Table ${raw.id.slice(-2)}`,
-    zone: (raw.zone || 'MAIN_DINING') as TableQR['zone'],
+    tableNumber: formattedNumber,
+    zone: rawZone as TableQR['zone'],
+    locationType: raw.locationType || 'RESTAURANT_TABLE',
+    floor: raw.floor ?? null,
+    capacity: raw.capacity ?? null,
     status: raw.isActive !== false ? 'Active' : 'Inactive',
+    qrToken: raw.qrToken || undefined,
+    qrUrl: raw.menuUrl || undefined,
     codeGenerated: !!raw.qrToken,
     scansToday: 0,
   };
@@ -162,9 +241,11 @@ function mapApiStaff(raw: any): UserProfile {
       .toUpperCase()
       .slice(0, 2),
     status: raw.isActive !== false ? 'Active' : 'Inactive',
-    lastLogin: raw.createdAt
-      ? `Since ${new Date(raw.createdAt).toLocaleDateString()}`
-      : 'Never (Invited)',
+    lastLogin: raw.lastLoginAt
+      ? formatTimeAgo(new Date(raw.lastLoginAt))
+      : raw.createdAt
+        ? `Since ${new Date(raw.createdAt).toLocaleDateString()}`
+        : 'Never',
   };
 }
 
@@ -180,6 +261,26 @@ function mapStaffRole(role: string): UserProfile['role'] {
   return m[role] || 'Kitchen';
 }
 
+function mapApiBooking(b: any): Booking {
+  const guestFullName = b.guest
+    ? `${b.guest.firstName || ''} ${b.guest.lastName || ''}`.trim()
+    : '';
+  return {
+    id: b.id,
+    guestId: b.guestId || '',
+    guestName: guestFullName || b.guestName || 'Guest',
+    roomId: b.roomId || '',
+    roomNumber: b.room?.number ? `Room ${b.room.number}` : 'Unassigned',
+    roomType: b.roomType?.name || b.room?.roomType?.name || 'Standard',
+    checkIn: b.checkInDate ? new Date(b.checkInDate).toLocaleDateString() : '',
+    checkOut: b.checkOutDate ? new Date(b.checkOutDate).toLocaleDateString() : '',
+    status: b.status || 'PENDING',
+    total: Number(b.totalPrice ?? b.total) || 0,
+    specialRequests: b.specialRequests || '',
+    createdAt: b.createdAt ? new Date(b.createdAt).toLocaleDateString() : '',
+  };
+}
+
 function formatTimeAgo(date: Date): string {
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60000);
@@ -190,8 +291,28 @@ function formatTimeAgo(date: Date): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
+function parseOperatingHours(raw?: string | null): HotelProfileConfig['operatingHours'] {
+  if (!raw) return DEFAULT_OPERATING_HOURS;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  } catch {
+    // non-JSON legacy string
+  }
+  return DEFAULT_OPERATING_HOURS;
+}
+
+function parseLanguages(codes?: string[] | null): HotelProfileConfig['languages'] {
+  const enabledSet = new Set(Array.isArray(codes) && codes.length > 0 ? codes : ['en']);
+  return SUPPORTED_LANGUAGES.map((l) => ({
+    ...l,
+    isEnabled: enabledSet.has(l.code),
+    isDefault: l.code === 'en',
+  }));
+}
+
 function AppInner() {
-  const { isAuthenticated, user: currentUser, switchUser } = useAuth();
+  const { isAuthenticated, isLoading, user: currentUser } = useAuth();
   const [activeScreen, setActiveScreen] = useState<ScreenType>('live-orders');
   const [collapsedSidebar, setCollapsedSidebar] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
@@ -199,59 +320,70 @@ function AppInner() {
 
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
 
-  // Core data state
+  // Core data state (populated solely from PostgreSQL backend)
   const [orders, setOrders] = useState<Order[]>([]);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>(INITIAL_MENU_ITEMS);
-  const [categories, setCategories] = useState<CategoryInfo[]>(INITIAL_CATEGORIES);
-  const [tables, setTables] = useState<TableQR[]>(INITIAL_TABLES);
-  const [theme, setTheme] = useState<ThemeConfig>(() => {
-    const saved = localStorage.getItem('hotel_admin_theme');
-    return saved ? JSON.parse(saved) : INITIAL_THEME;
-  });
-  const [hotelProfile, setHotelProfile] = useState<HotelProfileConfig>(INITIAL_HOTEL_PROFILE);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<CategoryInfo[]>([]);
+  const [tables, setTables] = useState<TableQR[]>([]);
+  const [rooms, setRooms] = useState<RoomOption[]>([]);
+  const [roomTypes, setRoomTypes] = useState<RoomTypeConfig[]>([]);
+  const [theme, setTheme] = useState<ThemeConfig>(DEFAULT_THEME);
+  const [hotelProfile, setHotelProfile] = useState<HotelProfileConfig>(EMPTY_HOTEL_PROFILE);
   const [users, setUsers] = useState<UserProfile[]>([]);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [stations, setStations] = useState<Station[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [guests, setGuests] = useState<Guest[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
+  const [locations, setLocations] = useState<LocationQR[]>([]);
+  const [familyPlans, setFamilyPlans] = useState<FamilyPlanItem[]>([]);
 
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isOrdersPaused, setIsOrdersPaused] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
 
-  const [isGuestPreviewOpen, setIsGuestPreviewOpen] = useState<boolean>(false);
-  const [guestPreviewTable, setGuestPreviewTable] = useState<string>('Table 12 (VIP)');
-
-  // Persist theme to localStorage
-  useEffect(() => {
-    localStorage.setItem('hotel_admin_theme', JSON.stringify(theme));
-  }, [theme]);
-
   // Fetch all data on auth
   const fetchAllData = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      const [ordersRes, categoriesRes, itemsRes, tablesRes, hotelRes, staffRes, departmentsRes, stationsRes, bookingsRes, guestsRes, rolesRes] =
-        await Promise.allSettled([
-          apiRequest<any[]>('/api/admin/orders'),
-          apiRequest<any[]>('/api/admin/menu/categories'),
-          apiRequest<any[]>('/api/admin/menu/items'),
-          apiRequest<any[]>('/api/admin/tables'),
-          apiRequest<any>('/api/admin/hotel'),
-          apiRequest<any[]>('/api/admin/auth/staff'),
-          apiRequest<any[]>('/api/admin/departments').catch(() => []),
-          apiRequest<any[]>('/api/admin/stations').catch(() => []),
-          apiRequest<any[]>('/api/admin/bookings').catch(() => []),
-          apiRequest<any[]>('/api/admin/guests').catch(() => []),
-          apiRequest<any[]>('/api/admin/auth/roles').catch(() => []),
-        ]);
+      const [
+        ordersRes,
+        categoriesRes,
+        itemsRes,
+        tablesRes,
+        roomsRes,
+        roomTypesRes,
+        hotelRes,
+        staffRes,
+        departmentsRes,
+        stationsRes,
+        bookingsRes,
+        guestsRes,
+        rolesRes,
+        locationsRes,
+        familyPlansRes,
+      ] = await Promise.allSettled([
+        apiRequest<any[]>('/api/admin/orders'),
+        apiRequest<any[]>('/api/admin/menu/categories'),
+        apiRequest<any[]>('/api/admin/menu/items'),
+        apiRequest<any[]>('/api/admin/tables'),
+        apiRequest<any[]>('/api/admin/rooms').catch(() => []),
+        apiRequest<any[]>('/api/admin/rooms/types').catch(() => []),
+        apiRequest<any>('/api/admin/hotel'),
+        apiRequest<any[]>('/api/admin/auth/staff'),
+        apiRequest<any[]>('/api/admin/departments').catch(() => []),
+        apiRequest<any[]>('/api/admin/stations').catch(() => []),
+        apiRequest<any[]>('/api/admin/bookings').catch(() => []),
+        apiRequest<any[]>('/api/admin/guests').catch(() => []),
+        apiRequest<any[]>('/api/admin/auth/roles').catch(() => []),
+        apiRequest<any[]>('/api/admin/tables/locations').catch(() => []),
+        apiRequest<any[]>('/api/admin/family-plans').catch(() => []),
+      ]);
 
       if (ordersRes.status === 'fulfilled') {
-        const mapped = ordersRes.value.map(mapApiOrder).reverse();
-        setOrders(mapped);
+        setOrders(ordersRes.value.map(mapApiOrder).reverse());
       }
       if (categoriesRes.status === 'fulfilled') {
         setCategories(categoriesRes.value.map(mapApiCategory));
@@ -262,31 +394,64 @@ function AppInner() {
       if (tablesRes.status === 'fulfilled') {
         setTables(tablesRes.value.map(mapApiTable));
       }
-      if (hotelRes.status === 'fulfilled') {
+      if (roomsRes.status === 'fulfilled' && Array.isArray(roomsRes.value)) {
+        setRooms(
+          roomsRes.value.map((r: any) => ({
+            id: r.id,
+            number: r.number,
+            floor: r.floor ?? null,
+            status: r.status || 'READY',
+            roomTypeId: r.roomTypeId || r.roomType?.id || '',
+            roomTypeName: r.roomType?.name || 'Room',
+            basePrice: Number(r.roomType?.basePrice) || 0,
+          }))
+        );
+      }
+      if (roomTypesRes.status === 'fulfilled' && Array.isArray(roomTypesRes.value)) {
+        setRoomTypes(
+          roomTypesRes.value.map((rt: any) => ({
+            id: rt.id,
+            name: rt.name,
+            description: rt.description || '',
+            basePrice: Number(rt.basePrice) || 0,
+            maxCapacity: Number(rt.maxCapacity) || 2,
+            bedType: rt.bedType || 'King',
+            sizeSqm: rt.sizeSqm ?? undefined,
+            amenities: Array.isArray(rt.amenities) ? rt.amenities : [],
+            images: Array.isArray(rt.images) ? rt.images : [],
+            isActive: rt.isActive !== false,
+            sortOrder: rt.sortOrder ?? 0,
+            roomCount: rt.roomCount ?? 0,
+          }))
+        );
+      }
+      if (hotelRes.status === 'fulfilled' && hotelRes.value) {
         const h = hotelRes.value;
         setHotelProfile({
-          hotelName: h.name || 'Adama Hotel',
+          hotelName: h.name || '',
           slogan: h.description || '',
+          logoUrl: h.logoUrl || '',
+          menuBaseUrl: h.menuBaseUrl || '',
           primaryAddress: h.address || '',
           officialWebsite: h.contactEmail || '',
-          operatingHours: INITIAL_HOTEL_PROFILE.operatingHours,
+          operatingHours: parseOperatingHours(h.operatingHours),
           contactInfo: {
             reservationsPhone: h.contactPhone || '',
             conciergeEmail: h.contactEmail || '',
             emergencyManager: '',
             socialHandle: '',
           },
-          languages: INITIAL_HOTEL_PROFILE.languages,
+          languages: parseLanguages(h.languages),
         });
         if (h.theme) {
           setTheme({
             primaryColor: h.theme.primaryColor || '#D4AF37',
             backgroundColor: h.theme.backgroundColor || '#F8FAFC',
             primaryFont: h.theme.fontFamily || 'Inter (Default)',
-            guestMenuLogo: h.name || 'Adama Hotel Dining',
+            guestMenuLogo: h.name || '',
             layoutTemplate: (h.theme.templateId as any) || 'luxury-cards',
-            restaurantName: h.name || 'Adama Hotel Dining',
-            tagline: 'Table 12 • Dinner Menu',
+            restaurantName: h.name || '',
+            tagline: 'Digital Guest Menu',
           });
         }
       }
@@ -294,98 +459,130 @@ function AppInner() {
         setUsers(staffRes.value.map(mapApiStaff));
       }
       if (departmentsRes.status === 'fulfilled') {
-        setDepartments(departmentsRes.value.map((d: any) => ({
-          id: d.id,
-          name: d.name,
-          code: d.code || '',
-          description: d.description || '',
-          isActive: d.isActive !== false,
-          stationCount: d._count?.stations || 0,
-        })));
+        setDepartments(
+          departmentsRes.value.map((d: any) => ({
+            id: d.id,
+            name: d.name,
+            code: d.code || '',
+            description: d.description || '',
+            isActive: d.isActive !== false,
+            stationCount: d._count?.stations || 0,
+          }))
+        );
       }
       if (stationsRes.status === 'fulfilled') {
-        setStations(stationsRes.value.map((s: any) => ({
-          id: s.id,
-          name: s.name,
-          code: s.code || '',
-          departmentId: s.departmentId || '',
-          departmentName: s.department?.name || '',
-          isOnline: s.isOnline !== false,
-          lastSeen: s.lastSeen ? formatTimeAgo(new Date(s.lastSeen)) : 'Never',
-          deviceInfo: s.deviceInfo || undefined,
-        })));
+        setStations(
+          stationsRes.value.map((s: any) => ({
+            id: s.id,
+            name: s.name,
+            code: s.code || '',
+            departmentId: s.departmentId || '',
+            departmentName: s.department?.name || '',
+            isOnline: s.status === 'ONLINE',
+            lastSeen: s.lastSeenAt ? formatTimeAgo(new Date(s.lastSeenAt)) : 'Never',
+            deviceInfo: s.deviceIdentifier || undefined,
+          }))
+        );
       }
       if (bookingsRes.status === 'fulfilled') {
-        setBookings(bookingsRes.value.map((b: any) => ({
-          id: b.id,
-          guestId: b.guestId || '',
-          guestName: b.guest?.name || b.guestName || 'Guest',
-          roomId: b.roomId || '',
-          roomNumber: b.room?.number || b.roomNumber || 'N/A',
-          roomType: b.room?.type || b.roomType || 'Standard',
-          checkIn: b.checkIn ? new Date(b.checkIn).toLocaleDateString() : '',
-          checkOut: b.checkOut ? new Date(b.checkOut).toLocaleDateString() : '',
-          status: b.status || 'PENDING',
-          total: Number(b.total) || 0,
-          specialRequests: b.specialRequests || '',
-          createdAt: b.createdAt ? new Date(b.createdAt).toLocaleDateString() : '',
-        })));
+        setBookings(bookingsRes.value.map(mapApiBooking));
       }
       if (guestsRes.status === 'fulfilled') {
-        setGuests(guestsRes.value.map((g: any) => ({
-          id: g.id,
-          name: `${g.firstName || ''} ${g.lastName || ''}`.trim() || g.name || 'Guest',
-          email: g.email || '',
-          phone: g.phone || '',
-          isVip: g.isVip === true,
-          bookingsCount: g._count?.bookings || 0,
-          createdAt: g.createdAt ? new Date(g.createdAt).toLocaleDateString() : '',
-          bookings: (g.bookings || []).map((b: any) => ({
-            id: b.id,
-            guestId: g.id,
-            guestName: `${g.firstName || ''} ${g.lastName || ''}`.trim() || g.name || 'Guest',
-            roomId: b.roomId || '',
-            roomNumber: b.room?.number || 'N/A',
-            roomType: b.room?.type || 'Standard',
-            checkIn: b.checkIn ? new Date(b.checkIn).toLocaleDateString() : '',
-            checkOut: b.checkOut ? new Date(b.checkOut).toLocaleDateString() : '',
-            status: b.status || 'PENDING',
-            total: Number(b.total) || 0,
-            specialRequests: b.specialRequests || '',
-            createdAt: '',
-          })),
-        })));
+        setGuests(
+          guestsRes.value.map((g: any) => ({
+            id: g.id,
+            name: `${g.firstName || ''} ${g.lastName || ''}`.trim() || g.name || 'Guest',
+            email: g.email || '',
+            phone: g.phone || '',
+            isVip: g.isVip === true,
+            bookingsCount: g._count?.bookings || (g.bookings ? g.bookings.length : 0),
+            createdAt: g.createdAt ? new Date(g.createdAt).toLocaleDateString() : '',
+            bookings: (g.bookings || []).map(mapApiBooking),
+          }))
+        );
       }
       if (rolesRes.status === 'fulfilled') {
-        setRoles(rolesRes.value.map((r: any) => ({
-          id: r.id,
-          name: r.name,
-          description: r.description || '',
-          isSystem: r.isSystem === true,
-          permissionCount: r.permissions?.length || r._count?.permissions || 0,
-          permissions: (r.permissions || []).map((p: any) => ({
-            id: p.id || `${p.resource}:${p.action}`,
-            resource: p.resource,
-            action: p.action,
-            description: p.description || `${p.action} ${p.resource}`,
-          })),
-        })));
+        setRoles(
+          rolesRes.value.map((r: any) => ({
+            id: r.id,
+            name: r.name,
+            description: r.description || '',
+            isSystem: r.isSystem === true,
+            permissionCount: r.permissions?.length || r.permissionCount || 0,
+            permissions: (r.permissions || []).map((p: any) => ({
+              id: p.id || `${p.resource}:${p.action}`,
+              resource: p.resource,
+              action: p.action,
+              description: p.description || `${p.action} ${p.resource}`,
+            })),
+          }))
+        );
+      }
+      if (locationsRes.status === 'fulfilled') {
+        setLocations(locationsRes.value || []);
+      }
+      if (familyPlansRes.status === 'fulfilled') {
+        setFamilyPlans(familyPlansRes.value || []);
       }
     } catch {
-      // silent
+      // handled per request
+    }
+  }, [isAuthenticated]);
+
+  const refreshTableQrUrls = useCallback(
+    async (nextBaseUrl?: string | null) => {
+      if (!isAuthenticated) return;
+      if (nextBaseUrl !== undefined) {
+        setHotelProfile((prev) => ({ ...prev, menuBaseUrl: nextBaseUrl || '' }));
+      }
+      try {
+        const [tablesRes, locationsRes] = await Promise.all([
+          apiRequest<any[]>('/api/admin/tables'),
+          apiRequest<any[]>('/api/admin/tables/locations').catch(() => []),
+        ]);
+        setTables(tablesRes.map(mapApiTable));
+        if (Array.isArray(locationsRes)) {
+          setLocations(locationsRes);
+        }
+      } catch {
+        // ignore transient refresh failures
+      }
+    },
+    [isAuthenticated]
+  );
+
+  const refreshMenuData = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const [categoriesRes, itemsRes] = await Promise.all([
+        apiRequest<any[]>('/api/admin/menu/categories'),
+        apiRequest<any[]>('/api/admin/menu/items'),
+      ]);
+      setCategories(categoriesRes.map(mapApiCategory));
+      setMenuItems(itemsRes.map(mapApiMenuItem));
+    } catch {
+      // ignore transient socket refresh errors
     }
   }, [isAuthenticated]);
 
   useEffect(() => {
     if (isAuthenticated) {
       fetchAllData();
-      connectSocket();
+      connectSocket(getAuthToken() || undefined);
     }
   }, [isAuthenticated, fetchAllData]);
 
-  // Set default screen based on role after login
+  // Set default screen based on role after login (respecting kiosk lock on reload)
   useEffect(() => {
     if (!currentUser) return;
+    if (sessionStorage.getItem('hotel_kds_locked') === '1') {
+      setActiveScreen('live-orders');
+      return;
+    }
+    if (sessionStorage.getItem('hotel_bar_kds_locked') === '1') {
+      setActiveScreen('bar');
+      return;
+    }
     const dept = (currentUser as any).department || currentUser.role;
     switch (dept) {
       case 'OWNER':
@@ -393,15 +590,11 @@ function AppInner() {
         setActiveScreen('command-center');
         break;
       case 'KITCHEN':
-        setActiveScreen('kitchen-display');
-        break;
       case 'WAITER':
-        setActiveScreen('live-orders');
-        break;
       default:
         setActiveScreen('live-orders');
     }
-  }, [currentUser?.id]); // only on login/user change
+  }, [currentUser?.id]);
 
   // Socket.IO listeners
   useEffect(() => {
@@ -413,8 +606,8 @@ function AppInner() {
       setNotifications((prev) => [
         {
           id: `n-${Date.now()}`,
-          title: `New Order #${order.id.slice(-6).toUpperCase()}`,
-          description: `Table ${order.table?.number || 'N/A'} placed a new order`,
+          title: `New Order #${order.orderNumber || order.id.slice(-6).toUpperCase()}`,
+          description: `${order.locationName || order.table?.number || 'Guest'} placed a paid order`,
           time: 'Just now',
           type: 'order' as const,
           isRead: false,
@@ -440,14 +633,107 @@ function AppInner() {
       }
     };
 
+    const handleMenuUpdate = () => {
+      refreshMenuData();
+    };
+
+    const handleTableUrlsUpdate = (payload?: { menuBaseUrl?: string | null }) => {
+      refreshTableQrUrls(payload?.menuBaseUrl);
+    };
+
+    const handleBookingUpdated = (booking: any) => {
+      const mapped = mapApiBooking(booking);
+      setBookings((prev) => {
+        const exists = prev.some((b) => b.id === mapped.id);
+        return exists ? prev.map((b) => (b.id === mapped.id ? mapped : b)) : [mapped, ...prev];
+      });
+      setNotifications((prev) => [
+        {
+          id: `n-bk-${Date.now()}`,
+          title: `Reservation: ${mapped.guestName}`,
+          description: `${mapped.roomType} • ${mapped.status}`,
+          time: 'Just now',
+          type: 'system' as const,
+          isRead: false,
+        },
+        ...prev,
+      ]);
+      if (soundEnabled) playKitchenChime();
+    };
+
+    const handleServiceInquiry = (req: any) => {
+      const guestName = req?.guest
+        ? `${req.guest.firstName || ''} ${req.guest.lastName || ''}`.trim()
+        : 'Guest';
+      setNotifications((prev) => [
+        {
+          id: `n-sr-${Date.now()}`,
+          title: `New ${String(req?.serviceType || 'CONCIERGE').replace(/_/g, ' ')}`,
+          description: `${guestName}: ${String(req?.description || '').slice(0, 60)}`,
+          time: 'Just now',
+          type: 'system' as const,
+          isRead: false,
+        },
+        ...prev,
+      ]);
+    };
+
+    const handleRoomsUpdated = async () => {
+      try {
+        const [roomsRes, roomTypesRes] = await Promise.all([
+          apiRequest<any[]>('/api/admin/rooms'),
+          apiRequest<any[]>('/api/admin/rooms/types'),
+        ]);
+        setRooms(
+          roomsRes.map((r: any) => ({
+            id: r.id,
+            number: r.number,
+            floor: r.floor ?? null,
+            status: r.status || 'READY',
+            roomTypeId: r.roomTypeId || r.roomType?.id || '',
+            roomTypeName: r.roomType?.name || 'Room',
+            basePrice: Number(r.roomType?.basePrice) || 0,
+          }))
+        );
+        setRoomTypes(
+          roomTypesRes.map((rt: any) => ({
+            id: rt.id,
+            name: rt.name,
+            description: rt.description || '',
+            basePrice: Number(rt.basePrice) || 0,
+            maxCapacity: Number(rt.maxCapacity) || 2,
+            bedType: rt.bedType || 'King',
+            sizeSqm: rt.sizeSqm ?? undefined,
+            amenities: Array.isArray(rt.amenities) ? rt.amenities : [],
+            images: Array.isArray(rt.images) ? rt.images : [],
+            isActive: rt.isActive !== false,
+            sortOrder: rt.sortOrder ?? 0,
+            roomCount: rt.roomCount ?? 0,
+          }))
+        );
+      } catch {
+        // ignore
+      }
+    };
+
     socket.on('order:new', handleNewOrder);
     socket.on('order:updated', handleOrderUpdate);
+    socket.on('menu:updated', handleMenuUpdate);
+    socket.on('tables:urls-updated', handleTableUrlsUpdate);
+    socket.on('booking:updated', handleBookingUpdated);
+    socket.on('service_request:new', handleServiceInquiry);
+    socket.on('rooms:updated', handleRoomsUpdated);
 
     return () => {
       socket.off('order:new', handleNewOrder);
       socket.off('order:updated', handleOrderUpdate);
+      socket.off('menu:updated', handleMenuUpdate);
+      socket.off('tables:urls-updated', handleTableUrlsUpdate);
+      socket.off('booking:updated', handleBookingUpdated);
+      socket.off('service_request:new', handleServiceInquiry);
+      socket.off('rooms:updated', handleRoomsUpdated);
     };
-  }, [soundEnabled]);
+  }, [soundEnabled, refreshMenuData, refreshTableQrUrls]);
 
   // Order Handlers
   const handleUpdateOrderStatus = async (orderId: string, nextStatus: OrderStatus) => {
@@ -459,7 +745,6 @@ function AppInner() {
         method: 'PATCH',
         body: { status: apiStatus },
       });
-      // Optimistic update
       setOrders((prev) =>
         prev.map((o) => {
           if (o.id === orderId) {
@@ -484,8 +769,8 @@ function AppInner() {
           setNotifications((prev) => [
             {
               id: `n-${Date.now()}`,
-              title: `Order #${targetOrder.orderNumber} Ready!`,
-              description: `Table ${targetOrder.tableNumber} is ready for runner pickup.`,
+              title: `Order #${targetOrder.orderNumber} Ready`,
+              description: `${targetOrder.tableNumber} is ready for pickup.`,
               time: 'Just now',
               type: 'kitchen',
               isRead: false,
@@ -496,7 +781,7 @@ function AppInner() {
         }
       }
     } catch {
-      // failed silently
+      fetchAllData();
     }
   };
 
@@ -514,91 +799,6 @@ function AppInner() {
         return o;
       })
     );
-  };
-
-  const handleSimulateNewOrder = () => {
-    if (isOrdersPaused) return;
-    // This creates a local simulation for demo purposes
-    const sampleDishes = [
-      { name: 'Wagyu Beef Tartare', price: 24, special: 'No onions' },
-      { name: 'Truffle Pappardelle', price: 38, special: 'Extra parmesan' },
-      { name: 'Lobster Tail Thermidor', price: 56, special: 'Gluten Free' },
-      { name: 'Signature Martini', price: 22 },
-      { name: 'Gold Leaf Dome', price: 26 },
-      { name: 'Truffle Burrata', price: 28 },
-    ];
-
-    const randomTable = `Table ${String(Math.floor(Math.random() * 16) + 1).padStart(2, '0')}`;
-    const dish1 = sampleDishes[Math.floor(Math.random() * sampleDishes.length)];
-    const dish2 = sampleDishes[Math.floor(Math.random() * sampleDishes.length)];
-    const orderNum = String(Math.floor(Math.random() * 800) + 4100);
-
-    const newOrder: Order = {
-      id: `sim-${orderNum}`,
-      orderNumber: orderNum,
-      tableNumber: randomTable,
-      isVip: Math.random() > 0.6,
-      timeAgo: 'Just now',
-      timestamp: Date.now(),
-      status: 'new',
-      totalRevenue: dish1.price + dish2.price,
-      items: [
-        { id: `it-${Date.now()}-1`, name: dish1.name, qty: 1, specialAlert: dish1.special, price: dish1.price },
-        { id: `it-${Date.now()}-2`, name: dish2.name, qty: 1, price: dish2.price },
-      ],
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    const newNotif: NotificationItem = {
-      id: `n-${Date.now()}`,
-      title: `New Order #${orderNum}`,
-      description: `${randomTable} placed a new order ($${(dish1.price + dish2.price).toFixed(2)})`,
-      time: 'Just now',
-      type: 'order',
-      isRead: false,
-      orderId: newOrder.id,
-    };
-    setNotifications((prev) => [newNotif, ...prev]);
-    if (soundEnabled) playKitchenChime();
-  };
-
-  const handleGuestPlaceOrder = (orderData: {
-    tableNumber: string;
-    items: { name: string; qty: number; specialAlert?: string; price: number }[];
-    totalRevenue: number;
-    isVip: boolean;
-  }) => {
-    const orderNum = String(Math.floor(Math.random() * 800) + 4100);
-    const newOrder: Order = {
-      id: `ord-${orderNum}`,
-      orderNumber: orderNum,
-      tableNumber: orderData.tableNumber,
-      isVip: orderData.isVip,
-      timeAgo: 'Just now',
-      timestamp: Date.now(),
-      status: 'new',
-      totalRevenue: orderData.totalRevenue,
-      items: orderData.items.map((i, idx) => ({
-        id: `git-${Date.now()}-${idx}`,
-        name: i.name,
-        qty: i.qty,
-        specialAlert: i.specialAlert,
-        price: i.price,
-      })),
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    const newNotif: NotificationItem = {
-      id: `n-${Date.now()}`,
-      title: `Guest Order #${orderNum} Placed!`,
-      description: `${orderData.tableNumber} ordered ${orderData.items.length} dishes ($${orderData.totalRevenue.toFixed(2)})`,
-      time: 'Just now',
-      type: 'order',
-      isRead: false,
-      orderId: newOrder.id,
-    };
-    setNotifications((prev) => [newNotif, ...prev]);
-    if (soundEnabled) playKitchenChime();
   };
 
   // Menu Handlers
@@ -619,64 +819,68 @@ function AppInner() {
         body: { isAvailable: newAvail },
       });
     } catch {
-      setMenuItems((prev) =>
-        prev.map((i) =>
-          i.id === itemId ? { ...i, isAvailable: !newAvail, isSoldOut: newAvail } : i
-        )
-      );
+      fetchAllData();
     }
   };
 
   const handleSaveMenuItem = async (itemData: Partial<MenuItem> & { id?: string }) => {
+    const cat =
+      categories.find((c) => c.id === itemData.categoryId) ||
+      categories.find((c) => c.name === itemData.category) ||
+      categories[0];
+
+    const sanitizedGroups = Array.isArray(itemData.customizationGroups)
+      ? itemData.customizationGroups
+          .map((g) => ({
+            name: String(g.name || '').trim(),
+            isRequired: Boolean(g.isRequired),
+            allowMultiple: Boolean(g.allowMultiple),
+            options: (g.options || [])
+              .map((o) => ({
+                label: String(o.label || '').trim(),
+                priceDelta: Number(o.priceDelta) || 0,
+              }))
+              .filter((o) => o.label.length > 0),
+          }))
+          .filter((g) => g.name.length > 0)
+      : undefined;
+
+    const payload: Record<string, any> = {
+      name: itemData.name,
+      price: Number(itemData.price) || 0,
+      description: itemData.description || '',
+      imageUrl: itemData.image === undefined ? undefined : itemData.image || null,
+      categoryId: cat?.id,
+      departmentId: itemData.departmentId === undefined ? undefined : itemData.departmentId || null,
+      isAvailable: itemData.isAvailable !== false,
+      isChefSpecial: Boolean(itemData.isChefSpecial),
+      dietaryTags: Array.isArray(itemData.allergens) ? itemData.allergens : [],
+      sortOrder: typeof itemData.sortOrder === 'number' ? Math.trunc(itemData.sortOrder) : 0,
+      ...(typeof itemData.prepTimeMins === 'number' && !Number.isNaN(itemData.prepTimeMins)
+        ? { prepTimeMins: Math.max(0, Math.trunc(itemData.prepTimeMins)) }
+        : {}),
+      ...(sanitizedGroups !== undefined ? { customizationGroups: sanitizedGroups } : {}),
+    };
+
     if (itemData.id) {
-      // Update existing
-      setMenuItems((prev) =>
-        prev.map((i) => (i.id === itemData.id ? ({ ...i, ...itemData } as MenuItem) : i))
-      );
       try {
-        const cat = categories.find((c) => c.name === (itemData.category || 'Mains'));
-        await apiRequest(`/api/admin/menu/items/${itemData.id}`, {
+        const res = await apiRequest<any>(`/api/admin/menu/items/${itemData.id}`, {
           method: 'PATCH',
-          body: {
-            name: itemData.name,
-            price: itemData.price,
-            description: itemData.description,
-            imageUrl: itemData.image,
-            categoryId: cat?.id,
-          },
+          body: payload,
         });
+        setMenuItems((prev) => prev.map((i) => (i.id === itemData.id ? mapApiMenuItem(res) : i)));
       } catch {
-        fetchAllData();
+        refreshMenuData();
       }
-    } else {
-      const cat = categories.find((c) => c.name === (itemData.category || 'Mains'));
+    } else if (cat?.id) {
       try {
         const res = await apiRequest<any>('/api/admin/menu/items', {
           method: 'POST',
-          body: {
-            name: itemData.name || 'New Dish',
-            price: itemData.price || 20,
-            description: itemData.description || '',
-            imageUrl: itemData.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80',
-            categoryId: cat?.id || categories[0]?.id,
-            isAvailable: true,
-          },
+          body: payload,
         });
         setMenuItems((prev) => [mapApiMenuItem(res), ...prev]);
       } catch {
-        const newItem: MenuItem = {
-          id: `m-${Date.now()}`,
-          name: itemData.name || 'New Dish',
-          category: itemData.category || 'Appetizers',
-          price: itemData.price || 20,
-          image: itemData.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80',
-          isAvailable: true,
-          station: itemData.station || 'Garde Manger',
-          description: itemData.description,
-          allergens: itemData.allergens,
-          tags: itemData.tags,
-        };
-        setMenuItems((prev) => [newItem, ...prev]);
+        refreshMenuData();
       }
     }
   };
@@ -686,68 +890,177 @@ function AppInner() {
     try {
       await apiRequest(`/api/admin/menu/items/${itemId}`, { method: 'DELETE' });
     } catch {
-      fetchAllData();
+      refreshMenuData();
     }
   };
 
   const handleAddCategory = async (categoryName: string) => {
-    const newCat: CategoryInfo = {
-      id: `cat-${Date.now()}`,
-      name: categoryName as any,
-      count: 0,
-    };
-    setCategories((prev) => [...prev, newCat]);
     try {
       const res = await apiRequest<any>('/api/admin/menu/categories', {
         method: 'POST',
         body: { name: categoryName, sortOrder: categories.length },
       });
-      setCategories((prev) => prev.map((c) => (c.id === newCat.id ? mapApiCategory(res) : c)));
+      setCategories((prev) => [...prev, mapApiCategory(res)]);
     } catch {
-      // keep local
+      refreshMenuData();
     }
   };
 
+  const handleUpdateCategory = async (
+    categoryId: string,
+    data: { name?: string; isActive?: boolean; sortOrder?: number }
+  ) => {
+    try {
+      const res = await apiRequest<any>(`/api/admin/menu/categories/${categoryId}`, {
+        method: 'PATCH',
+        body: data,
+      });
+      setCategories((prev) => prev.map((c) => (c.id === categoryId ? mapApiCategory(res) : c)));
+      await refreshMenuData();
+    } catch {
+      refreshMenuData();
+    }
+  };
+
+  const handleDeleteCategory = async (categoryId: string) => {
+    try {
+      await apiRequest(`/api/admin/menu/categories/${categoryId}`, { method: 'DELETE' });
+      setCategories((prev) => prev.filter((c) => c.id !== categoryId));
+      await refreshMenuData();
+    } catch {
+      refreshMenuData();
+    }
+  };
+
+  // Hotel Profile & Theme Persistence
+  const handleSaveProfile = async (prof: HotelProfileConfig) => {
+    const cleanMenuBaseUrl = prof.menuBaseUrl?.trim()
+      ? prof.menuBaseUrl.trim().replace(/\/+$/, '')
+      : null;
+    const updated = await apiRequest<any>('/api/admin/hotel', {
+      method: 'PATCH',
+      body: {
+        name: prof.hotelName,
+        description: prof.slogan,
+        logoUrl: prof.logoUrl || null,
+        menuBaseUrl: cleanMenuBaseUrl,
+        address: prof.primaryAddress,
+        contactEmail: prof.contactInfo.conciergeEmail || prof.officialWebsite || '',
+        contactPhone: prof.contactInfo.reservationsPhone,
+        operatingHours: JSON.stringify(prof.operatingHours),
+        languages: prof.languages.filter((l) => l.isEnabled).map((l) => l.code),
+      },
+    });
+    setHotelProfile({
+      ...prof,
+      hotelName: updated?.name || prof.hotelName,
+      menuBaseUrl: updated?.menuBaseUrl || '',
+    });
+    await refreshTableQrUrls(updated?.menuBaseUrl ?? cleanMenuBaseUrl);
+  };
+
+  const handleSaveTheme = async (themeToSave: ThemeConfig) => {
+    await apiRequest('/api/admin/hotel/theme', {
+      method: 'PUT',
+      body: {
+        templateId: themeToSave.layoutTemplate,
+        primaryColor: themeToSave.primaryColor,
+        backgroundColor: themeToSave.backgroundColor,
+        fontFamily: themeToSave.primaryFont,
+      },
+    });
+    setTheme(themeToSave);
+  };
+
   // Table QR Handlers
-  const handleAddTable = async (tableNumber: string, zone: TableQR['zone']) => {
-    const newTable: TableQR = {
-      id: `tbl-${Date.now()}`,
-      tableNumber,
-      zone,
-      status: 'Active',
-      codeGenerated: true,
-      scansToday: 0,
-    };
-    setTables((prev) => [...prev, newTable]);
+  const handleAddTable = async (
+    tableNumber: string,
+    zone: TableQR['zone'],
+    details?: { locationType?: string; floor?: number | null; capacity?: number | null }
+  ) => {
     try {
       const res = await apiRequest<any>('/api/admin/tables', {
         method: 'POST',
-        body: { number: tableNumber },
+        body: {
+          number: tableNumber,
+          zone,
+          locationType: details?.locationType || 'RESTAURANT_TABLE',
+          floor: details?.floor ?? null,
+          capacity: details?.capacity ?? null,
+        },
       });
-      setTables((prev) => prev.map((t) => (t.id === newTable.id ? mapApiTable(res) : t)));
+      setTables((prev) => [...prev, mapApiTable(res)]);
     } catch {
       fetchAllData();
     }
   };
 
-  const handleToggleTableStatus = async (tableId: string) => {
-    setTables((prev) =>
-      prev.map((t) =>
-        t.id === tableId
-          ? { ...t, status: t.status === 'Active' ? 'Inactive' : 'Active' }
-          : t
-      )
-    );
+  // Family Plan Handlers
+  const handleCreateFamilyPlan = async (payload: {
+    familyName: string;
+    code?: string;
+    packageName: string;
+    stayDays: number;
+    discountPercent: number;
+    contactPhone?: string;
+    contactEmail?: string;
+    expiresAt?: string;
+    notes?: string;
+  }) => {
+    const created = await apiRequest<FamilyPlanItem>('/api/admin/family-plans', {
+      method: 'POST',
+      body: payload,
+    });
+    setFamilyPlans((prev) => [created, ...prev]);
   };
 
-  const handleRegenerateQR = async (tableId: string) => {
+  const handleToggleFamilyPlan = async (id: string, isActive: boolean) => {
+    const updated = await apiRequest<FamilyPlanItem>(`/api/admin/family-plans/${id}`, {
+      method: 'PATCH',
+      body: { isActive },
+    });
+    setFamilyPlans((prev) => prev.map((p) => (p.id === id ? updated : p)));
+  };
+
+  const handleDeleteFamilyPlan = async (id: string) => {
+    await apiRequest(`/api/admin/family-plans/${id}`, { method: 'DELETE' });
+    setFamilyPlans((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleToggleTableStatus = async (tableId: string) => {
+    const target = tables.find((t) => t.id === tableId);
+    if (!target) return;
+    const nextIsActive = target.status !== 'Active';
+
     setTables((prev) =>
       prev.map((t) =>
-        t.id === tableId ? { ...t, codeGenerated: true, status: 'Active' } : t
+        t.id === tableId ? { ...t, status: nextIsActive ? 'Active' : 'Inactive' } : t
       )
     );
     try {
-      await apiRequest(`/api/admin/tables/${tableId}/regenerate`, { method: 'POST' });
+      const res = await apiRequest<any>(`/api/admin/tables/${tableId}`, {
+        method: 'PATCH',
+        body: { isActive: nextIsActive },
+      });
+      setTables((prev) => prev.map((t) => (t.id === tableId ? mapApiTable(res) : t)));
+    } catch {
+      fetchAllData();
+    }
+  };
+
+  const handleDeleteTable = async (tableId: string) => {
+    setTables((prev) => prev.filter((t) => t.id !== tableId));
+    try {
+      await apiRequest(`/api/admin/tables/${tableId}`, { method: 'DELETE' });
+    } catch {
+      fetchAllData();
+    }
+  };
+
+  const handleRegenerateQR = async (tableId: string) => {
+    try {
+      const res = await apiRequest<any>(`/api/admin/tables/${tableId}/regenerate`, { method: 'POST' });
+      setTables((prev) => prev.map((t) => (t.id === tableId ? mapApiTable(res) : t)));
     } catch {
       fetchAllData();
     }
@@ -755,12 +1068,6 @@ function AppInner() {
 
   // Staff Handlers
   const handleAddUser = async (userData: Omit<UserProfile, 'id' | 'lastLogin'>) => {
-    const newUser: UserProfile = {
-      ...userData,
-      id: `usr-${Date.now()}`,
-      lastLogin: 'Never (Invited)',
-    };
-    setUsers((prev) => [newUser, ...prev]);
     try {
       const roleMap: Record<string, string> = {
         Kitchen: 'KITCHEN',
@@ -778,9 +1085,9 @@ function AppInner() {
           role: roleMap[userData.role] || 'KITCHEN',
         },
       });
-      setUsers((prev) => prev.map((u) => (u.id === newUser.id ? mapApiStaff(res) : u)));
+      setUsers((prev) => [mapApiStaff(res), ...prev]);
     } catch {
-      // keep local
+      fetchAllData();
     }
   };
 
@@ -797,35 +1104,47 @@ function AppInner() {
         body: { isActive: newStatus === 'Active' },
       });
     } catch {
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === userId ? { ...u, status: (newStatus === 'Active' ? 'Inactive' : 'Active') as any } : u
-        )
-      );
+      fetchAllData();
     }
   };
 
   const handleDeleteUser = async (userId: string) => {
-    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    try {
+      await apiRequest(`/api/admin/auth/staff/${userId}`, {
+        method: 'PATCH',
+        body: { isActive: false },
+      });
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: 'Inactive' } : u)));
+    } catch {
+      fetchAllData();
+    }
   };
 
   // Department Handlers
   const handleAddDepartment = async (dept: Omit<Department, 'id' | 'stationCount'>) => {
-    const newDept: Department = { ...dept, id: `dept-${Date.now()}`, stationCount: 0 };
-    setDepartments((prev) => [...prev, newDept]);
     try {
       const res = await apiRequest<any>('/api/admin/departments', {
         method: 'POST',
         body: { name: dept.name, code: dept.code, description: dept.description },
       });
-      setDepartments((prev) => prev.map((d) => d.id === newDept.id ? { ...d, id: res.id, stationCount: res._count?.stations || 0 } : d));
+      setDepartments((prev) => [
+        ...prev,
+        {
+          id: res.id,
+          name: res.name,
+          code: res.code || '',
+          description: res.description || '',
+          isActive: res.isActive !== false,
+          stationCount: res._count?.stations || 0,
+        },
+      ]);
     } catch {
       fetchAllData();
     }
   };
 
   const handleEditDepartment = async (id: string, data: Partial<Department>) => {
-    setDepartments((prev) => prev.map((d) => d.id === id ? { ...d, ...data } : d));
+    setDepartments((prev) => prev.map((d) => (d.id === id ? { ...d, ...data } : d)));
     try {
       await apiRequest(`/api/admin/departments/${id}`, { method: 'PATCH', body: data });
     } catch {
@@ -834,10 +1153,14 @@ function AppInner() {
   };
 
   const handleToggleDepartment = async (id: string) => {
-    setDepartments((prev) => prev.map((d) => d.id === id ? { ...d, isActive: !d.isActive } : d));
+    const dept = departments.find((d) => d.id === id);
+    if (!dept) return;
+    setDepartments((prev) => prev.map((d) => (d.id === id ? { ...d, isActive: !d.isActive } : d)));
     try {
-      const dept = departments.find((d) => d.id === id);
-      await apiRequest(`/api/admin/departments/${id}`, { method: 'PATCH', body: { isActive: !dept?.isActive } });
+      await apiRequest(`/api/admin/departments/${id}`, {
+        method: 'PATCH',
+        body: { isActive: !dept.isActive },
+      });
     } catch {
       fetchAllData();
     }
@@ -854,21 +1177,30 @@ function AppInner() {
 
   // Station Handlers
   const handleAddStation = async (data: Omit<Station, 'id' | 'lastSeen'>) => {
-    const newStation: Station = { ...data, id: `st-${Date.now()}`, lastSeen: 'Never' };
-    setStations((prev) => [...prev, newStation]);
     try {
       const res = await apiRequest<any>('/api/admin/stations', {
         method: 'POST',
         body: { name: data.name, code: data.code, departmentId: data.departmentId },
       });
-      setStations((prev) => prev.map((s) => s.id === newStation.id ? { ...s, id: res.id } : s));
+      setStations((prev) => [
+        ...prev,
+        {
+          id: res.id,
+          name: res.name,
+          code: res.code,
+          departmentId: res.departmentId,
+          departmentName: res.department?.name || data.departmentName,
+          isOnline: res.status === 'ONLINE',
+          lastSeen: 'Never',
+        },
+      ]);
     } catch {
       fetchAllData();
     }
   };
 
   const handleEditStation = async (id: string, data: Partial<Station>) => {
-    setStations((prev) => prev.map((s) => s.id === id ? { ...s, ...data } : s));
+    setStations((prev) => prev.map((s) => (s.id === id ? { ...s, ...data } : s)));
     try {
       await apiRequest(`/api/admin/stations/${id}`, { method: 'PATCH', body: data });
     } catch {
@@ -885,9 +1217,56 @@ function AppInner() {
     }
   };
 
+  // Room & RoomType Handlers (synced live with Portfolio website)
+  const handleSaveRoomType = async (data: Partial<RoomTypeConfig> & { id?: string }) => {
+    if (data.id) {
+      await apiRequest(`/api/admin/rooms/types/${data.id}`, {
+        method: 'PATCH',
+        body: {
+          name: data.name,
+          description: data.description,
+          basePrice: data.basePrice,
+          maxCapacity: data.maxCapacity,
+          bedType: data.bedType,
+          sizeSqm: data.sizeSqm,
+          amenities: data.amenities,
+          images: data.images,
+        },
+      });
+    } else {
+      await apiRequest('/api/admin/rooms/types', {
+        method: 'POST',
+        body: {
+          name: data.name,
+          description: data.description,
+          basePrice: data.basePrice,
+          maxCapacity: data.maxCapacity,
+          bedType: data.bedType,
+          sizeSqm: data.sizeSqm,
+          amenities: data.amenities || [],
+          images: data.images || [],
+        },
+      });
+    }
+    await fetchAllData();
+  };
+
+  const handleCreateRoom = async (data: { roomTypeId: string; number: string; floor?: number }) => {
+    await apiRequest('/api/admin/rooms', { method: 'POST', body: data });
+    await fetchAllData();
+  };
+
+  const handleUpdateRoomStatus = async (roomId: string, status: string) => {
+    await apiRequest(`/api/admin/rooms/${roomId}/status`, {
+      method: 'PATCH',
+      body: { status },
+    });
+    await fetchAllData();
+  };
+
   // Booking Handlers
   const handleUpdateBookingStatus = async (id: string, status: BookingStatus) => {
-    setBookings((prev) => prev.map((b) => b.id === id ? { ...b, status } : b));
+    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
     try {
       await apiRequest(`/api/admin/bookings/${id}/status`, { method: 'PATCH', body: { status } });
     } catch {
@@ -895,35 +1274,29 @@ function AppInner() {
     }
   };
 
-  const handleAddBooking = async (data: { guestId: string; roomId: string; checkIn: string; checkOut: string; specialRequests: string }) => {
-    const guest = guests.find((g) => g.id === data.guestId);
-    const table = tables.find((t) => t.id === data.roomId);
-    const newBooking: Booking = {
-      id: `bk-${Date.now()}`,
-      guestId: data.guestId,
-      guestName: guest?.name || 'Guest',
-      roomId: data.roomId,
-      roomNumber: table?.tableNumber || 'N/A',
-      roomType: table?.zone || 'Standard',
-      checkIn: data.checkIn,
-      checkOut: data.checkOut,
-      status: 'PENDING',
-      total: 0,
-      specialRequests: data.specialRequests,
-      createdAt: new Date().toLocaleDateString(),
-    };
-    setBookings((prev) => [newBooking, ...prev]);
+  const handleAddBooking = async (data: {
+    guestId: string;
+    roomId: string;
+    roomTypeId: string;
+    totalPrice: number;
+    checkIn: string;
+    checkOut: string;
+    specialRequests: string;
+  }) => {
     try {
       const res = await apiRequest<any>('/api/admin/bookings', {
         method: 'POST',
-        body: data,
+        body: {
+          guestId: data.guestId,
+          roomId: data.roomId,
+          roomTypeId: data.roomTypeId,
+          checkInDate: new Date(`${data.checkIn}T14:00:00Z`).toISOString(),
+          checkOutDate: new Date(`${data.checkOut}T11:00:00Z`).toISOString(),
+          totalPrice: data.totalPrice,
+          specialRequests: data.specialRequests || undefined,
+        },
       });
-      setBookings((prev) => prev.map((b) => b.id === newBooking.id ? {
-        ...b,
-        id: res.id,
-        total: Number(res.total) || 0,
-        status: res.status || 'PENDING',
-      } : b));
+      setBookings((prev) => [mapApiBooking(res), ...prev]);
     } catch {
       fetchAllData();
     }
@@ -931,23 +1304,54 @@ function AppInner() {
 
   // Guest Handlers
   const handleAddGuest = async (data: Omit<Guest, 'id' | 'bookingsCount' | 'createdAt' | 'bookings'>) => {
-    const newGuest: Guest = { ...data, id: `gst-${Date.now()}`, bookingsCount: 0, createdAt: new Date().toLocaleDateString(), bookings: [] };
-    setGuests((prev) => [...prev, newGuest]);
+    const parts = data.name.trim().split(/\s+/);
+    const firstName = parts[0] || 'Guest';
+    const lastName = parts.slice(1).join(' ') || '-';
     try {
       const res = await apiRequest<any>('/api/admin/guests', {
         method: 'POST',
-        body: data,
+        body: {
+          firstName,
+          lastName,
+          email: data.email || null,
+          phone: data.phone || null,
+          isVip: data.isVip,
+        },
       });
-      setGuests((prev) => prev.map((g) => g.id === newGuest.id ? { ...g, id: res.id } : g));
+      setGuests((prev) => [
+        {
+          id: res.id,
+          name: `${res.firstName} ${res.lastName}`.trim(),
+          email: res.email || '',
+          phone: res.phone || '',
+          isVip: res.isVip === true,
+          bookingsCount: 0,
+          createdAt: res.createdAt ? new Date(res.createdAt).toLocaleDateString() : '',
+          bookings: [],
+        },
+        ...prev,
+      ]);
     } catch {
       fetchAllData();
     }
   };
 
   const handleEditGuest = async (id: string, data: Partial<Guest>) => {
-    setGuests((prev) => prev.map((g) => g.id === id ? { ...g, ...data } : g));
+    const parts = (data.name || '').trim().split(/\s+/);
+    const firstName = parts[0] || undefined;
+    const lastName = parts.slice(1).join(' ') || undefined;
+    setGuests((prev) => prev.map((g) => (g.id === id ? { ...g, ...data } : g)));
     try {
-      await apiRequest(`/api/admin/guests/${id}`, { method: 'PATCH', body: data });
+      await apiRequest(`/api/admin/guests/${id}`, {
+        method: 'PATCH',
+        body: {
+          ...(firstName ? { firstName } : {}),
+          ...(lastName ? { lastName } : {}),
+          ...(data.email !== undefined ? { email: data.email || null } : {}),
+          ...(data.phone !== undefined ? { phone: data.phone || null } : {}),
+          ...(data.isVip !== undefined ? { isVip: data.isVip } : {}),
+        },
+      });
     } catch {
       fetchAllData();
     }
@@ -955,50 +1359,46 @@ function AppInner() {
 
   // Role Handlers
   const handleCreateRole = async (data: Omit<Role, 'id' | 'permissionCount' | 'permissions'>) => {
-    const newRole: Role = { ...data, id: `role-${Date.now()}`, permissionCount: 0, permissions: [] };
-    setRoles((prev) => [...prev, newRole]);
     try {
       const res = await apiRequest<any>('/api/admin/auth/roles', {
         method: 'POST',
         body: { name: data.name, description: data.description },
       });
-      setRoles((prev) => prev.map((r) => r.id === newRole.id ? { ...r, id: res.id } : r));
+      setRoles((prev) => [
+        ...prev,
+        { id: res.id, name: res.name, description: res.description || '', isSystem: false, permissionCount: 0, permissions: [] },
+      ]);
     } catch {
       fetchAllData();
     }
   };
 
   const handleUpdateRolePermissions = async (roleId: string, permissionIds: string[]) => {
-    setRoles((prev) => prev.map((r) => {
-      if (r.id === roleId) {
-        const perms = permissionIds.map((id) => {
-          const [resource, action] = id.split(':');
-          return { id, resource, action, description: `${action} ${resource}` };
-        });
-        return { ...r, permissions: perms, permissionCount: perms.length };
-      }
-      return r;
-    }));
     try {
       await apiRequest(`/api/admin/auth/roles/${roleId}/permissions`, {
-        method: 'PUT',
+        method: 'PATCH',
         body: { permissionIds },
       });
+      fetchAllData();
     } catch {
       fetchAllData();
     }
   };
 
-  const handleDeleteRole = async (id: string) => {
-    setRoles((prev) => prev.filter((r) => r.id !== id));
-    try {
-      await apiRequest(`/api/admin/auth/roles/${id}`, { method: 'DELETE' });
-    } catch {
-      fetchAllData();
-    }
+  const handleDeleteRole = async () => {
+    // System roles and backend role deletion require explicit backend endpoint support
+    fetchAllData();
   };
 
   const newOrdersCount = orders.filter((o) => o.status === 'new').length;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#121417] flex items-center justify-center text-slate-400 text-sm">
+        Loading workspace...
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     if (loginMode === 'station') {
@@ -1078,11 +1478,6 @@ function AppInner() {
           notifications={notifications}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenGuestPreview={() => {
-            setGuestPreviewTable('Table 12 (VIP)');
-            setIsGuestPreviewOpen(true);
-          }}
-          onAddTestOrder={handleSimulateNewOrder}
           onToggleMobileSidebar={() => setMobileSidebarOpen(true)}
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled(!soundEnabled)}
@@ -1090,34 +1485,32 @@ function AppInner() {
 
         {/* Screen Router */}
         <main className="flex-1 flex flex-col overflow-hidden relative">
-          {activeScreen === 'command-center' && (
-            <ExecutiveCommandCenter />
+          {activeScreen === 'command-center' && <ExecutiveCommandCenter />}
+
+          {activeScreen === 'front-desk' && <FrontDeskScreen />}
+
+          {activeScreen === 'housekeeping' && <HousekeepingScreen />}
+
+          {activeScreen === 'rooms' && (
+            <RoomsScreen
+              roomTypes={roomTypes}
+              rooms={rooms}
+              onSaveRoomType={handleSaveRoomType}
+              onCreateRoom={handleCreateRoom}
+              onUpdateRoomStatus={handleUpdateRoomStatus}
+            />
           )}
 
-          {activeScreen === 'kitchen-display' && (
-            <KitchenDisplayScreen />
-          )}
-
-          {activeScreen === 'front-desk' && (
-            <FrontDeskScreen />
-          )}
-
-          {activeScreen === 'housekeeping' && (
-            <HousekeepingScreen />
-          )}
-
-          {activeScreen === 'bar' && (
-            <BarScreen />
-          )}
+          {activeScreen === 'bar' && <BarScreen />}
 
           {activeScreen === 'live-orders' && (
             <LiveOrdersScreen
               orders={orders}
               onUpdateOrderStatus={handleUpdateOrderStatus}
               onToggleItemPrep={handleToggleItemPrep}
-              onAddNewOrder={handleSimulateNewOrder}
               isPaused={isOrdersPaused}
               onTogglePause={() => setIsOrdersPaused(!isOrdersPaused)}
+              onRefreshOrders={fetchAllData}
             />
           )}
 
@@ -1133,39 +1526,36 @@ function AppInner() {
             <MenuScreen
               categories={categories}
               menuItems={menuItems}
+              departments={departments}
               onToggleAvailability={handleToggleMenuAvailability}
               onSaveMenuItem={handleSaveMenuItem}
               onDeleteMenuItem={handleDeleteMenuItem}
               onAddCategory={handleAddCategory}
+              onUpdateCategory={handleUpdateCategory}
+              onDeleteCategory={handleDeleteCategory}
             />
           )}
 
           {activeScreen === 'theme' && (
             <ThemeScreen
               theme={theme}
-              onUpdateTheme={(newTheme) => setTheme({ ...theme, ...newTheme })}
+              onUpdateTheme={(newTheme) => setTheme((prev) => ({ ...prev, ...newTheme }))}
+              onSaveTheme={handleSaveTheme}
               menuItems={menuItems}
-              onPlaceGuestOrder={(items) => {
-                handleGuestPlaceOrder({
-                  tableNumber: 'Table 12 (VIP)',
-                  items,
-                  totalRevenue: items.reduce((s, i) => s + i.price * i.qty, 0),
-                  isVip: true,
-                });
-              }}
             />
           )}
 
           {activeScreen === 'qr-codes' && (
             <QrCodeScreen
               tables={tables}
+              locations={locations}
+              hotelName={hotelProfile.hotelName || 'Hotel'}
+              menuBaseUrl={hotelProfile.menuBaseUrl}
+              onOpenSettings={() => setActiveScreen('settings')}
               onAddTable={handleAddTable}
               onToggleTableStatus={handleToggleTableStatus}
               onRegenerateQR={handleRegenerateQR}
-              onOpenGuestPreviewForTable={(tbl) => {
-                setGuestPreviewTable(tbl);
-                setIsGuestPreviewOpen(true);
-              }}
+              onDeleteTable={handleDeleteTable}
             />
           )}
 
@@ -1176,16 +1566,13 @@ function AppInner() {
               onAddUser={handleAddUser}
               onToggleUserStatus={handleToggleUserStatus}
               onDeleteUser={handleDeleteUser}
-              onSwitchToUser={(user) => {
-                switchUser(user);
-              }}
             />
           )}
 
           {activeScreen === 'settings' && (
             <SettingsScreen
               hotelProfile={hotelProfile}
-              onSaveProfile={(prof) => setHotelProfile(prof)}
+              onSaveProfile={handleSaveProfile}
             />
           )}
 
@@ -1213,7 +1600,7 @@ function AppInner() {
             <BookingsScreen
               bookings={bookings}
               guests={guests}
-              tables={tables}
+              rooms={rooms}
               onUpdateBookingStatus={handleUpdateBookingStatus}
               onAddBooking={handleAddBooking}
             />
@@ -1227,6 +1614,15 @@ function AppInner() {
             />
           )}
 
+          {activeScreen === 'family-plans' && (
+            <FamilyPlansScreen
+              plans={familyPlans}
+              onCreatePlan={handleCreateFamilyPlan}
+              onTogglePlanStatus={handleToggleFamilyPlan}
+              onDeletePlan={handleDeleteFamilyPlan}
+            />
+          )}
+
           {activeScreen === 'roles' && (
             <RolesScreen
               roles={roles}
@@ -1235,6 +1631,8 @@ function AppInner() {
               onDeleteRole={handleDeleteRole}
             />
           )}
+
+          {activeScreen === 'hr-payroll' && <HrPayrollScreen />}
         </main>
       </div>
 
@@ -1243,9 +1641,7 @@ function AppInner() {
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         currentUser={currentUser!}
-        onSelectUser={(user) => {
-          switchUser(user);
-        }}
+        hotelName={hotelProfile.hotelName || 'Hotel Admin'}
       />
 
       <NotificationDrawer
@@ -1265,23 +1661,16 @@ function AppInner() {
           setActiveScreen('live-orders');
         }}
       />
-
-      <GuestMenuPreviewModal
-        isOpen={isGuestPreviewOpen}
-        onClose={() => setIsGuestPreviewOpen(false)}
-        tableNumber={guestPreviewTable}
-        theme={theme}
-        menuItems={menuItems}
-        onPlaceOrder={handleGuestPlaceOrder}
-      />
     </div>
   );
 }
 
-export default function App() {
+export function App() {
   return (
     <AuthProvider>
       <AppInner />
     </AuthProvider>
   );
 }
+
+export default App;

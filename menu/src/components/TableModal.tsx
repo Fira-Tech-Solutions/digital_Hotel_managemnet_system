@@ -1,178 +1,438 @@
-import { useState, FormEvent } from 'react';
-import { X, Check, MapPin, BedDouble, Loader2 } from 'lucide-react';
+import { useState, useEffect, useRef, ChangeEvent } from 'react';
+import {
+  X,
+  MapPin,
+  Loader2,
+  Camera,
+  QrCode,
+  ImageUp,
+  VideoOff,
+  Building2,
+  Layers,
+  Users,
+  CheckCircle2,
+  RefreshCw,
+} from 'lucide-react';
+import jsQR from 'jsqr';
 import { resolveTable } from '../lib/api';
+import { decodeQrFromImageFile, extractQrToken } from '../lib/qr';
+import { ScannedLocation } from '../types';
 
 interface TableModalProps {
   isOpen: boolean;
   onClose: () => void;
-  currentTable: string;
-  currentSuite: string;
-  onSave: (table: string, suite: string) => void;
-  onTableResolved?: (tableId: string, tableNumber: string, suite?: string) => void;
+  scannedLocation: ScannedLocation | null;
+  onLocationResolved: (location: ScannedLocation) => void;
+}
+
+function formatLocationType(type?: string): string {
+  switch (type) {
+    case 'ROOM':
+      return 'Hotel Room';
+    case 'RESTAURANT_TABLE':
+      return 'Dining Table';
+    case 'BAR_TABLE':
+      return 'Bar & Lounge Table';
+    case 'TERRACE':
+      return 'Terrace Seating';
+    case 'POOL':
+      return 'Poolside Area';
+    case 'LOBBY':
+      return 'Lobby Lounge';
+    default:
+      return type ? type.replace(/_/g, ' ') : 'Dining Location';
+  }
 }
 
 export function TableModal({
   isOpen,
   onClose,
-  currentTable,
-  currentSuite,
-  onSave,
-  onTableResolved,
+  scannedLocation,
+  onLocationResolved,
 }: TableModalProps) {
-  if (!isOpen) return null;
-
-  const [table, setTable] = useState(currentTable);
-  const [suite, setSuite] = useState(currentSuite);
-  const [qrToken, setQrToken] = useState('');
+  const [mode, setMode] = useState<'scan' | 'details'>(scannedLocation ? 'details' : 'scan');
   const [isResolving, setIsResolving] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scannerStatus, setScannerStatus] = useState<string | null>(null);
 
-  const predefinedTables = [
-    'Table 1',
-    'Table 4 (Terrace)',
-    'Table 8 (Chef Counter)',
-    'Table 12',
-    'Table 16 (Private Salon)',
-    'Booth 3 (Alcove)',
-  ];
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleResolveQr = async () => {
-    if (!qrToken.trim()) return;
+  const stopCamera = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsScanning(false);
+  };
+
+  const resolveTokenValue = async (rawValue: string) => {
+    const token = extractQrToken(rawValue);
+    if (!token) {
+      setResolveError('No valid QR code found.');
+      return;
+    }
     setIsResolving(true);
     setResolveError(null);
     try {
-      const res = await resolveTable(qrToken.trim());
+      const res = await resolveTable(token);
       if (res.success && res.data) {
-        const resolvedTable = `Table ${res.data.tableNumber}`;
-        setTable(resolvedTable);
-        onSave(resolvedTable, suite);
-        onTableResolved?.(res.data.tableId, res.data.tableNumber, suite);
-        setQrToken('');
-        onClose();
+        const d = res.data;
+        const resolved: ScannedLocation = {
+          tableId: d.tableId,
+          locationId: d.locationId,
+          qrToken: token,
+          tableNumber: d.tableNumber,
+          label: d.label || `Table ${d.tableNumber}`,
+          locationType: d.locationType,
+          floor: d.floor ?? null,
+          roomNumber: d.roomNumber ?? null,
+          zone: d.zone ?? null,
+          area: d.area ?? null,
+          capacity: d.capacity ?? null,
+          hotelName: d.hotel?.name || 'Adama Hotel',
+        };
+        stopCamera();
+        setScannerStatus(null);
+        onLocationResolved(resolved);
+        setMode('details');
       }
     } catch (err: any) {
-      setResolveError(err.message || 'Invalid QR code');
+      setResolveError(err.message || 'Invalid or inactive hotel QR code.');
     } finally {
       setIsResolving(false);
     }
   };
 
-  const handleSave = (e: FormEvent) => {
-    e.preventDefault();
-    onSave(table, suite);
-    onClose();
+  const startCameraScanner = async () => {
+    setResolveError(null);
+    setScannerStatus('Requesting camera permission...');
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setScannerStatus(null);
+      setResolveError(
+        'Live camera access requires HTTPS or localhost. Use "Scan QR Photo" below to snap the table/room QR code.'
+      );
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setIsScanning(true);
+      setScannerStatus('Point your camera at the table or room QR code...');
+
+      requestAnimationFrame(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        video.setAttribute('playsinline', 'true');
+        video.play().catch(() => {});
+
+        const scanFrame = () => {
+          const v = videoRef.current;
+          const c = canvasRef.current;
+          if (!v || !c || !streamRef.current) return;
+
+          if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth > 0) {
+            c.width = v.videoWidth;
+            c.height = v.videoHeight;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            if (ctx) {
+              ctx.drawImage(v, 0, 0, c.width, c.height);
+              const imgData = ctx.getImageData(0, 0, c.width, c.height);
+              const code = jsQR(imgData.data, imgData.width, imgData.height, {
+                inversionAttempts: 'dontInvert',
+              });
+              if (code?.data) {
+                stopCamera();
+                resolveTokenValue(code.data);
+                return;
+              }
+            }
+          }
+          rafRef.current = requestAnimationFrame(scanFrame);
+        };
+
+        rafRef.current = requestAnimationFrame(scanFrame);
+      });
+    } catch (err: any) {
+      stopCamera();
+      setScannerStatus(null);
+      const message =
+        err?.name === 'NotAllowedError'
+          ? 'Camera permission was denied. Please allow camera access or tap "Scan QR Photo" below.'
+          : 'Camera unavailable on this connection. Tap "Scan QR Photo" below to scan with your camera.';
+      setResolveError(message);
+    }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="absolute inset-0" onClick={onClose} />
+  useEffect(() => {
+    if (!isOpen) {
+      stopCamera();
+      setResolveError(null);
+      setScannerStatus(null);
+      return;
+    }
+    if (scannedLocation) {
+      setMode('details');
+    } else {
+      setMode('scan');
+      startCameraScanner();
+    }
+    return () => {
+      stopCamera();
+    };
+  }, [isOpen]);
 
-      <div className="relative z-10 w-full max-w-sm bg-[#14110e] border border-[#382d20] rounded-2xl p-5 space-y-4 shadow-2xl animate-in zoom-in-95 duration-200">
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setResolveError(null);
+    setScannerStatus('Decoding QR code from photo...');
+    try {
+      const decoded = await decodeQrFromImageFile(file);
+      if (!decoded) {
+        setScannerStatus(null);
+        setResolveError('No QR code detected in that photo. Please try again closer to the QR placard.');
+        return;
+      }
+      setScannerStatus(null);
+      await resolveTokenValue(decoded);
+    } catch (err: any) {
+      setScannerStatus(null);
+      setResolveError(err.message || 'Could not read QR image.');
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overscroll-none touch-none">
+      <div
+        className="absolute inset-0"
+        onClick={() => {
+          stopCamera();
+          onClose();
+        }}
+      />
+
+      <div className="relative z-10 w-full max-w-sm bg-[#14110e] border border-[#382d20] rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between border-b border-[#29221a] pb-3">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#e5be52]" />
+            {mode === 'details' ? (
+              <MapPin className="w-4 h-4 text-emerald-400" />
+            ) : (
+              <QrCode className="w-4 h-4 text-[#e5be52]" />
+            )}
             <h3 className="font-serif-luxury text-xl font-bold text-[#f5ebd6]">
-              Table & Suite Settings
+              {mode === 'details' ? 'Verified Table / Room' : 'Scan Table or Room QR'}
             </h3>
           </div>
           <button
-            onClick={onClose}
+            type="button"
+            onClick={() => {
+              stopCamera();
+              onClose();
+            }}
             className="w-7 h-7 rounded-full bg-[#1e1914] text-[#a89884] hover:text-white flex items-center justify-center border border-[#332b21]"
+            aria-label="Close scanner"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* QR Token Resolver */}
-        <div className="space-y-2">
-          <label className="block text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
-            Scan QR Code (Token)
-          </label>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={qrToken}
-              onChange={(e) => {
-                setQrToken(e.target.value);
-                setResolveError(null);
-              }}
-              placeholder="Paste QR token from table..."
-              className="flex-1 px-3 py-2.5 bg-[#181410] border border-[#2d261e] rounded-xl text-xs text-[#f0e8dc] focus:outline-none focus:border-[#e5be52]/80"
-            />
-            <button
-              type="button"
-              onClick={handleResolveQr}
-              disabled={isResolving || !qrToken.trim()}
-              className="px-3 py-2.5 rounded-xl bg-[#292015] border border-[#e5be52]/60 text-[#e5be52] text-xs font-semibold hover:bg-[#332a1a] disabled:opacity-40 transition-colors flex items-center gap-1.5"
-            >
-              {isResolving ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                'Resolve'
-              )}
-            </button>
-          </div>
-          {resolveError && (
-            <p className="text-[11px] text-red-400">{resolveError}</p>
-          )}
-        </div>
+        {mode === 'scan' ? (
+          <div className="space-y-3">
+            <p className="text-xs text-[#b5a590] leading-relaxed">
+              Scan the QR code at your dining table or hotel room so we know where to serve your food and unlock menu pricing.
+            </p>
 
-        <form onSubmit={handleSave} className="space-y-4">
-          <div className="space-y-2">
-            <label className="block text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
-              Select Dining Table
-            </label>
-            <div className="space-y-1.5">
-              {predefinedTables.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTable(t)}
-                  className={`w-full py-2 px-3 rounded-xl text-xs font-medium border text-left flex items-center justify-between transition-all ${
-                    table === t
-                      ? 'bg-[#292015] border-[#e5be52] text-[#f7e096]'
-                      : 'bg-[#181410] border-[#2d261e] text-[#a89985] hover:border-[#42372a]'
-                  }`}
-                >
-                  <span>{t}</span>
-                  {table === t && <Check className="w-3.5 h-3.5 text-[#e5be52]" />}
-                </button>
-              ))}
-            </div>
-          </div>
+            {/* Camera & Photo Capture Controls */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="btn-start-qr-camera"
+                onClick={isScanning ? stopCamera : startCameraScanner}
+                disabled={isResolving}
+                className={`py-2.5 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
+                  isScanning
+                    ? 'bg-red-950/60 border-red-500/50 text-red-200 hover:bg-red-950'
+                    : 'bg-[#e5be52] border-[#e5be52] text-[#0e0d0b] hover:bg-[#f3cc5e]'
+                }`}
+              >
+                {isScanning ? (
+                  <>
+                    <VideoOff className="w-3.5 h-3.5" />
+                    <span>Stop Camera</span>
+                  </>
+                ) : (
+                  <>
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Allow & Scan</span>
+                  </>
+                )}
+              </button>
 
-          <div className="space-y-1.5 pt-1">
-            <label className="block text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
-              Hotel Suite Folio
-            </label>
-            <div className="relative">
-              <BedDouble className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a7e6e]" />
+              <button
+                type="button"
+                id="btn-upload-qr-image"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isResolving}
+                className="py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#3a3023] bg-[#1b1611] hover:bg-[#251f17] text-[#e8d5b5] flex items-center justify-center gap-1.5 transition-all"
+              >
+                <ImageUp className="w-3.5 h-3.5 text-[#e5be52]" />
+                <span>Scan QR Photo</span>
+              </button>
+
               <input
-                type="text"
-                value={suite}
-                onChange={(e) => setSuite(e.target.value)}
-                placeholder="e.g. Suite 402, Penthouse B"
-                className="w-full pl-10 pr-3 py-2.5 bg-[#181410] border border-[#2d261e] rounded-xl text-xs text-[#f0e8dc] focus:outline-none focus:border-[#e5be52]/80"
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleFileUpload}
+                className="hidden"
               />
             </div>
-          </div>
 
-          <div className="pt-2 flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-[#1d1813] text-[#ab9a85] text-xs font-semibold uppercase tracking-wider border border-[#362c20]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] text-[#0e0d0b] text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
-            >
-              Confirm
-            </button>
+            {/* Live Camera Viewfinder */}
+            {isScanning && (
+              <div className="relative rounded-2xl overflow-hidden bg-black border border-[#e5be52]/50 aspect-square shadow-inner">
+                <video
+                  ref={videoRef}
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+                <canvas ref={canvasRef} className="hidden" />
+
+                <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                  <div className="w-48 h-48 relative">
+                    <span className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#e5be52] rounded-tl-lg" />
+                    <span className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#e5be52] rounded-tr-lg" />
+                    <span className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#e5be52] rounded-bl-lg" />
+                    <span className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#e5be52] rounded-br-lg" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {isResolving && (
+              <div className="flex items-center justify-center gap-2 py-2 text-xs text-[#e5be52]">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Verifying hotel location...</span>
+              </div>
+            )}
+
+            {scannerStatus && !isResolving && (
+              <p className="text-[11px] text-[#e5c365] text-center">{scannerStatus}</p>
+            )}
+
+            {resolveError && (
+              <p className="text-[11px] text-red-400 bg-red-950/40 border border-red-500/30 rounded-xl p-2.5">
+                {resolveError}
+              </p>
+            )}
+
+            {scannedLocation && (
+              <button
+                type="button"
+                onClick={() => {
+                  stopCamera();
+                  setMode('details');
+                }}
+                className="w-full py-2.5 rounded-xl bg-[#1d1813] text-[#d9c3a3] text-xs font-semibold border border-[#362c20]"
+              >
+                Keep Current ({scannedLocation.label})
+              </button>
+            )}
           </div>
-        </form>
+        ) : (
+          scannedLocation && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-[#181410] border border-emerald-500/35 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Location Verified
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#292015] border border-[#e5be52]/40 text-[#f7e096]">
+                    {formatLocationType(scannedLocation.locationType)}
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="font-serif-luxury text-2xl font-bold text-[#f7eedc]">
+                    {scannedLocation.label}
+                  </h4>
+                  <p className="text-xs text-[#9c8e7b] mt-0.5">
+                    {scannedLocation.hotelName || 'Adama Hotel'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#29221a] text-xs">
+                  {scannedLocation.floor !== null && scannedLocation.floor !== undefined && (
+                    <div className="flex items-center gap-2 text-[#d9cebe]">
+                      <Layers className="w-3.5 h-3.5 text-[#e5be52] shrink-0" />
+                      <span>Floor {scannedLocation.floor}</span>
+                    </div>
+                  )}
+                  {(scannedLocation.zone || scannedLocation.area) && (
+                    <div className="flex items-center gap-2 text-[#d9cebe]">
+                      <Building2 className="w-3.5 h-3.5 text-[#e5be52] shrink-0" />
+                      <span className="truncate">
+                        {scannedLocation.area || scannedLocation.zone}
+                      </span>
+                    </div>
+                  )}
+                  {scannedLocation.capacity && (
+                    <div className="flex items-center gap-2 text-[#d9cebe]">
+                      <Users className="w-3.5 h-3.5 text-[#e5be52] shrink-0" />
+                      <span>{scannedLocation.capacity} Guests</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-3 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] text-[#0e0d0b] text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
+                >
+                  Continue to Menu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('scan');
+                    startCameraScanner();
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-[#1d1813] hover:bg-[#262019] text-[#d9c3a3] text-xs font-semibold border border-[#362c20] flex items-center justify-center gap-1.5"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-[#e5be52]" />
+                  <span>Scan Different Table / Room QR</span>
+                </button>
+              </div>
+            </div>
+          )
+        )}
       </div>
     </div>
   );

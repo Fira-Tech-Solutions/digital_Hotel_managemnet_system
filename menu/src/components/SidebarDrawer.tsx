@@ -1,12 +1,12 @@
-import { X, UtensilsCrossed, Wine, ChefHat, BedDouble, PhoneCall, Info, MapPin, Sparkles } from 'lucide-react';
+import { X, UtensilsCrossed, ChefHat, PhoneCall, MapPin, Sparkles, QrCode, Layers } from 'lucide-react';
 import { TabType } from './BottomNav';
+import { ScannedLocation } from '../types';
 
 interface SidebarDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigate: (tab: TabType) => void;
-  tableNumber: string;
-  suiteNumber: string;
+  scannedLocation: ScannedLocation | null;
   onOpenTableModal: () => void;
 }
 
@@ -14,14 +14,13 @@ export function SidebarDrawer({
   isOpen,
   onClose,
   onNavigate,
-  tableNumber,
-  suiteNumber,
+  scannedLocation,
   onOpenTableModal,
 }: SidebarDrawerProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-50 flex overscroll-none touch-none">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
@@ -31,7 +30,7 @@ export function SidebarDrawer({
       {/* Drawer Panel */}
       <div
         id="adama-sidebar-drawer"
-        className="relative z-10 w-4/5 max-w-xs h-full bg-[#110f0d] border-r border-[#2d251c] text-[#eae2d5] flex flex-col justify-between p-6 shadow-2xl animate-in slide-in-from-left duration-300"
+        className="relative z-10 w-4/5 max-w-xs h-full bg-[#110f0d] border-r border-[#2d251c] text-[#eae2d5] flex flex-col justify-between p-6 shadow-2xl overflow-y-auto overscroll-y-contain touch-pan-y animate-in slide-in-from-left duration-300"
       >
         {/* Top Section */}
         <div className="space-y-6">
@@ -54,7 +53,7 @@ export function SidebarDrawer({
             </button>
           </div>
 
-          {/* Current Table & Suite Card */}
+          {/* Current Scanned Location or Scan Prompt */}
           <div
             onClick={() => {
               onClose();
@@ -62,19 +61,45 @@ export function SidebarDrawer({
             }}
             className="p-3.5 rounded-xl bg-[#1a1612] border border-[#382d20] hover:border-[#e5be52]/60 cursor-pointer transition-all space-y-1.5 group"
           >
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#d9c3a3] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#e5c365]" />
-                {tableNumber}
-              </span>
-              <span className="text-[10px] text-[#e5be52] font-semibold group-hover:underline">
-                Switch Table
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-[#8e7e6c]">
-              <BedDouble className="w-3.5 h-3.5 text-[#9e8f7d]" />
-              <span>Room Folio: {suiteNumber}</span>
-            </div>
+            {scannedLocation ? (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#d9c3a3] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                    {scannedLocation.label}
+                  </span>
+                  <span className="text-[10px] text-[#e5be52] font-semibold group-hover:underline">
+                    Details
+                  </span>
+                </div>
+                {(scannedLocation.floor !== null && scannedLocation.floor !== undefined) ||
+                scannedLocation.zone ? (
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#8e7e6c]">
+                    <Layers className="w-3.5 h-3.5 text-[#9e8f7d]" />
+                    <span>
+                      {[
+                        scannedLocation.floor !== null && scannedLocation.floor !== undefined
+                          ? `Floor ${scannedLocation.floor}`
+                          : null,
+                        scannedLocation.area || scannedLocation.zone,
+                      ]
+                        .filter(Boolean)
+                        .join(' • ')}
+                    </span>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[#f7e096] flex items-center gap-1.5">
+                  <QrCode className="w-3.5 h-3.5 text-[#e5be52]" />
+                  No Table / Room Scanned
+                </span>
+                <span className="text-[10px] text-[#e5be52] font-bold group-hover:underline">
+                  Scan QR
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Navigation Links */}

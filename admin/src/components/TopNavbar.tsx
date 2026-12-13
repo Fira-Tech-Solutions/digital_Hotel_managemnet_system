@@ -1,13 +1,9 @@
 import React from 'react';
 import { 
   Bell, 
-  Search, 
-  Plus, 
   Menu as MenuIcon, 
-  Sparkles,
   Volume2,
-  VolumeX,
-  Smartphone
+  VolumeX
 } from 'lucide-react';
 import { NotificationItem, ScreenType, UserProfile } from '../types';
 
@@ -17,8 +13,6 @@ interface TopNavbarProps {
   notifications: NotificationItem[];
   onOpenNotifications: () => void;
   onOpenAuth: () => void;
-  onOpenGuestPreview: () => void;
-  onAddTestOrder: () => void;
   onToggleMobileSidebar: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -30,8 +24,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   notifications,
   onOpenNotifications,
   onOpenAuth,
-  onOpenGuestPreview,
-  onAddTestOrder,
   onToggleMobileSidebar,
   soundEnabled,
   onToggleSound,
@@ -43,13 +35,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       title: 'Hotel Command Center',
       subtitle: 'Real-time hotel operations overview and department status',
     },
-    'kitchen-display': {
-      title: 'Kitchen Display System',
-      subtitle: 'Real-time order queue for kitchen stations',
-    },
     'front-desk': {
       title: 'Front Desk Operations',
       subtitle: 'Guest check-in/out, room assignments, and arrivals/departures',
+    },
+    'rooms': {
+      title: 'Rooms & Suites',
+      subtitle: 'Manage room types, ETB pricing, photos, and physical units',
     },
     'housekeeping': {
       title: 'Housekeeping Dashboard',
@@ -84,7 +76,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       subtitle: 'Manage kitchen chefs, sommeliers, waitstaff, and managerial access',
     },
     'settings': {
-      title: 'Adama Hotel & Restaurant Settings',
+      title: 'Hotel & Restaurant Settings',
       subtitle: 'Configure hotel profile, service hours, languages, and reservations',
     },
     'departments': {
@@ -102,6 +94,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     'guests': {
       title: 'Guest Directory',
       subtitle: 'Manage guest profiles and view booking history',
+    },
+    'family-plans': {
+      title: 'Family Plan Packages',
+      subtitle: 'Issue unique ETB stay-package codes for returning families',
+    },
+    'hr-payroll': {
+      title: 'HR & Ethiopian Payroll',
+      subtitle: 'Employee KYC, 24/7 shifts, statutory leave, 10% service charge & PAYE/Pension',
     },
     'roles': {
       title: 'Roles & Permissions',
@@ -139,17 +139,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
       {/* Right side controls */}
       <div className="flex items-center gap-3">
-        {/* Quick Guest Mobile Preview button */}
-        <button
-          id="btn-guest-preview"
-          onClick={onOpenGuestPreview}
-          className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all shadow-sm"
-          title="Open Live Guest Digital Menu Preview"
-        >
-          <Smartphone className="w-3.5 h-3.5 text-amber-400" />
-          <span>Guest View</span>
-        </button>
-
         {/* Live Audio Chime Toggle */}
         <button
           id="btn-sound-toggle"
@@ -163,16 +152,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           aria-label="Toggle sound alerts"
         >
           {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-        </button>
-
-        {/* Quick Simulate Order button (always accessible) */}
-        <button
-          id="btn-simulate-order"
-          onClick={onAddTestOrder}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition-all transform active:scale-95 cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Simulate Order</span>
         </button>
 
         {/* Notifications button with badge */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, ArrowRight, ShieldCheck, Eye, EyeOff, Hotel } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Eye, EyeOff, Hotel } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { apiRequest } from '../lib/api';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -9,10 +10,14 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [hotelName, setHotelName] = useState('Hotel Operations');
 
   useEffect(() => {
-    setMounted(true);
+    apiRequest<{ name: string }>('/api/public/hotel')
+      .then((data) => {
+        if (data?.name) setHotelName(data.name);
+      })
+      .catch(() => {});
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,7 +52,7 @@ export const LoginPage: React.FC = () => {
               className="text-3xl font-semibold tracking-tight"
               style={{ fontFamily: "'Playfair Display', serif", color: '#fdf8f7' }}
             >
-              ADAMA
+              {hotelName}
             </span>
           </div>
           <p className="text-sm" style={{ color: 'rgba(253,248,247,0.6)' }}>
@@ -83,7 +88,7 @@ export const LoginPage: React.FC = () => {
               className="text-2xl font-semibold tracking-tight"
               style={{ fontFamily: "'Playfair Display', serif", color: '#1c1b1b' }}
             >
-              ADAMA
+              {hotelName}
             </span>
           </div>
 
@@ -147,7 +152,7 @@ export const LoginPage: React.FC = () => {
                   outline: 'none',
                   fontFamily: "'Manrope', sans-serif",
                 }}
-                placeholder="staff@adamahotels.com"
+                placeholder="staff@hotel.com"
                 onFocus={(e) => (e.target.style.borderBottomColor = '#B08D57')}
                 onBlur={(e) => (e.target.style.borderBottomColor = 'rgba(124,118,110,0.2)')}
               />

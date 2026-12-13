@@ -2,6 +2,9 @@ require('dotenv').config();
 const http = require('http');
 const createApp = require('./app');
 const { initSocket } = require('./sockets');
+const { validateChapaConfigOnBoot } = require('./config/chapa');
+
+validateChapaConfigOnBoot();
 
 const PORT = process.env.PORT || 4000;
 

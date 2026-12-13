@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Shield,
   Search,
@@ -8,11 +8,11 @@ import {
   ChevronDown,
   ChevronUp,
   Lock,
-  Unlock,
   Edit3,
   Trash2,
 } from 'lucide-react';
 import { Role, Permission } from '../types';
+import { apiRequest } from '../lib/api';
 
 interface RolesScreenProps {
   roles: Role[];
@@ -21,29 +21,7 @@ interface RolesScreenProps {
   onDeleteRole: (id: string) => void;
 }
 
-const permissionResources = [
-  'orders',
-  'menu',
-  'tables',
-  'staff',
-  'bookings',
-  'guests',
-  'departments',
-  'stations',
-  'settings',
-  'reports',
-];
-
-const permissionActions = ['read', 'create', 'update', 'delete'];
-
-const defaultPermissions: Permission[] = permissionResources.flatMap((resource) =>
-  permissionActions.map((action) => ({
-    id: `${resource}:${action}`,
-    resource,
-    action,
-    description: `${action.charAt(0).toUpperCase() + action.slice(1)} ${resource}`,
-  }))
-);
+type PermissionCatalog = Record<string, { id: string; action: string; description?: string }[]>;
 
 export const RolesScreen: React.FC<RolesScreenProps> = ({
   roles,
@@ -59,6 +37,31 @@ export const RolesScreen: React.FC<RolesScreenProps> = ({
   const [newDescription, setNewDescription] = useState('');
   const [editingPermissions, setEditingPermissions] = useState<string[]>([]);
   const [isEditingPerms, setIsEditingPerms] = useState(false);
+  const [catalog, setCatalog] = useState<PermissionCatalog>({});
+  const [roleDetailsMap, setRoleDetailsMap] = useState<Record<string, Permission[]>>({});
+
+  useEffect(() => {
+    apiRequest<PermissionCatalog>('/api/admin/auth/permissions')
+      .then((data) => {
+        if (data && typeof data === 'object') setCatalog(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  const loadRoleDetails = async (role: Role) => {
+    if (roleDetailsMap[role.id] || role.permissions.length > 0) return;
+    try {
+      const detail = await apiRequest<{ permissions: Permission[] }>(`/api/admin/auth/roles/${role.id}`);
+      if (detail?.permissions) {
+        setRoleDetailsMap((prev) => ({ ...prev, [role.id]: detail.permissions }));
+      }
+    } catch {
+      // handled silently
+    }
+  };
+
+  const getRolePerms = (role: Role): Permission[] =>
+    roleDetailsMap[role.id] || role.permissions || [];
 
   const filtered = roles.filter(
     (r) =>
@@ -76,8 +79,10 @@ export const RolesScreen: React.FC<RolesScreenProps> = ({
     }
   };
 
-  const startEditPermissions = (role: Role) => {
-    setEditingPermissions(role.permissions.map((p) => p.id));
+  const startEditPermissions = async (role: Role) => {
+    await loadRoleDetails(role);
+    const currentPerms = roleDetailsMap[role.id] || role.permissions || [];
+    setEditingPermissions(currentPerms.map((p) => p.id));
     setIsEditingPerms(true);
     setExpandedId(role.id);
   };
@@ -94,16 +99,16 @@ export const RolesScreen: React.FC<RolesScreenProps> = ({
   };
 
   const toggleResourcePerms = (resource: string) => {
-    const resourcePerms = defaultPermissions
-      .filter((p) => p.resource === resource)
-      .map((p) => p.id);
-    const allSelected = resourcePerms.every((id) => editingPermissions.includes(id));
+    const resourcePerms = (catalog[resource] || []).map((p) => p.id);
+    const allSelected = resourcePerms.length > 0 && resourcePerms.every((id) => editingPermissions.includes(id));
     if (allSelected) {
       setEditingPermissions((prev) => prev.filter((id) => !resourcePerms.includes(id)));
     } else {
       setEditingPermissions((prev) => [...new Set([...prev, ...resourcePerms])]);
     }
   };
+
+  const resources = Object.keys(catalog);
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#121417] text-slate-100 p-4 sm:p-6 lg:p-8 space-y-6">
@@ -112,7 +117,7 @@ export const RolesScreen: React.FC<RolesScreenProps> = ({
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Roles & Permissions</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Manage role-based access control and permission assignments.
+            Manage role-based access control and live database permission assignments.
           </p>
         </div>
         <button
@@ -153,11 +158,18 @@ export const RolesScreen: React.FC<RolesScreenProps> = ({
             <tbody className="divide-y divide-slate-800/70 text-slate-200">
               {filtered.map((role) => {
                 const isExpanded = expandedId === role.id;
+                const rolePerms = getRolePerms(role);
+                const rolePermIds = rolePerms.map((p) => p.id);
+
                 return (
                   <React.Fragment key={role.id}>
                     <tr
                       className="hover:bg-slate-800/40 transition-colors cursor-pointer"
-                      onClick={() => setExpandedId(isExpanded ? null : role.id)}
+                      onClick={() => {
+                        const nextId = isExpanded ? null : role.id;
+                        setExpandedId(nextId);
+                        if (nextId) loadRoleDetails(role);
+                      }}
                     >
                       <td className="py-4 px-3 text-center">
                         {isExpanded ? (
@@ -267,79 +279,59 @@ export const RolesScreen: React.FC<RolesScreenProps> = ({
                               )}
                             </div>
 
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-[11px]">
-                                <thead>
-                                  <tr className="border-b border-slate-800">
-                                    <th className="py-2 px-3 text-left text-slate-400 font-semibold">Resource</th>
-                                    {permissionActions.map((action) => (
-                                      <th key={action} className="py-2 px-3 text-center text-slate-400 font-semibold capitalize">
-                                        {action}
-                                      </th>
-                                    ))}
-                                    <th className="py-2 px-3 text-center">
-                                      {!role.isSystem && isEditingPerms && (
-                                        <span className="text-[10px] text-slate-500">Toggle All</span>
-                                      )}
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-800/50">
-                                  {permissionResources.map((resource) => {
-                                    const resourcePerms = defaultPermissions.filter((p) => p.resource === resource);
-                                    const allSelected = resourcePerms.every((p) =>
-                                      (isEditingPerms ? editingPermissions : role.permissions.map((p) => p.id)).includes(p.id)
-                                    );
-                                    return (
-                                      <tr key={resource} className="hover:bg-slate-800/30">
-                                        <td className="py-2 px-3 font-semibold text-slate-200 capitalize">{resource}</td>
-                                        {permissionActions.map((action) => {
-                                          const permId = `${resource}:${action}`;
-                                          const permList = isEditingPerms ? editingPermissions : role.permissions.map((p) => p.id);
-                                          const isChecked = permList.includes(permId);
+                            {resources.length === 0 ? (
+                              <p className="text-xs text-slate-500 py-4">Loading permissions catalog...</p>
+                            ) : (
+                              <div className="space-y-2">
+                                {resources.map((resource) => {
+                                  const resPerms = catalog[resource] || [];
+                                  const activeIds = isEditingPerms ? editingPermissions : rolePermIds;
+                                  const allSelected =
+                                    resPerms.length > 0 && resPerms.every((p) => activeIds.includes(p.id));
+
+                                  return (
+                                    <div
+                                      key={resource}
+                                      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800/80"
+                                    >
+                                      <div className="flex items-center gap-2 min-w-[140px]">
+                                        <span className="font-semibold text-slate-200 capitalize">{resource.replace(/_/g, ' ')}</span>
+                                        {!role.isSystem && isEditingPerms && (
+                                          <button
+                                            onClick={() => toggleResourcePerms(resource)}
+                                            className="text-[10px] text-amber-400 hover:text-amber-300 font-semibold"
+                                          >
+                                            {allSelected ? 'None' : 'All'}
+                                          </button>
+                                        )}
+                                      </div>
+
+                                      <div className="flex flex-wrap gap-2">
+                                        {resPerms.map((p) => {
+                                          const isChecked = activeIds.includes(p.id);
                                           return (
-                                            <td key={action} className="py-2 px-3 text-center">
-                                              {isEditingPerms && !role.isSystem ? (
-                                                <button
-                                                  onClick={() => togglePermission(permId)}
-                                                  className={`w-5 h-5 rounded border flex items-center justify-center transition-all ${
-                                                    isChecked
-                                                      ? 'bg-amber-500/20 border-amber-500/40 text-amber-400'
-                                                      : 'bg-slate-800 border-slate-700 text-transparent'
-                                                  }`}
-                                                >
-                                                  {isChecked && <Check className="w-3 h-3" />}
-                                                </button>
-                                              ) : (
-                                                <span
-                                                  className={`inline-block w-5 h-5 rounded border items-center justify-center ${
-                                                    isChecked
-                                                      ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 flex mx-auto'
-                                                      : 'bg-slate-800 border-slate-700 flex mx-auto'
-                                                  }`}
-                                                >
-                                                  {isChecked && <Check className="w-3 h-3" />}
-                                                </span>
-                                              )}
-                                            </td>
+                                            <button
+                                              key={p.id}
+                                              type="button"
+                                              disabled={!isEditingPerms || role.isSystem}
+                                              onClick={() => togglePermission(p.id)}
+                                              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all flex items-center gap-1.5 ${
+                                                isChecked
+                                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                                  : 'bg-slate-800/70 border-slate-700 text-slate-500'
+                                              }`}
+                                            >
+                                              {isChecked && <Check className="w-3 h-3" />}
+                                              <span className="capitalize">{p.action}</span>
+                                            </button>
                                           );
                                         })}
-                                        <td className="py-2 px-3 text-center">
-                                          {!role.isSystem && isEditingPerms && (
-                                            <button
-                                              onClick={() => toggleResourcePerms(resource)}
-                                              className="text-[10px] text-amber-400 hover:text-amber-300 font-semibold"
-                                            >
-                                              {allSelected ? 'None' : 'All'}
-                                            </button>
-                                          )}
-                                        </td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
-                            </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         </td>
                       </tr>

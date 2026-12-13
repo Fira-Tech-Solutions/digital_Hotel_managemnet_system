@@ -138,3 +138,19 @@ exports.updateStationStatus = catchAsync(async (req, res) => {
 
   res.json({ success: true, data: updated });
 });
+
+// GET /api/public/stations  -> active terminals for station PIN login
+exports.listPublicStations = catchAsync(async (req, res) => {
+  const stations = await prisma.serviceStation.findMany({
+    where: { isActive: true },
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      department: { select: { id: true, name: true, code: true } },
+    },
+    orderBy: { name: 'asc' },
+  });
+
+  res.json({ success: true, data: stations });
+});

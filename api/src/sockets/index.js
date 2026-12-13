@@ -68,6 +68,10 @@ function initSocket(httpServer, allowedOrigins) {
   });
 
   io.on('connection', (socket) => {
+    if (socket.staff) {
+      socket.join('management');
+    }
+
     // Staff joins their department room based on role
     socket.on('join:department', (departmentCode) => {
       if (departmentCode) {
@@ -136,25 +140,24 @@ function getIO() {
 
 function emitNewOrder(order) {
   const io = getIO();
-  io.to('kitchen').emit('order:new', order);
-  io.to('department:kitchen').emit('order:new', order);
-  if (order.items?.some(i => i.categoryType === 'drink' || i.departmentCode === 'BAR')) {
-    io.to('bar').emit('order:new', order);
-    io.to('department:bar').emit('order:new', order);
+  const rooms = ['kitchen', 'department:kitchen', 'restaurant', 'department:restaurant'];
+  if (order.items?.some((i) => i.categoryType === 'drink' || i.departmentCode === 'BAR')) {
+    rooms.push('bar', 'department:bar');
   }
-  io.to('restaurant').emit('order:new', order);
-  io.to('department:restaurant').emit('order:new', order);
+  io.to(rooms).emit('order:new', order);
 }
 
 function emitOrderUpdate(order) {
   const io = getIO();
-  io.to('kitchen').emit('order:updated', order);
-  io.to('department:kitchen').emit('order:updated', order);
-  io.to('bar').emit('order:updated', order);
-  io.to('department:bar').emit('order:updated', order);
-  io.to('restaurant').emit('order:updated', order);
-  io.to('department:restaurant').emit('order:updated', order);
-  io.to(`order:${order.id}`).emit('order:updated', order);
+  io.to([
+    'kitchen',
+    'department:kitchen',
+    'bar',
+    'department:bar',
+    'restaurant',
+    'department:restaurant',
+    `order:${order.id}`,
+  ]).emit('order:updated', order);
 }
 
 // ---------- Service request events ----------
@@ -193,6 +196,51 @@ function emitBookingUpdated(booking) {
   const io = getIO();
   io.to('frontdesk').emit('booking:updated', booking);
   io.to('management').emit('booking:updated', booking);
+  // Broadcast PII-free availability refresh trigger to public Portfolio visitors
+  io.emit('rooms:updated', {
+    reason: 'booking',
+    timestamp: new Date().toISOString(),
+  });
+}
+
+/**
+ * Broadcasts menu/category additions, edits, availability (86) changes, or deletions
+ * so connected guest menus and admin panels stay synced without page refresh.
+ */
+function emitMenuUpdated(payload = {}) {
+  const io = getIO();
+  io.emit('menu:updated', {
+    ...payload,
+    timestamp: new Date().toISOString(),
+  });
+}
+
+function emitTableUrlsUpdated(payload = {}) {
+  const io = getIO();
+  io.to('management').emit('tables:urls-updated', {
+    ...payload,
+    timestamp: new Date().toISOString(),
+  });
+  io.to('frontdesk').emit('tables:urls-updated', {
+    ...payload,
+    timestamp: new Date().toISOString(),
+  });
+}
+
+function emitHotelUpdated(hotel) {
+  const io = getIO();
+  io.emit('hotel:updated', {
+    hotelId: hotel?.id,
+    timestamp: new Date().toISOString(),
+  });
+}
+
+function emitRoomsUpdated(payload = {}) {
+  const io = getIO();
+  io.emit('rooms:updated', {
+    ...payload,
+    timestamp: new Date().toISOString(),
+  });
 }
 
 module.exports = {
@@ -204,4 +252,8 @@ module.exports = {
   emitServiceRequestUpdate,
   emitRoomStatusChanged,
   emitBookingUpdated,
+  emitMenuUpdated,
+  emitTableUrlsUpdated,
+  emitHotelUpdated,
+  emitRoomsUpdated,
 };

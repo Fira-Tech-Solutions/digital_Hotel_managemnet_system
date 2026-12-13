@@ -25,6 +25,20 @@ interface Room {
   roomType: { id: string; name: string; basePrice: string };
 }
 
+interface OnDutyHousekeeper {
+  attendanceId: string;
+  clockInAt: string;
+  shiftName: string;
+  employee: {
+    id: string;
+    employeeCode: string;
+    fullName: string;
+    phoneNumber: string;
+    userId?: string | null;
+    role?: { roleName: string };
+  };
+}
+
 type StatusFilter = 'all' | 'DIRTY' | 'CLEANING' | 'INSPECTED' | 'READY' | 'MAINTENANCE';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string; textColor: string; priority: number }> = {
@@ -48,6 +62,8 @@ const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string; color: string
 export const HousekeepingScreen: React.FC = () => {
   const { user } = useAuth();
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [onDutyStaff, setOnDutyStaff] = useState<OnDutyHousekeeper[]>([]);
+  const [assignedAttendants, setAssignedAttendants] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -55,8 +71,14 @@ export const HousekeepingScreen: React.FC = () => {
 
   const fetchRooms = useCallback(async () => {
     try {
-      const data = await apiRequest<Room[]>('/api/admin/rooms');
-      setRooms(data);
+      const [roomsRes, dutyRes] = await Promise.allSettled([
+        apiRequest<Room[]>('/api/admin/rooms'),
+        apiRequest<OnDutyHousekeeper[]>('/api/hr/on-duty?department=HOUSEKEEPING'),
+      ]);
+      if (roomsRes.status === 'fulfilled') setRooms(roomsRes.value);
+      if (dutyRes.status === 'fulfilled' && Array.isArray(dutyRes.value)) {
+        setOnDutyStaff(dutyRes.value);
+      }
     } catch { /* handle */ }
   }, []);
 
@@ -81,7 +103,7 @@ export const HousekeepingScreen: React.FC = () => {
     try {
       await apiRequest(`/api/admin/rooms/${roomId}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ status: newStatus }),
+        body: { status: newStatus },
       });
       fetchRooms();
     } catch { /* handle */ }
@@ -132,6 +154,12 @@ export const HousekeepingScreen: React.FC = () => {
           <p className="text-[11px] text-slate-400 mt-0.5">Room status and cleaning assignments</p>
         </div>
         <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs">
+            <Users className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-emerald-300 font-semibold">
+              {onDutyStaff.length} On-Duty Clocked In
+            </span>
+          </div>
           <button
             onClick={handleRefresh}
             className={`p-2 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 transition-all ${isRefreshing ? 'animate-spin' : ''}`}
@@ -203,6 +231,24 @@ export const HousekeepingScreen: React.FC = () => {
                 <span className="text-[10px] font-semibold text-slate-400 block">{room.roomType.name}</span>
                 <span className={`text-[10px] font-bold ${config.textColor}`}>{config.label}</span>
                 {room.floor && <span className="text-[9px] text-slate-600 block mt-1">Floor {room.floor}</span>}
+
+                {/* On-duty housekeeper shift assignment from /api/hr/on-duty */}
+                {onDutyStaff.length > 0 && ['DIRTY', 'CLEANING'].includes(room.status) && (
+                  <select
+                    value={assignedAttendants[room.id] || ''}
+                    onChange={(e) =>
+                      setAssignedAttendants((prev) => ({ ...prev, [room.id]: e.target.value }))
+                    }
+                    className="mt-2 w-full bg-[#0F1114] border border-slate-700 rounded px-2 py-1 text-[10px] text-slate-200"
+                  >
+                    <option value="">Assign On-Duty Staff...</option>
+                    {onDutyStaff.map((s) => (
+                      <option key={s.attendanceId} value={s.employee.id}>
+                        {s.employee.fullName} ({s.shiftName})
+                      </option>
+                    ))}
+                  </select>
+                )}
 
                 {/* Quick Actions */}
                 <div className="flex items-center gap-1.5 mt-2.5">

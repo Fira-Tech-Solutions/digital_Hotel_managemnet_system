@@ -26,9 +26,11 @@ export function connectSocket(token?: string) {
     s.connect();
     s.on('connect', () => {
       s.emit('kitchen:join');
+      s.emit('management:join');
     });
   } else {
     s.emit('kitchen:join');
+    s.emit('management:join');
   }
 }
 

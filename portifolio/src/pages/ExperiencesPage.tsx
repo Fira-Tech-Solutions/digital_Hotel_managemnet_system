@@ -1,9 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
-import { Clock, DollarSign, Check } from 'lucide-react';
+import { Clock, Banknote, Check } from 'lucide-react';
 import { PageHero } from '../components/ui/PageHero';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { Button } from '../components/ui/Button';
 import { experiences } from '../data/siteData';
+import { formatETB } from '../lib/api';
 
 export function ExperiencesPage() {
   return (
@@ -30,7 +31,7 @@ export function ExperiencesPage() {
                   <h3 className="font-display text-xl text-ivory font-semibold mb-2 group-hover:text-gold transition-colors">{exp.name}</h3>
                   <div className="flex items-center gap-4 text-ivory/30 text-xs mb-3">
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {exp.duration}</span>
-                    <span className="flex items-center gap-1"><DollarSign className="w-3 h-3" /> From ${exp.price}</span>
+                    <span className="flex items-center gap-1"><Banknote className="w-3 h-3" /> From {formatETB(exp.price)}</span>
                   </div>
                   <p className="text-ivory/50 text-sm font-light leading-relaxed line-clamp-2">{exp.description}</p>
                 </div>
@@ -72,7 +73,7 @@ export function ExperienceDetailPage() {
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-wrap gap-6 mb-8 pb-8 border-b border-white/5">
             <div className="flex items-center gap-2 text-ivory/50 text-sm"><Clock className="w-4 h-4 text-gold" /> {exp.duration}</div>
-            <div className="flex items-center gap-2 text-ivory/50 text-sm"><DollarSign className="w-4 h-4 text-gold" /> From ${exp.price} per person</div>
+            <div className="flex items-center gap-2 text-ivory/50 text-sm"><Banknote className="w-4 h-4 text-gold" /> From {formatETB(exp.price)} per person</div>
           </div>
           <p className="text-ivory/60 text-base font-light leading-relaxed mb-10">{exp.description}</p>
           <h3 className="font-display text-xl text-ivory font-semibold mb-4">What's Included</h3>

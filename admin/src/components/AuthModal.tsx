@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, ShieldCheck, ArrowRight, UserCheck, CheckCircle2, X } from 'lucide-react';
+import { Lock, ShieldCheck, ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { UserProfile } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { HotelLogo } from './HotelLogo';
@@ -8,17 +8,17 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: UserProfile | null;
-  onSelectUser: (user: UserProfile) => void;
+  hotelName?: string;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   currentUser,
-  onSelectUser,
+  hotelName = 'Hotel Admin',
 }) => {
-  const { login, user: authUser, switchUser, logout } = useAuth();
-  const [emailInput, setEmailInput] = useState('admin@adama.com');
+  const { login, logout } = useAuth();
+  const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [authSuccess, setAuthSuccess] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -33,6 +33,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       await login(emailInput, passwordInput);
       setAuthSuccess(true);
+      setPasswordInput('');
       setTimeout(() => {
         setAuthSuccess(false);
         onClose();
@@ -42,11 +43,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleQuickSelect = () => {
-    // Already logged in, just close
-    onClose();
   };
 
   return (
@@ -71,10 +67,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <HotelLogo variant="icon" size="lg" />
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
-            Adama Hotel Admin
+            {hotelName}
           </h2>
           <span className="text-xs font-semibold text-amber-400 uppercase tracking-widest mt-0.5">
-            Premium Management
+            Staff Account Session
           </span>
         </div>
 
@@ -109,7 +105,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onChange={(e) => setEmailInput(e.target.value)}
               required
               className="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
-              placeholder="e.g. admin@adama.com"
+              placeholder="Enter staff email"
             />
           </div>
 
@@ -118,9 +114,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <label className="block text-xs font-semibold text-slate-300">
                 Password
               </label>
-              <a href="#forgot" onClick={(e) => e.preventDefault()} className="text-[11px] text-amber-400 hover:underline">
-                Forgot PIN?
-              </a>
             </div>
             <input
               type="password"

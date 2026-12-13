@@ -4,42 +4,79 @@ import {
   Plus, 
   Edit3, 
   Trash2, 
-  AlertTriangle, 
   Check, 
   X, 
-  Tag, 
   UtensilsCrossed, 
   Image as ImageIcon,
-  CheckCircle2,
-  SlidersHorizontal
+  SlidersHorizontal,
+  UploadCloud,
+  Loader2,
+  Clock,
+  Star,
+  Eye,
+  EyeOff
 } from 'lucide-react';
-import { CategoryInfo, MenuItem } from '../types';
+import { CategoryInfo, Department, MenuCustomizationGroup, MenuItem } from '../types';
+import { uploadImageFile } from '../lib/upload';
+
+const DIETARY_TAG_OPTIONS: { value: string; label: string }[] = [
+  { value: 'VEGETARIAN', label: 'Vegetarian' },
+  { value: 'VEGAN', label: 'Vegan' },
+  { value: 'GLUTEN_FREE', label: 'Gluten Free' },
+  { value: 'SPICY', label: 'Spicy' },
+  { value: 'NUT_FREE', label: 'Nut Free' },
+  { value: 'HALAL', label: 'Halal' },
+];
 
 interface MenuScreenProps {
   categories: CategoryInfo[];
   menuItems: MenuItem[];
+  departments?: Department[];
   onToggleAvailability: (itemId: string) => void;
   onSaveMenuItem: (item: Partial<MenuItem> & { id?: string }) => void;
   onDeleteMenuItem: (itemId: string) => void;
   onAddCategory: (categoryName: string) => void;
+  onUpdateCategory?: (categoryId: string, data: { name?: string; isActive?: boolean }) => void;
+  onDeleteCategory?: (categoryId: string) => void;
 }
 
 export const MenuScreen: React.FC<MenuScreenProps> = ({
   categories,
   menuItems,
+  departments = [],
   onToggleAvailability,
   onSaveMenuItem,
   onDeleteMenuItem,
   onAddCategory,
+  onUpdateCategory,
+  onDeleteCategory,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('Appetizers');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   
   // Modal states
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Partial<MenuItem> | null>(null);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<CategoryInfo | null>(null);
   const [newCatName, setNewCatName] = useState('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadProvider, setUploadProvider] = useState<string | null>(null);
+
+  const handleDishImageUpload = async (file: File) => {
+    setUploadError(null);
+    setIsUploadingImage(true);
+    try {
+      const res = await uploadImageFile(file, 'menu');
+      setEditingItem((prev) => (prev ? { ...prev, image: res.url } : prev));
+      setUploadProvider(res.provider);
+    } catch (err: any) {
+      setUploadError(err?.message || 'Image upload failed.');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
 
   // Filter items
   const filteredItems = menuItems.filter((item) => {
@@ -50,23 +87,133 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
   });
 
   const handleOpenAdd = () => {
+    const activeCategory =
+      selectedCategory === 'All'
+        ? categories[0]
+        : categories.find((c) => c.name === selectedCategory) || categories[0];
+
+    setUploadProvider(null);
+    setUploadError(null);
     setEditingItem({
       name: '',
-      category: selectedCategory === 'All' ? 'Appetizers' : (selectedCategory as any),
-      price: 24.00,
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80',
+      category: activeCategory?.name || 'Mains',
+      categoryId: activeCategory?.id,
+      departmentId: departments[0]?.id || null,
+      price: 0,
+      image: '',
       isAvailable: true,
-      station: 'Garde Manger',
+      isChefSpecial: false,
+      prepTimeMins: 15,
+      sortOrder: menuItems.length,
+      station: departments[0]?.name || 'Main Kitchen',
       description: '',
       allergens: [],
-      tags: ['Chef Signature'],
+      tags: [],
+      customizationGroups: [],
     });
     setIsEditModalOpen(true);
   };
 
   const handleOpenEdit = (item: MenuItem) => {
-    setEditingItem({ ...item });
+    setUploadProvider(item.image?.includes('res.cloudinary.com') ? 'cloudinary' : null);
+    setUploadError(null);
+    setEditingItem({
+      ...item,
+      allergens: [...(item.allergens || [])],
+      customizationGroups: (item.customizationGroups || []).map((g) => ({
+        ...g,
+        options: (g.options || []).map((o) => ({ ...o })),
+      })),
+    });
     setIsEditModalOpen(true);
+  };
+
+  const toggleDietaryTag = (tag: string) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      const current = prev.allergens || [];
+      const next = current.includes(tag)
+        ? current.filter((t) => t !== tag)
+        : [...current, tag];
+      return { ...prev, allergens: next };
+    });
+  };
+
+  const addCustomizationGroup = (presetName = '', defaultOptions: { label: string; priceDelta: number }[] = []) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      const nextGroup: MenuCustomizationGroup = {
+        name: presetName,
+        isRequired: presetName.toLowerCase().includes('temp') || presetName.toLowerCase().includes('size'),
+        allowMultiple: presetName.toLowerCase().includes('extra'),
+        options:
+          defaultOptions.length > 0
+            ? defaultOptions
+            : [{ label: '', priceDelta: 0 }],
+      };
+      return {
+        ...prev,
+        customizationGroups: [...(prev.customizationGroups || []), nextGroup],
+      };
+    });
+  };
+
+  const updateCustomizationGroup = (idx: number, patch: Partial<MenuCustomizationGroup>) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      const next = [...(prev.customizationGroups || [])];
+      next[idx] = { ...next[idx], ...patch };
+      return { ...prev, customizationGroups: next };
+    });
+  };
+
+  const removeCustomizationGroup = (idx: number) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        customizationGroups: (prev.customizationGroups || []).filter((_, i) => i !== idx),
+      };
+    });
+  };
+
+  const addGroupOption = (groupIdx: number) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      const next = [...(prev.customizationGroups || [])];
+      next[groupIdx] = {
+        ...next[groupIdx],
+        options: [...(next[groupIdx].options || []), { label: '', priceDelta: 0 }],
+      };
+      return { ...prev, customizationGroups: next };
+    });
+  };
+
+  const updateGroupOption = (
+    groupIdx: number,
+    optIdx: number,
+    patch: { label?: string; priceDelta?: number }
+  ) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      const next = [...(prev.customizationGroups || [])];
+      const opts = [...(next[groupIdx].options || [])];
+      opts[optIdx] = { ...opts[optIdx], ...patch };
+      next[groupIdx] = { ...next[groupIdx], options: opts };
+      return { ...prev, customizationGroups: next };
+    });
+  };
+
+  const removeGroupOption = (groupIdx: number, optIdx: number) => {
+    setEditingItem((prev) => {
+      if (!prev) return prev;
+      const next = [...(prev.customizationGroups || [])];
+      next[groupIdx] = {
+        ...next[groupIdx],
+        options: (next[groupIdx].options || []).filter((_, i) => i !== optIdx),
+      };
+      return { ...prev, customizationGroups: next };
+    });
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -101,7 +248,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>+ Add New Item</span>
+            <span>Add New Item</span>
           </button>
         </div>
       </div>
@@ -115,7 +262,11 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
               Categories
             </span>
             <button
-              onClick={() => setIsCategoryModalOpen(true)}
+              onClick={() => {
+                setEditingCategory(null);
+                setNewCatName('');
+                setIsCategoryModalOpen(true);
+              }}
               className="p-1 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 text-xs"
               title="Add Category"
             >
@@ -145,23 +296,60 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
               const count = menuItems.filter((i) => i.category === cat.name).length;
 
               return (
-                <button
-                  key={cat.id}
-                  id={`cat-btn-${cat.name.toLowerCase()}`}
-                  onClick={() => setSelectedCategory(cat.name)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    isActive
-                      ? 'bg-amber-500 text-slate-950 shadow-md'
-                      : 'text-slate-300 hover:bg-slate-800/60'
-                  }`}
-                >
-                  <span>{cat.name}</span>
-                  <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
-                    isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
-                  }`}>
-                    {count}
-                  </span>
-                </button>
+                <div key={cat.id} className="group/cat flex items-center gap-1">
+                  <button
+                    id={`cat-btn-${cat.name.toLowerCase()}`}
+                    onClick={() => setSelectedCategory(cat.name)}
+                    className={`flex-1 flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                      isActive
+                        ? 'bg-amber-500 text-slate-950 shadow-md'
+                        : 'text-slate-300 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5 truncate">
+                      <span className="truncate">{cat.name}</span>
+                      {cat.isActive === false && (
+                        <EyeOff className="w-3 h-3 opacity-70 shrink-0" />
+                      )}
+                    </span>
+                    <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
+                      isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                  {(onUpdateCategory || onDeleteCategory) && (
+                    <div className="hidden group-hover/cat:flex items-center shrink-0">
+                      {onUpdateCategory && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCategory(cat);
+                            setNewCatName(cat.name);
+                            setIsCategoryModalOpen(true);
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800"
+                          title="Rename or toggle category"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                        </button>
+                      )}
+                      {onDeleteCategory && count === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (selectedCategory === cat.name) setSelectedCategory('All');
+                            onDeleteCategory(cat.id);
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800"
+                          title="Delete empty category"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -200,12 +388,16 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   }`}
                 >
                   {/* Image Container with Badge and SOLD OUT overlay */}
-                  <div className="relative h-44 w-full bg-slate-900 overflow-hidden">
-                    <img 
-                      src={item.image} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                    />
+                  <div className="relative h-44 w-full bg-slate-900 overflow-hidden flex items-center justify-center">
+                    {item.image ? (
+                      <img 
+                        src={item.image} 
+                        alt={item.name} 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                      />
+                    ) : (
+                      <UtensilsCrossed className="w-10 h-10 text-slate-700" />
+                    )}
                     
                     {/* Category pill */}
                     <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-sm text-[10px] font-bold text-amber-400 uppercase tracking-wider border border-amber-500/20">
@@ -247,23 +439,41 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         <h3 className="text-sm font-bold text-white leading-snug">
                           {item.name}
                         </h3>
-                        <span className="text-sm font-extrabold text-amber-400 font-mono">
-                          ${item.price.toFixed(2)}
+                        <span className="text-sm font-extrabold text-amber-400 font-mono shrink-0">
+                          ETB {item.price.toFixed(2)}
                         </span>
                       </div>
 
                       <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-3">
-                        {item.description || 'Artisanal preparation by head kitchen staff using premium seasonal ingredients.'}
+                        {item.description || 'No description added.'}
                       </p>
 
-                      {/* Station and tags */}
+                      {/* Station, prep time, special, customizations, and dietary tags */}
                       <div className="flex flex-wrap items-center gap-1.5 mb-3">
                         <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-medium text-slate-300">
-                          {item.station}
+                          {item.departmentName || item.station}
                         </span>
+                        {typeof item.prepTimeMins === 'number' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/10 text-[10px] font-medium text-sky-300 border border-sky-500/20">
+                            <Clock className="w-2.5 h-2.5" />
+                            {item.prepTimeMins}m
+                          </span>
+                        )}
+                        {item.isChefSpecial && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-[10px] font-bold text-amber-300 border border-amber-500/30">
+                            <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                            Chef Special
+                          </span>
+                        )}
+                        {item.customizationGroups && item.customizationGroups.length > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-violet-500/10 text-[10px] font-medium text-violet-300 border border-violet-500/20">
+                            <SlidersHorizontal className="w-2.5 h-2.5" />
+                            {item.customizationGroups.length} option group{item.customizationGroups.length > 1 ? 's' : ''}
+                          </span>
+                        )}
                         {item.allergens && item.allergens.map((alg) => (
                           <span key={alg} className="px-1.5 py-0.5 rounded bg-amber-500/10 text-[10px] text-amber-300 border border-amber-500/20">
-                            {alg}
+                            {alg.replace(/_/g, ' ')}
                           </span>
                         ))}
                       </div>
@@ -298,10 +508,10 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
       {/* Edit / Add Item Modal */}
       {isEditModalOpen && editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-lg bg-[#151921] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden p-6 text-slate-200 max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-2xl bg-[#151921] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden p-6 text-slate-200 max-h-[92vh] flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <h3 className="text-base font-bold text-white">
-                {editingItem.id ? 'Edit Menu Dish' : 'Create New Menu Dish'}
+                {editingItem.id ? 'Edit Menu Dish Details' : 'Create New Menu Dish'}
               </h3>
               <button onClick={() => setIsEditModalOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
@@ -316,59 +526,248 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   required
                   value={editingItem.name || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
-                  placeholder="e.g. Wagyu Beef Tartare"
+                  placeholder="e.g. Doro Wat, Special Tibs, Fresh Mango Spritz"
                   className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
                   <select
-                    value={editingItem.category || 'Appetizers'}
-                    onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value as any })}
+                    value={editingItem.category || categories[0]?.name || ''}
+                    onChange={(e) => {
+                      const cat = categories.find((c) => c.name === e.target.value);
+                      setEditingItem({
+                        ...editingItem,
+                        category: e.target.value,
+                        categoryId: cat?.id,
+                      });
+                    }}
                     className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 cursor-pointer"
                   >
-                    <option value="Appetizers">Appetizers</option>
-                    <option value="Mains">Mains</option>
-                    <option value="Sides">Sides</option>
-                    <option value="Desserts">Desserts</option>
-                    <option value="Drinks">Drinks</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Price ($ USD)</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Price (ETB)</label>
                   <input
                     type="number"
                     step="0.5"
+                    min="0"
                     required
-                    value={editingItem.price || 0}
-                    onChange={(e) => setEditingItem({ ...editingItem, price: parseFloat(e.target.value) })}
+                    value={editingItem.price ?? 0}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        price: e.target.value === '' ? 0 : parseFloat(e.target.value),
+                      })
+                    }
+                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Prep Time (mins)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editingItem.prepTimeMins ?? ''}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        prepTimeMins: e.target.value === '' ? null : parseInt(e.target.value, 10),
+                      })
+                    }
+                    placeholder="e.g. 15"
                     className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
                   />
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Kitchen / Bar Routing Department
+                  </label>
+                  <select
+                    value={editingItem.departmentId || ''}
+                    onChange={(e) => {
+                      const dept = departments.find((d) => d.id === e.target.value);
+                      setEditingItem({
+                        ...editingItem,
+                        departmentId: e.target.value || null,
+                        departmentName: dept?.name || '',
+                        station: dept?.name || editingItem.station || 'Main Kitchen',
+                      });
+                    }}
+                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                  >
+                    <option value="">Default Routing</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} ({d.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Display Sort Order</label>
+                  <input
+                    type="number"
+                    value={editingItem.sortOrder ?? 0}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        sortOrder: e.target.value === '' ? 0 : parseInt(e.target.value, 10),
+                      })
+                    }
+                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Availability & Chef Special Toggles */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingItem({ ...editingItem, isAvailable: editingItem.isAvailable === false })
+                  }
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                    editingItem.isAvailable !== false
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                      : 'bg-red-500/10 border-red-500/30 text-red-300'
+                  }`}
+                >
+                  <span>Available on Guest Menu</span>
+                  <span className="px-2 py-0.5 rounded bg-black/30">
+                    {editingItem.isAvailable !== false ? 'Yes (In Stock)' : 'Sold Out (86)'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingItem({ ...editingItem, isChefSpecial: !editingItem.isChefSpecial })
+                  }
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                    editingItem.isChefSpecial
+                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Star className={`w-3.5 h-3.5 ${editingItem.isChefSpecial ? 'fill-amber-400 text-amber-400' : ''}`} />
+                    Chef's Signature Special
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-black/30">
+                    {editingItem.isChefSpecial ? 'Featured' : 'Standard'}
+                  </span>
+                </button>
+              </div>
+
+              {/* Dietary & Allergen Tags */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Image URL</label>
-                <input
-                  type="url"
-                  required
-                  value={editingItem.image || ''}
-                  onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
-                />
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Dietary & Allergen Tags
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {DIETARY_TAG_OPTIONS.map((tag) => {
+                    const selected = (editingItem.allergens || []).includes(tag.value);
+                    return (
+                      <button
+                        key={tag.value}
+                        type="button"
+                        onClick={() => toggleDietaryTag(tag.value)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                          selected
+                            ? 'bg-amber-500 text-slate-950 border-amber-400'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                        }`}
+                      >
+                        {selected && <Check className="w-3 h-3" />}
+                        <span>{tag.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Station</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-300">Dish Photo</label>
+                  {uploadProvider && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      Stored on {uploadProvider === 'cloudinary' ? 'Cloudinary CDN' : 'Local Storage'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3 mb-2">
+                  {editingItem.image ? (
+                    <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-700 shrink-0 bg-slate-900">
+                      <img src={editingItem.image} alt="Dish preview" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingItem({ ...editingItem, image: '' });
+                          setUploadProvider(null);
+                        }}
+                        className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-white hover:bg-red-500"
+                        title="Remove image"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="w-16 h-16 rounded-xl border border-dashed border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-500 shrink-0">
+                      <ImageIcon className="w-5 h-5" />
+                    </div>
+                  )}
+
+                  <label className="flex-1 flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-slate-700 hover:border-amber-500/60 bg-slate-900/70 hover:bg-slate-900 text-xs font-semibold text-slate-300 hover:text-amber-300 cursor-pointer transition-colors">
+                    {isUploadingImage ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                        <span>Uploading to cloud...</span>
+                      </>
+                    ) : (
+                      <>
+                        <UploadCloud className="w-4 h-4 text-amber-400" />
+                        <span>Upload Image to Cloudinary (Max 5MB)</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                      className="hidden"
+                      disabled={isUploadingImage}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleDishImageUpload(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {uploadError && (
+                  <p className="text-[11px] text-red-400 mb-2">{uploadError}</p>
+                )}
+
                 <input
-                  type="text"
-                  value={editingItem.station || 'Garde Manger'}
-                  onChange={(e) => setEditingItem({ ...editingItem, station: e.target.value })}
-                  placeholder="e.g. Grill Station, Fryer, Pastry"
-                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                  type="url"
+                  value={editingItem.image || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
+                  placeholder="Or paste image URL (https://res.cloudinary.com/...)"
+                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
@@ -378,9 +777,151 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   rows={2}
                   value={editingItem.description || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
-                  placeholder="Describe ingredients, cooking techniques, and flavors..."
+                  placeholder="Describe ingredients, cooking techniques, pairings, and allergens..."
                   className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
                 />
+              </div>
+
+              {/* Customization Groups Builder */}
+              <div className="pt-2 border-t border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-xs font-bold text-white">
+                      Customization Options & Portions
+                    </label>
+                    <p className="text-[11px] text-slate-400">
+                      Add sizes, spice levels, cooking temperatures, or paid extras (ETB).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addCustomizationGroup('Portion Size', [
+                          { label: 'Regular', priceDelta: 0 },
+                          { label: 'Large', priceDelta: 150 },
+                        ])
+                      }
+                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200"
+                    >
+                      + Portion Size
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addCustomizationGroup('Spice / Preparation', [
+                          { label: 'Mild', priceDelta: 0 },
+                          { label: 'Medium', priceDelta: 0 },
+                          { label: 'Hot', priceDelta: 0 },
+                        ])
+                      }
+                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200"
+                    >
+                      + Spice / Temp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addCustomizationGroup('', [{ label: '', priceDelta: 0 }])}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-semibold text-amber-300"
+                    >
+                      + Custom Group
+                    </button>
+                  </div>
+                </div>
+
+                {(editingItem.customizationGroups || []).map((group, gIdx) => (
+                  <div
+                    key={gIdx}
+                    className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={group.name}
+                        onChange={(e) => updateCustomizationGroup(gIdx, { name: e.target.value })}
+                        placeholder="Group name (e.g. Portion Size, Spice Level)"
+                        className="flex-1 min-w-[160px] px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={group.isRequired}
+                          onChange={(e) =>
+                            updateCustomizationGroup(gIdx, { isRequired: e.target.checked })
+                          }
+                          className="rounded border-slate-600 bg-slate-950 text-amber-500"
+                        />
+                        Required
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={group.allowMultiple}
+                          onChange={(e) =>
+                            updateCustomizationGroup(gIdx, { allowMultiple: e.target.checked })
+                          }
+                          className="rounded border-slate-600 bg-slate-950 text-amber-500"
+                        />
+                        Multi-select
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => removeCustomizationGroup(gIdx)}
+                        className="p-1 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800"
+                        title="Remove group"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5 pl-2 border-l-2 border-slate-800">
+                      {group.options.map((opt, oIdx) => (
+                        <div key={oIdx} className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={opt.label}
+                            onChange={(e) =>
+                              updateGroupOption(gIdx, oIdx, { label: e.target.value })
+                            }
+                            placeholder="Option label (e.g. Medium Rare, Extra Injera)"
+                            className="flex-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                          />
+                          <div className="flex items-center gap-1">
+                            <span className="text-[10px] text-slate-400 font-mono">+ETB</span>
+                            <input
+                              type="number"
+                              step="1"
+                              min="0"
+                              value={opt.priceDelta}
+                              onChange={(e) =>
+                                updateGroupOption(gIdx, oIdx, {
+                                  priceDelta:
+                                    e.target.value === '' ? 0 : parseFloat(e.target.value),
+                                })
+                              }
+                              className="w-20 px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-amber-500"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeGroupOption(gIdx, oIdx)}
+                            className="p-1 text-slate-500 hover:text-red-400"
+                            title="Remove option"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => addGroupOption(gIdx)}
+                        className="text-[11px] font-semibold text-amber-400 hover:text-amber-300 pt-0.5"
+                      >
+                        + Add Option
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-800">
@@ -403,23 +944,55 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
         </div>
       )}
 
-      {/* Add Category Modal */}
+      {/* Add / Edit Category Modal */}
       {isCategoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
           <div className="w-full max-w-sm bg-[#151921] border border-slate-700 rounded-2xl p-5 text-slate-200">
-            <h3 className="text-sm font-bold text-white mb-3">Add Menu Category</h3>
+            <h3 className="text-sm font-bold text-white mb-3">
+              {editingCategory ? 'Edit Menu Category' : 'Add Menu Category'}
+            </h3>
             <input
               type="text"
               autoFocus
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
-              placeholder="e.g. Tasting Menus, Caviar Service"
-              className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white mb-4 focus:outline-none focus:border-amber-500"
+              placeholder="e.g. Tasting Menus, Ethiopian Breakfast"
+              className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white mb-3 focus:outline-none focus:border-amber-500"
             />
+            {editingCategory && onUpdateCategory && (
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateCategory(editingCategory.id, {
+                    isActive: editingCategory.isActive === false,
+                  });
+                  setEditingCategory((prev) =>
+                    prev ? { ...prev, isActive: prev.isActive === false } : prev
+                  );
+                }}
+                className="w-full mb-4 flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:border-amber-500/40"
+              >
+                <span className="flex items-center gap-2">
+                  {editingCategory.isActive !== false ? (
+                    <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                  )}
+                  Visible on Guest Menu
+                </span>
+                <span className="font-semibold">
+                  {editingCategory.isActive !== false ? 'Visible' : 'Hidden'}
+                </span>
+              </button>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setIsCategoryModalOpen(false)}
+                onClick={() => {
+                  setIsCategoryModalOpen(false);
+                  setEditingCategory(null);
+                  setNewCatName('');
+                }}
                 className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
               >
                 Cancel
@@ -428,14 +1001,22 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 type="button"
                 onClick={() => {
                   if (newCatName.trim()) {
-                    onAddCategory(newCatName.trim());
+                    if (editingCategory && onUpdateCategory) {
+                      onUpdateCategory(editingCategory.id, { name: newCatName.trim() });
+                      if (selectedCategory === editingCategory.name) {
+                        setSelectedCategory(newCatName.trim());
+                      }
+                    } else {
+                      onAddCategory(newCatName.trim());
+                    }
                     setNewCatName('');
+                    setEditingCategory(null);
                     setIsCategoryModalOpen(false);
                   }
                 }}
                 className="px-4 py-1.5 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl"
               >
-                Add Category
+                {editingCategory ? 'Save Category' : 'Add Category'}
               </button>
             </div>
           </div>

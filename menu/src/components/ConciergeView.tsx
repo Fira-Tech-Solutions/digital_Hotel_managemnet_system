@@ -74,14 +74,14 @@ export function ConciergeView({
   return (
     <div
       id="adama-concierge-view"
-      className="min-h-screen pb-32 pt-3 px-4 max-w-md mx-auto space-y-5"
+      className="min-h-full pb-10 pt-3 px-4 max-w-md mx-auto md:max-w-5xl md:px-8 md:pt-8 md:pb-14 space-y-5 md:space-y-6"
     >
       {/* Title */}
       <div className="pt-2">
         <h2 className="font-serif-luxury text-3xl font-bold text-[#f7eedc] tracking-tight">
           Table Concierge
         </h2>
-        <p className="text-xs text-[#9e8f7c] mt-1 font-sans">
+        <p className="text-xs md:text-sm text-[#9e8f7c] mt-1 font-sans">
           Discrete, instantaneous hospitality for {tableNumber} • {suiteNumber}
         </p>
       </div>
@@ -100,7 +100,7 @@ export function ConciergeView({
           Instant Table Services
         </h3>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-4">
           {serviceButtons.map((btn) => {
             const Icon = btn.icon;
             return (

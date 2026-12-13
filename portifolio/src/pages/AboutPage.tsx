@@ -1,15 +1,20 @@
 import { PageHero } from '../components/ui/PageHero';
 import { SectionHeader } from '../components/ui/SectionHeader';
-import { hotel } from '../data/siteData';
+import { useHotel } from '../context/HotelContext';
 
 export default function AboutPage() {
+  const { hotel, rooms, menuCategories } = useHotel();
+  const hotelName = hotel?.name || 'Adama Hotel';
+  const totalMenuItems = menuCategories.reduce((sum, c) => sum + c.items.length, 0);
+  const totalRooms = rooms.reduce((sum, r) => sum + (r.totalRoomsCount || 0), 0);
+
   return (
     <div>
       <PageHero
         eyebrow="About"
-        title="Our Story"
-        subtitle="A legacy of extraordinary hospitality."
-        image="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80"
+        title={`Welcome to ${hotelName}`}
+        subtitle={hotel?.address || 'A legacy of extraordinary hospitality.'}
+        image={hotel?.logoUrl || rooms[0]?.images?.[0] || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80'}
       />
 
       <section className="py-24 sm:py-32 px-6">
@@ -17,13 +22,11 @@ export default function AboutPage() {
           <SectionHeader eyebrow="Philosophy" title="The Art of Extraordinary Hospitality" />
           <div className="space-y-6 text-ivory/50 text-sm sm:text-base font-light leading-relaxed">
             <p>
-              Founded in {hotel.yearEstablished}, Adama Hotel was born from a singular vision: to create a sanctuary where luxury is not merely observed, but genuinely felt. Every corner, every detail, every interaction has been thoughtfully curated to offer an experience that transcends the ordinary.
+              {hotel?.description ||
+                `${hotelName} was born from a singular vision: to create a sanctuary where luxury is not merely observed, but genuinely felt.`}
             </p>
             <p>
-              Our name, "Adama," reflects our commitment to timeless elegance — a place where heritage meets contemporary sophistication, where warm hospitality meets uncompromising standards.
-            </p>
-            <p>
-              From our meticulously designed rooms and suites to our award-winning dining venues, from our world-class wellness center to our bespoke experiences, every element of Adama Hotel has been crafted with a deep respect for our guests' comfort and satisfaction.
+              Located at {hotel?.address || 'Adama, Ethiopia'}, our property combines heritage hospitality with contemporary comfort, direct online reservations, curated culinary dining, and attentive guest concierge service.
             </p>
           </div>
         </div>
@@ -32,9 +35,9 @@ export default function AboutPage() {
       <section className="py-24 sm:py-32 px-6 bg-surface/50">
         <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-8 text-center">
           {[
-            { number: `${new Date().getFullYear() - hotel.yearEstablished}+`, label: 'Years of Excellence' },
-            { number: '500+', label: 'Satisfied Guests Monthly' },
-            { number: '4.9', label: 'Guest Rating' },
+            { number: `${rooms.length || 3}`, label: 'Signature Room Categories' },
+            { number: `${totalRooms || 8}+`, label: 'Luxury Rooms & Suites' },
+            { number: `${totalMenuItems || 13}+`, label: 'Chef Culinary Creations' },
           ].map((stat) => (
             <div key={stat.label}>
               <p className="font-display text-4xl sm:text-5xl text-gold font-semibold mb-2">{stat.number}</p>

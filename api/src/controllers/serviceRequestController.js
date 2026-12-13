@@ -166,6 +166,80 @@ exports.updateServiceRequestStatus = catchAsync(async (req, res) => {
   res.json({ success: true, data: updated });
 });
 
+const publicInquirySchema = z.object({
+  firstName: z.string().trim().optional(),
+  lastName: z.string().trim().optional(),
+  name: z.string().trim().optional(),
+  email: z.string().trim().email('Valid email is required'),
+  phone: z.string().trim().optional(),
+  subject: z.string().trim().optional(),
+  message: z.string().trim().min(3, 'Please enter your message or request'),
+  serviceType: z
+    .enum(['CONCIERGE', 'SPA', 'TRANSPORT', 'ROOM_SERVICE', 'HOUSEKEEPING', 'OTHER'])
+    .optional(),
+});
+
+// POST /api/public/inquiries  (Contact, Events, Wellness, Concierge website inquiries)
+exports.createPublicInquiry = catchAsync(async (req, res) => {
+  const body = publicInquirySchema.parse(req.body);
+
+  const hotel = await prisma.hotel.findFirst({ select: { id: true } });
+  if (!hotel) throw new ApiError(404, 'Hotel not configured yet');
+
+  const fullName =
+    body.name?.trim() || `${body.firstName || ''} ${body.lastName || ''}`.trim() || 'Website Visitor';
+  const [derivedFirst, ...rest] = fullName.split(/\s+/);
+  const firstName = body.firstName?.trim() || derivedFirst || 'Guest';
+  const lastName = body.lastName?.trim() || rest.join(' ') || 'Inquiry';
+
+  const normalizedEmail = body.email.toLowerCase();
+  let guest = await prisma.guest.findFirst({
+    where: { hotelId: hotel.id, email: normalizedEmail },
+  });
+  if (!guest) {
+    guest = await prisma.guest.create({
+      data: {
+        hotelId: hotel.id,
+        firstName,
+        lastName,
+        email: normalizedEmail,
+        phone: body.phone || null,
+      },
+    });
+  }
+
+  const subjectPrefix = body.subject ? `[${body.subject}] ` : '';
+  const contactMeta = [normalizedEmail, body.phone].filter(Boolean).join(' • ');
+
+  const request = await prisma.serviceRequest.create({
+    data: {
+      hotelId: hotel.id,
+      guestId: guest.id,
+      serviceType: body.serviceType || 'CONCIERGE',
+      description: `${subjectPrefix}${body.message}`,
+      priority: 'NORMAL',
+      status: 'PENDING',
+      notes: contactMeta ? `Contact: ${contactMeta}` : null,
+    },
+    include: {
+      guest: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+    },
+  });
+
+  emitServiceRequestNew(request);
+
+  res.status(201).json({
+    success: true,
+    data: {
+      id: request.id,
+      status: request.status,
+      serviceType: request.serviceType,
+      description: request.description,
+      createdAt: request.createdAt,
+    },
+  });
+});
+
 // PATCH /api/admin/service-requests/:id/assign
 exports.assignServiceRequest = catchAsync(async (req, res) => {
   const { id } = req.params;

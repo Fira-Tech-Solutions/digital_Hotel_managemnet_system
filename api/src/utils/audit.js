@@ -1,31 +1,61 @@
 const prisma = require('./prisma');
 
+function extractClientIp(req) {
+  if (!req) return null;
+  const forwarded = req.headers?.['x-forwarded-for'];
+  if (forwarded) {
+    return String(forwarded).split(',')[0].trim();
+  }
+  return req.ip || req.socket?.remoteAddress || null;
+}
+
 /**
- * Log an audit trail entry.
+ * Write an immutable audit trail entry for bookings, rate overrides, check-ins, and cancellations.
  * @param {Object} params
- * @param {string} params.hotelId - Hotel ID
- * @param {string} params.staffId - Staff member performing the action
- * @param {string} params.action - Action performed (e.g., 'order.status_changed')
- * @param {string} params.resource - Resource type (e.g., 'Order', 'Room', 'Booking')
- * @param {string} [params.resourceId] - ID of the affected resource
- * @param {Object} [params.details] - Additional metadata (old/new values, etc.)
+ * @param {string} params.hotelId
+ * @param {string} [params.staffId]
+ * @param {string} params.action
+ * @param {string} params.resource
+ * @param {string} [params.resourceId]
+ * @param {Object} [params.oldValues]
+ * @param {Object} [params.newValues]
+ * @param {Object} [params.details] - Backward-compatible alias for newValues
+ * @param {Object} [params.req] - Express request for extracting ipAddress & userAgent
+ * @param {string} [params.ipAddress]
+ * @param {string} [params.userAgent]
  */
-async function logAudit({ hotelId, staffId, action, resource, resourceId, details }) {
+async function logAudit({
+  hotelId,
+  staffId,
+  action,
+  resource,
+  resourceId,
+  oldValues,
+  newValues,
+  details,
+  req,
+  ipAddress,
+  userAgent,
+}) {
   try {
+    const resolvedNew = newValues !== undefined ? newValues : details;
     await prisma.auditLog.create({
       data: {
         hotelId,
-        staffId,
+        staffId: staffId || null,
         action,
         resource,
         resourceId: resourceId || null,
-        details: details || {},
+        oldValues: oldValues !== undefined && oldValues !== null ? JSON.stringify(oldValues) : null,
+        newValues: resolvedNew !== undefined && resolvedNew !== null ? JSON.stringify(resolvedNew) : null,
+        ipAddress: ipAddress || extractClientIp(req),
+        userAgent: userAgent || req?.get?.('user-agent') || req?.headers?.['user-agent'] || null,
       },
     });
   } catch (err) {
-    // Audit logging should never crash the main operation
+    // Audit logging should never crash the primary transaction
     console.error('[AuditLog] Failed to write audit entry:', err.message);
   }
 }
 
-module.exports = { logAudit };
+module.exports = { logAudit, extractClientIp };

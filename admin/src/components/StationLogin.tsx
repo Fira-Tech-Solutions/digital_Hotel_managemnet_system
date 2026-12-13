@@ -4,8 +4,8 @@ import {
   ChefHat,
   Wine,
   Bed,
+  Monitor,
   Settings,
-  Wifi,
   AlertCircle,
   Delete,
   Check,
@@ -17,39 +17,58 @@ interface StationLoginProps {
   onLogin?: () => void;
 }
 
-const STATIONS = [
-  { id: 'kitchen', label: 'Kitchen Operations', code: 'KITCHEN-01', icon: ChefHat, color: '#B08D57' },
-  { id: 'bar', label: 'Bar Operations', code: 'BAR-02', icon: Wine, color: '#e8c086' },
-  { id: 'housekeeping', label: 'Housekeeping', code: 'FLR-04', icon: Bed, color: '#cbc5c0' },
-  { id: 'frontdesk', label: 'Front Desk', code: 'FRONT-01', icon: Hotel, color: '#B08D57' },
-];
+interface PublicStation {
+  id: string;
+  name: string;
+  code: string;
+  department?: { id: string; name: string; code: string } | null;
+}
+
+function getStationIcon(code: string) {
+  const c = code.toUpperCase();
+  if (c.includes('KITCHEN') || c.includes('CHEF')) return ChefHat;
+  if (c.includes('BAR')) return Wine;
+  if (c.includes('HOUSE') || c.includes('FLR')) return Bed;
+  if (c.includes('FRONT')) return Hotel;
+  return Monitor;
+}
 
 export const StationLogin: React.FC<StationLoginProps> = ({ onLogin }) => {
   const { pinLogin } = useAuth();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedStation, setSelectedStation] = useState(STATIONS[0]);
-  const [currentTime, setCurrentTime] = useState(new Date());
-  const [hotelName, setHotelName] = useState('Adama Hotel');
+  const [stations, setStations] = useState<PublicStation[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [hotelId, setHotelId] = useState<string>('');
+  const [hotelName, setHotelName] = useState<string>('Staff Terminal');
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    apiRequest<{ name: string }>('/api/public/hotel')
-      .then((data) => setHotelName(data.name))
+    apiRequest<{ id: string; name: string }>('/api/public/hotel')
+      .then((data) => {
+        if (data?.id) setHotelId(data.id);
+        if (data?.name) setHotelName(data.name);
+      })
+      .catch(() => {});
+    apiRequest<PublicStation[]>('/api/public/stations')
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setStations(data);
+      })
       .catch(() => {});
   }, []);
+
+  const selectedStation: PublicStation | null = stations[selectedIndex] || null;
 
   const handleLogin = async (pinValue: string) => {
     setIsLoading(true);
     setError('');
     try {
-      const hotel = await apiRequest<{ id: string }>('/api/public/hotel');
-      await pinLogin(pinValue, hotel.id);
+      let targetHotelId = hotelId;
+      if (!targetHotelId) {
+        const hotel = await apiRequest<{ id: string }>('/api/public/hotel');
+        targetHotelId = hotel.id;
+      }
+      await pinLogin(pinValue, targetHotelId);
       onLogin?.();
     } catch (err: any) {
       setError(err.message || 'Invalid PIN');
@@ -82,8 +101,7 @@ export const StationLogin: React.FC<StationLoginProps> = ({ onLogin }) => {
     else if (e.key === 'Enter' && pin.length === 4) handleLogin(pin);
   };
 
-  const formatTime = (date: Date) =>
-    date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const StationIconComp = getStationIcon(selectedStation?.code || '');
 
   return (
     <div
@@ -114,7 +132,7 @@ export const StationLogin: React.FC<StationLoginProps> = ({ onLogin }) => {
               color: '#B08D57',
             }}
           >
-            <StationIcon station={selectedStation} />
+            <StationIconComp className="w-12 h-12" style={{ color: '#B08D57', strokeWidth: 1 }} />
           </div>
           <h1
             className="uppercase mb-1"
@@ -126,7 +144,7 @@ export const StationLogin: React.FC<StationLoginProps> = ({ onLogin }) => {
               color: 'rgba(230,226,224,0.8)',
             }}
           >
-            {selectedStation.label}
+            {selectedStation ? selectedStation.name : hotelName}
           </h1>
           <h2
             className="px-3 py-1 rounded-full"
@@ -140,7 +158,7 @@ export const StationLogin: React.FC<StationLoginProps> = ({ onLogin }) => {
               background: 'rgba(160,126,74,0.1)',
             }}
           >
-            STATION {selectedStation.code}
+            {selectedStation ? `STATION ${selectedStation.code}` : 'STAFF PIN ACCESS'}
           </h2>
         </div>
 
@@ -294,73 +312,28 @@ export const StationLogin: React.FC<StationLoginProps> = ({ onLogin }) => {
         </button>
       </main>
 
-      {/* Footer: Station Variant Preview */}
-      <div className="fixed bottom-0 left-0 w-full p-4 flex justify-center gap-3 opacity-40 pointer-events-none hidden md:flex">
-        {STATIONS.slice(1).map((station) => {
-          const Icon = station.icon;
-          return (
-            <div
-              key={station.id}
-              className="flex items-center gap-3 rounded-lg px-4 py-3"
-              style={{
-                border: '1px solid rgba(253,248,247,0.1)',
-                background: '#1C1A17',
-              }}
-            >
-              <Icon className="w-4 h-4" style={{ color: station.color }} />
-              <div>
-                <div
-                  className="uppercase"
-                  style={{
-                    fontSize: '10px',
-                    letterSpacing: '0.08em',
-                    fontWeight: 700,
-                    color: 'rgba(230,226,224,0.6)',
-                  }}
-                >
-                  {station.label}
-                </div>
-                <div
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 500,
-                    color: station.color,
-                  }}
-                >
-                  {station.code}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Station selector (clicking on header icon cycles stations) */}
-      <button
-        onClick={() => {
-          const idx = STATIONS.findIndex((s) => s.id === selectedStation.id);
-          setSelectedStation(STATIONS[(idx + 1) % STATIONS.length]);
-          setPin('');
-          setError('');
-        }}
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg transition-colors"
-        style={{
-          border: '1px solid rgba(253,248,247,0.1)',
-          background: 'rgba(28,26,23,0.8)',
-          backdropFilter: 'blur(8px)',
-          fontSize: '12px',
-          color: 'rgba(230,226,224,0.6)',
-          cursor: 'pointer',
-        }}
-      >
-        <Settings className="w-3.5 h-3.5" />
-        Switch Station
-      </button>
+      {/* Footer: Active DB Stations */}
+      {stations.length > 1 && (
+        <button
+          onClick={() => {
+            setSelectedIndex((prev) => (prev + 1) % stations.length);
+            setPin('');
+            setError('');
+          }}
+          className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg transition-colors"
+          style={{
+            border: '1px solid rgba(253,248,247,0.1)',
+            background: 'rgba(28,26,23,0.8)',
+            backdropFilter: 'blur(8px)',
+            fontSize: '12px',
+            color: 'rgba(230,226,224,0.6)',
+            cursor: 'pointer',
+          }}
+        >
+          <Settings className="w-3.5 h-3.5" />
+          Next Terminal
+        </button>
+      )}
     </div>
   );
 };
-
-function StationIcon({ station }: { station: typeof STATIONS[0] }) {
-  const Icon = station.icon;
-  return <Icon className="w-12 h-12" style={{ color: station.color, strokeWidth: 1 }} />;
-}

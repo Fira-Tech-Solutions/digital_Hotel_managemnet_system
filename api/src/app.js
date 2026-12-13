@@ -7,6 +7,8 @@ const path = require('path');
 
 const publicRoutes = require('./routes/publicRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const hrRoutes = require('./routes/hrRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 function createApp() {
@@ -44,16 +46,24 @@ function createApp() {
     })
   );
 
-  app.use(express.json({ limit: '2mb' }));
+  app.use(
+    express.json({
+      limit: '2mb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf;
+      },
+    })
+  );
   app.use(express.urlencoded({ extended: true }));
 
   if (process.env.NODE_ENV !== 'test') {
     app.use(morgan('dev'));
   }
 
-  // Rate limit order submission + login specifically to prevent abuse
+  // Rate limit order submission + payment init + login specifically to prevent abuse
   const strictLimiter = rateLimit({ windowMs: 60 * 1000, max: 20 });
   app.use('/api/public/orders', strictLimiter);
+  app.use('/api/payments/initialize', strictLimiter);
   app.use('/api/admin/auth/login', strictLimiter);
 
   // Serve uploaded images statically
@@ -64,8 +74,14 @@ function createApp() {
   // Consumed by the guest menu app + public marketing website (no auth)
   app.use('/api/public', publicRoutes);
 
+  // Chapa payment initialization, webhook, and status verification
+  app.use('/api/payments', paymentRoutes);
+
   // Consumed only by the admin panel (JWT auth required)
   app.use('/api/admin', adminRoutes);
+
+  // Ethiopian HRM & Payroll module (JWT + RBAC required)
+  app.use('/api/hr', hrRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -15,9 +15,16 @@ const roomController = require('../controllers/roomController');
 const serviceRequestController = require('../controllers/serviceRequestController');
 const auditController = require('../controllers/auditController');
 const reportController = require('../controllers/reportController');
+const familyPlanController = require('../controllers/familyPlanController');
 const upload = require('../middleware/upload');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { requirePermission, getStaffPermissionSet } = require('../middleware/rbac');
+const {
+  validateRequest,
+  checkInBookingSchema,
+  checkOutBookingSchema,
+  rateOverrideSchema,
+} = require('../middleware/bookingValidation');
 
 // ---------- Auth (public within /admin, no token needed to log in) ----------
 router.post('/auth/login', authController.login);
@@ -27,6 +34,8 @@ router.post('/auth/pin-login', authController.pinLogin);
 router.use(requireAuth);
 
 router.get('/auth/me', authController.me);
+router.patch('/auth/my-pin', authController.setMyPin);
+router.post('/auth/verify-pin', authController.verifyPin);
 
 // Current user's effective permissions (for frontend RBAC rendering)
 router.get('/auth/my-permissions', async (req, res, next) => {
@@ -75,10 +84,18 @@ router.delete('/menu/items/:id', requirePermission('menu', 'delete'), menuContro
 
 // ---------- Tables / QR codes ----------
 router.get('/tables', tableController.listTables);
+router.get('/tables/locations', tableController.listLocationQrs);
 router.post('/tables', requirePermission('rooms', 'create'), tableController.createTable);
+router.patch('/tables/:id', requirePermission('rooms', 'update'), tableController.updateTable);
 router.get('/tables/:id/qrcode', tableController.getTableQr);
 router.post('/tables/:id/regenerate', requirePermission('rooms', 'update'), tableController.regenerateTableQr);
 router.delete('/tables/:id', requirePermission('rooms', 'delete'), tableController.deleteTable);
+
+// ---------- Family Plans (Unique Customer Codes & Stay Discounts) ----------
+router.get('/family-plans', requirePermission('guests', 'read'), familyPlanController.listFamilyPlans);
+router.post('/family-plans', requirePermission('guests', 'create'), familyPlanController.createFamilyPlan);
+router.patch('/family-plans/:id', requirePermission('guests', 'update'), familyPlanController.updateFamilyPlan);
+router.delete('/family-plans/:id', requirePermission('guests', 'delete'), familyPlanController.deleteFamilyPlan);
 
 // ---------- Orders (kitchen queue) ----------
 router.get('/orders', requirePermission('orders', 'read'), orderController.listOrders);
@@ -86,8 +103,10 @@ router.get('/orders/stats/today', requirePermission('orders', 'read'), orderCont
 router.get('/orders/:id', requirePermission('orders', 'read'), orderController.getOrder);
 router.patch('/orders/:id/status', requirePermission('orders', 'update'), orderController.updateOrderStatus);
 
-// ---------- Uploads (images) ----------
+// ---------- Uploads (images -> Cloudinary CDN with local fallback) ----------
+router.get('/uploads/status', uploadController.getStorageStatus);
 router.post('/uploads', upload.single('file'), uploadController.uploadFile);
+router.delete('/uploads', uploadController.deleteUploadedFile);
 
 // ---------- Roles & Permissions ----------
 router.get('/auth/roles', requirePermission('roles', 'read'), authController.listRoles);
@@ -125,10 +144,14 @@ router.patch('/rooms/:id/status', requirePermission('rooms', 'update'), roomCont
 router.post('/rooms/types', requirePermission('rooms', 'create'), roomController.createRoomType);
 router.patch('/rooms/types/:id', requirePermission('rooms', 'update'), roomController.updateRoomType);
 
-// ---------- Bookings ----------
+// ---------- Bookings (Ethiopian KYC Check-In, Fiscal Checkout & Rate Audit) ----------
 router.get('/bookings', requirePermission('bookings', 'read'), bookingController.listBookings);
 router.get('/bookings/:id', requirePermission('bookings', 'read'), bookingController.getBooking);
+router.get('/bookings/:id/compliance-export', requirePermission('audit_logs', 'read'), bookingController.exportComplianceRegister);
 router.post('/bookings', requirePermission('bookings', 'create'), bookingController.createBooking);
+router.post('/bookings/:id/check-in', requirePermission('bookings', 'check_in'), validateRequest(checkInBookingSchema), bookingController.checkInBooking);
+router.post('/bookings/:id/checkout', requirePermission('bookings', 'check_out'), validateRequest(checkOutBookingSchema), bookingController.checkOutBooking);
+router.patch('/bookings/:id/rate-override', requirePermission('bookings', 'update'), validateRequest(rateOverrideSchema), bookingController.overrideBookingRate);
 router.patch('/bookings/:id', requirePermission('bookings', 'update'), bookingController.updateBooking);
 router.patch('/bookings/:id/status', requirePermission('bookings', 'update'), bookingController.updateBookingStatus);
 

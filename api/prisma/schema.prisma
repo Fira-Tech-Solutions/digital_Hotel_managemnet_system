@@ -107,6 +107,18 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum PaymentOrderType {
+  HOTEL_BOOKING
+  DINING_ORDER
+  EVENT_BOOKING
+}
+
+enum PaymentTransactionStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
 enum StationType {
   KITCHEN
   BAR
@@ -146,40 +158,173 @@ enum Gender {
   PREFER_NOT_TO_SAY
 }
 
+// Ethiopian Hospitality, FX & Data Protection Enums
+enum GuestResidencyType {
+  DOMESTIC               // Ethiopian citizen (priced & settled in ETB)
+  FOREIGN_RESIDENT       // Valid Ethiopian residence permit / diplomatic ID (priced & settled in ETB)
+  INTERNATIONAL_TOURIST  // Foreign visitor under NBE FXD/01/2024 (priced & settled in USD)
+}
+
+enum EthiopianIdType {
+  FAYDA_NATIONAL_ID
+  KEBELE_ID
+  PASSPORT
+  RESIDENCE_PERMIT
+}
+
+enum PurposeOfVisit {
+  BUSINESS
+  LEISURE
+  CONFERENCE
+  TRANSIT
+}
+
+enum BookingCurrency {
+  ETB
+  USD
+}
+
+// Ethiopian HRM & Payroll Enums (Labour Proc. 1156/2019, Pension Proc. 1268/2022, Tax Amend. 1395/2025)
+enum ContractType {
+  INDEFINITE
+  FIXED_TERM
+  SEASONAL
+}
+
+enum EmploymentStatus {
+  PROBATION
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum EmployeeDocumentType {
+  ID_CARD
+  FOOD_HANDLER_HEALTH_CERT
+  POLICE_CLEARANCE
+  GUARANTOR_FORM
+  CONTRACT
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum RosterStatus {
+  SCHEDULED
+  SWAPPED
+  COMPLETED
+  ABSENT
+}
+
+enum ClockInMethod {
+  ADMIN_MANUAL
+  QR_SCAN
+  BIOMETRIC_SYNC
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  MATERNITY
+  PATERNITY
+  MARRIAGE
+  BEREAVEMENT
+  UNPAID
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayrollRunStatus {
+  DRAFT
+  REVIEW
+  FINALIZED
+  PAID
+}
+
+enum DisciplinaryActionType {
+  VERBAL_WARNING
+  WRITTEN_WARNING
+  FINAL_WARNING
+  SUSPENSION
+  TERMINATION
+}
+
 // -----------------------------
 // Hotel profile & theme
 // -----------------------------
 
 model Hotel {
-  id              String   @id @default(uuid())
-  name            String
-  slug            String   @unique
-  logoUrl         String?
-  description     String?
-  contactEmail    String?
-  contactPhone    String?
-  address         String?
-  operatingHours  String?
-  languages       String[] @default(["en"])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                       String   @id @default(uuid())
+  name                     String
+  slug                     String   @unique
+  logoUrl                  String?
+  description              String?
+  menuBaseUrl              String?
+  contactEmail             String?
+  contactPhone             String?
+  address                  String?
+  operatingHours           String?
+  languages                String[] @default(["en"])
+  // Ethiopian Fiscal & FX Configuration (Ministry of Revenues & NBE FXD/01/2024)
+  isVatRegistered          Boolean  @default(true)
+  tinNumber                String?
+  vatRegistrationNumber    String?
+  defaultServiceChargeRate Decimal  @default(0.10) @db.Decimal(5, 4)
+  defaultVatRate           Decimal  @default(0.15) @db.Decimal(5, 4)
+  withholdingTaxRate       Decimal  @default(0.02) @db.Decimal(5, 4)
+  fxUsdRate                Decimal  @default(125.00) @db.Decimal(10, 4) // ETB per 1 USD fallback rate
+  defaultCancellationPolicy String? @default("Free cancellation up to 48 hours before check-in. Cancellations within 48 hours incur a 1-night room charge plus applicable service charge and VAT.")
+  // Ethiopian HRM & Payroll Configuration
+  monthlyWorkingHours      Int      @default(192)
+  transportExemptCap       Decimal  @default(600.00) @db.Decimal(10, 2)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 
-  theme           HotelTheme?
-  categories      Category[]
-  tables          Table[]
-  staff           Staff[]
-  orders          Order[]
-  departments     Department[]
-  serviceStations ServiceStation[]
-  locations       Location[]
-  rooms           Room[]
-  roomTypes       RoomType[]
-  bookings        Booking[]
-  guests          Guest[]
-  serviceRequests ServiceRequest[]
-  auditLogs       AuditLog[]
-  notifications   Notification[]
-  invoices        Invoice[]
+  theme               HotelTheme?
+  categories          Category[]
+  tables              Table[]
+  staff               Staff[]
+  orders              Order[]
+  departments         Department[]
+  serviceStations     ServiceStation[]
+  locations           Location[]
+  rooms               Room[]
+  roomTypes           RoomType[]
+  bookings            Booking[]
+  guests              Guest[]
+  occupyingGuests     OccupyingGuest[]
+  serviceRequests     ServiceRequest[]
+  auditLogs           AuditLog[]
+  notifications       Notification[]
+  invoices            Invoice[]
+  familyPlans         FamilyPlan[]
+  jobRoles            JobRole[]
+  employees           Employee[]
+  employeeDocuments   EmployeeDocument[]
+  shiftTemplates      ShiftTemplate[]
+  shiftRosters        ShiftRoster[]
+  attendanceLogs      AttendanceLog[]
+  publicHolidays      PublicHoliday[]
+  leaveBalances       LeaveBalance[]
+  leaveRequests       LeaveRequest[]
+  payrollRuns         PayrollRun[]
+  payslips            Payslip[]
+  disciplinaryRecords DisciplinaryRecord[]
 }
 
 model HotelTheme {
@@ -260,6 +405,7 @@ model Staff {
   completedRequests ServiceRequest[] @relation("CompletedStaff")
   auditLogs       AuditLog[]
   notifications   Notification[]
+  employee        Employee?
 }
 
 model StaffRoleAssignment {
@@ -277,19 +423,22 @@ model StaffRoleAssignment {
 // -----------------------------
 
 model Department {
-  id          String   @id @default(uuid())
-  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  id          String    @id @default(uuid())
+  hotel       Hotel     @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   hotelId     String
   name        String
-  code        String   // e.g. "KITCHEN", "BAR", "HOUSEKEEPING"
+  code        String    // e.g. "KITCHEN", "BAR", "HOUSEKEEPING"
   description String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive    Boolean   @default(true)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   serviceStations ServiceStation[]
   serviceRequests ServiceRequest[]
   menuItems       MenuItem[]
+  jobRoles        JobRole[]
+  employees       Employee[]
 
   @@unique([hotelId, code])
   @@index([hotelId])
@@ -377,13 +526,14 @@ model Location {
 // -----------------------------
 
 model RoomType {
-  id          String   @id @default(uuid())
-  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  hotelId     String
-  name        String   // e.g. "Deluxe Room", "Presidential Suite"
-  description String?
-  basePrice   Decimal  @db.Decimal(10, 2)
-  maxCapacity Int      @default(2)
+  id           String   @id @default(uuid())
+  hotel        Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId      String
+  name         String   // e.g. "Deluxe Room", "Presidential Suite"
+  description  String?
+  basePrice    Decimal  @db.Decimal(10, 2) // Domestic/Resident nightly rate in ETB
+  usdBasePrice Decimal? @db.Decimal(10, 2) // Optional explicit USD tourist rate per NBE FXD/01/2024
+  maxCapacity  Int      @default(2)
   bedType     String?  // e.g. "King", "Twin", "Queen"
   sizeSqm     Int?     // size in square meters
   amenities   String[] @default([])
@@ -420,28 +570,35 @@ model Room {
 }
 
 // -----------------------------
-// Guests
+// Guests (Primary Booker Profile)
 // -----------------------------
 
 model Guest {
-  id            String   @id @default(uuid())
-  hotel         Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  hotelId       String
-  firstName     String
-  lastName      String
-  email         String?
-  phone         String?
-  gender        Gender?
-  dateOfBirth   DateTime?
-  nationality   String?
-  idType        String?  // passport, national_id, etc.
-  idNumber      String?
-  address       String?
-  preferences   String?  // JSON string for flexible preferences
-  notes         String?  // internal notes about the guest
-  isVip         Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                  String             @id @default(uuid())
+  hotel               Hotel              @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId             String
+  firstName           String
+  lastName            String
+  fullName            String?            // Full legal name matching official ID
+  email               String?
+  phone               String?            // With country code (e.g. +251...)
+  gender              Gender?
+  dateOfBirth         DateTime?          // Validated age >= 18 for primary booker
+  nationality         String?
+  guestType           GuestResidencyType @default(DOMESTIC)
+  idType              String?            // Legacy / normalized EthiopianIdType label
+  idNumber            String?            // Legacy nullable; new KYC writes encrypted field below
+  /// @encrypted(AES-256-GCM) Sensitive government ID / passport number stored encrypted at rest
+  idNumberEncrypted   String?
+  idNumberMasked      String?            // Masked representation (e.g. ****5678) for standard staff UI
+  idIssueDate         DateTime?
+  idExpiryDate        DateTime?
+  address             String?
+  preferences         String?            // JSON string for flexible preferences
+  notes               String?            // internal notes about the guest
+  isVip               Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
   bookings        Booking[]
   serviceRequests ServiceRequest[]
@@ -454,44 +611,144 @@ model Guest {
 }
 
 // -----------------------------
-// Bookings
+// Bookings (Primary Reservation, Dual-Currency Fiscal & B2B Compliance)
 // -----------------------------
 
 model Booking {
-  id              String        @id @default(uuid())
-  hotel           Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  hotelId         String
-  guest           Guest         @relation(fields: [guestId], references: [id])
-  guestId         String
-  room            Room?         @relation(fields: [roomId], references: [id])
-  roomId          String?
-  roomType        RoomType      @relation(fields: [roomTypeId], references: [id])
-  roomTypeId      String
-  location        Location?     @relation(fields: [locationId], references: [id])
-  locationId      String?
-  status          BookingStatus @default(PENDING)
-  checkInDate     DateTime
-  checkOutDate    DateTime
-  actualCheckIn   DateTime?
-  actualCheckOut  DateTime?
-  adults          Int           @default(1)
-  children        Int           @default(0)
-  totalPrice      Decimal       @db.Decimal(10, 2)
-  specialRequests String?
-  confirmationCode String      @unique @default(uuid())
-  notes           String?       // internal notes
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                         String             @id @default(uuid())
+  hotel                      Hotel              @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId                    String
+  guest                      Guest              @relation(fields: [guestId], references: [id])
+  guestId                    String
+  room                       Room?              @relation(fields: [roomId], references: [id])
+  roomId                     String?
+  roomType                   RoomType           @relation(fields: [roomTypeId], references: [id])
+  roomTypeId                 String
+  location                   Location?          @relation(fields: [locationId], references: [id])
+  locationId                 String?
+  status                     BookingStatus      @default(PENDING)
+  checkInDate                DateTime
+  checkOutDate               DateTime
+  actualCheckIn              DateTime?
+  actualCheckOut             DateTime?
+  cancelledAt                DateTime?
+  adults                     Int                @default(1)
+  children                   Int                @default(0)
+  nights                     Int                @default(1)
 
-  orders          Order[]
-  serviceRequests ServiceRequest[]
-  payments        Payment[]
+  // Guest Residency & NBE FXD/01/2024 Dual-Currency Routing
+  guestType                  GuestResidencyType @default(DOMESTIC)
+  currency                   BookingCurrency    @default(ETB)
+  fxRateApplied              Decimal?           @db.Decimal(10, 4)
+
+  // Ethiopian Fiscal Breakdown (Ministry of Revenues)
+  nightlyRate                Decimal            @default(0) @db.Decimal(10, 2)
+  baseRoomRate               Decimal            @default(0) @db.Decimal(10, 2) // nightlyRate * nights
+  serviceCharge              Decimal            @default(0) @db.Decimal(10, 2) // 10% of baseRoomRate
+  vatAmount                  Decimal            @default(0) @db.Decimal(10, 2) // 15% of (baseRoomRate + serviceCharge)
+  withholdingTaxAmount       Decimal            @default(0) @db.Decimal(10, 2) // 2% B2B withholding when applicable
+  totalPayable               Decimal            @default(0) @db.Decimal(10, 2) // Gross fiscal invoice total
+  netPayableAmount           Decimal            @default(0) @db.Decimal(10, 2) // Cash settled after withholding (if any)
+  totalPrice                 Decimal            @db.Decimal(10, 2) // Legacy compatibility mirror of totalPayable
+
+  // Corporate / B2B Invoicing
+  isCorporate                Boolean            @default(false)
+  companyName                String?
+  companyTin                 String?            // 10-digit Ethiopian TIN
+  vatRegistrationNumber      String?
+  withholdingTaxApplicable   Boolean            @default(false)
+  authorizationLetterUrl     String?
+
+  // Payment & Fiscal Receipt Linkage
+  paymentStatus              PaymentStatus      @default(PENDING)
+  paymentGatewayMethod       String?            // CHAPA | TELEBIRR | CBE_BIRR | BANK_TRANSFER | INTERNATIONAL_CARD
+  paymentGatewayRef          String?
+  fsNumber                   String?            // Ethiopian Fiscal Cash Register / FS receipt number
+  paidAt                     DateTime?
+
+  // Data Protection Proclamation No. 1321/2024 Consent & Policy Snapshot
+  privacyPolicyAcceptedAt    DateTime?
+  termsAcceptedAt            DateTime?
+  cancellationPolicySnapshot String?
+
+  // Electronic Transaction Proclamation No. 1205/2020 Check-In Signature
+  digitalSignature           String?
+  checkInTimestamp           DateTime?
+  checkedInByStaffId         String?
+
+  specialRequests            String?
+  confirmationCode           String             @unique @default(uuid())
+  notes                      String?            // internal notes
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  occupyingGuests            OccupyingGuest[]
+  orders                     Order[]
+  serviceRequests            ServiceRequest[]
+  payments                   Payment[]
 
   @@index([hotelId])
   @@index([hotelId, status])
   @@index([guestId])
   @@index([roomId])
   @@index([checkInDate, checkOutDate])
+  @@index([confirmationCode])
+  @@index([companyTin])
+}
+
+// -----------------------------
+// Occupying Guests (Ethiopian Hotel Registration Card — Check-In Register)
+// Separated from Primary Booker to support Tourism & Security KYC compliance
+// -----------------------------
+
+model OccupyingGuest {
+  id                     String             @id @default(uuid())
+  hotel                  Hotel              @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId                String
+  booking                Booking            @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId              String
+  isPrimaryOccupant      Boolean            @default(true)
+
+  // Identity & Contact
+  fullName               String             // Full legal name matching official ID
+  nationality            String
+  guestType              GuestResidencyType @default(DOMESTIC)
+  phoneNumber            String?            // With country code
+  email                  String?
+
+  // Government ID Details (Encrypted at rest; masked for standard staff views)
+  idType                 EthiopianIdType
+  /// @encrypted(AES-256-GCM)
+  idNumberEncrypted      String
+  idNumberMasked         String
+  idIssueDate            DateTime?
+  idExpiryDate           DateTime
+
+  // Foreign Passport Holder Visa & Entry Details
+  visaType               String?
+  /// @encrypted(AES-256-GCM)
+  visaNumberEncrypted    String?
+  visaNumberMasked       String?
+  entryDate              DateTime?
+
+  // Ethiopian Tourism & Security Travel Log
+  permanentAddress       String?
+  comingFrom             String?
+  goingTo                String?
+  purposeOfVisit         PurposeOfVisit     @default(LEISURE)
+  accompanyingGuests     Json?              @default("[]") // Array of { fullName, nationality, relationship, idType?, idNumberMasked?, age? }
+
+  // Proclamation No. 1205/2020 Digital Signature Attestation
+  digitalSignature       String?
+  checkInTimestamp       DateTime?
+  checkedInByStaffId     String?
+
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  @@index([hotelId])
+  @@index([bookingId])
+  @@index([guestType])
 }
 
 // -----------------------------
@@ -564,17 +821,45 @@ model CustomizationOption {
 // -----------------------------
 
 model Table {
-  id          String   @id @default(uuid())
-  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  hotelId     String
-  number      String
-  qrToken     String   @unique @default(uuid())
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id           String       @id @default(uuid())
+  hotel        Hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId      String
+  number       String
+  locationType LocationType @default(RESTAURANT_TABLE)
+  zone         String?      @default("MAIN DINING")
+  area         String?
+  floor        Int?
+  capacity     Int?
+  qrToken      String       @unique @default(uuid())
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
 
-  orders      Order[]
+  orders       Order[]
 
   @@index([hotelId])
+}
+
+model FamilyPlan {
+  id              String    @id @default(uuid())
+  hotel           Hotel     @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId         String
+  code            String    @unique
+  familyName      String
+  contactPhone    String?
+  contactEmail    String?
+  packageName     String    @default("Family Stay Package")
+  stayDays        Int       @default(1)
+  discountPercent Decimal   @default(10) @db.Decimal(5, 2)
+  isActive        Boolean   @default(true)
+  expiresAt       DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  orders          Order[]
+
+  @@index([hotelId])
+  @@index([code])
 }
 
 // -----------------------------
@@ -593,10 +878,22 @@ model Order {
   bookingId       String?
   station         ServiceStation? @relation("StationOrders", fields: [stationId], references: [id])
   stationId       String?
-  status          OrderStatus @default(PENDING)
+  familyPlan      FamilyPlan? @relation(fields: [familyPlanId], references: [id])
+  familyPlanId    String?
+  familyPlanCode  String?
+  locationName    String?
+  locationType    String?
+  floor           Int?
+  status          OrderStatus   @default(PENDING)
   notes           String?
-  subtotal        Decimal     @db.Decimal(10, 2)
-  total           Decimal     @db.Decimal(10, 2)
+  subtotal        Decimal       @db.Decimal(10, 2)
+  discountAmount  Decimal       @default(0) @db.Decimal(10, 2)
+  serviceCharge   Decimal       @default(0) @db.Decimal(10, 2)
+  vatAmount       Decimal       @default(0) @db.Decimal(10, 2)
+  total           Decimal       @db.Decimal(10, 2)
+  currency        String        @default("ETB")
+  paymentStatus   PaymentStatus @default(PENDING)
+  paidAt          DateTime?
   guestSessionId  String?
   acceptedBy      Staff?      @relation("StatusUpdatedBy", fields: [acceptedById], references: [id])
   acceptedById    String?
@@ -613,6 +910,7 @@ model Order {
   invoice         Invoice?
 
   @@index([hotelId, status])
+  @@index([hotelId, paymentStatus])
   @@index([tableId])
   @@index([guestSessionId])
   @@index([guestId])
@@ -733,6 +1031,26 @@ model Payment {
   @@index([bookingId])
 }
 
+model PaymentTransaction {
+  id             String                   @id @default(uuid())
+  txRef          String                   @unique
+  orderId        String
+  orderType      PaymentOrderType
+  amount         Decimal                  @db.Decimal(10, 2)
+  currency       String                   @default("ETB")
+  status         PaymentTransactionStatus @default(PENDING)
+  chapaReference String?
+  paymentMethod  String?
+  checkoutUrl    String?
+  rawResponse    Json?
+  verifiedAt     DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([orderId, orderType])
+  @@index([status])
+}
+
 // -----------------------------
 // Audit Log
 // -----------------------------
@@ -779,4 +1097,305 @@ model Notification {
 
   @@index([hotelId, staffId])
   @@index([staffId, isRead])
+}
+
+// ==========================================================
+// Ethiopian Human Resource Management (HRM) & Payroll Module
+// ==========================================================
+
+model JobRole {
+  id                      String     @id @default(uuid())
+  hotel                   Hotel      @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId                 String
+  department              Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  departmentId            String
+  roleName                String
+  baseSalaryMin           Decimal    @default(0) @db.Decimal(12, 2)
+  baseSalaryMax           Decimal    @default(0) @db.Decimal(12, 2)
+  isServiceChargeEligible Boolean    @default(true)
+  serviceChargeWeight     Decimal    @default(1.00) @db.Decimal(5, 2)
+  deletedAt               DateTime?
+  createdAt               DateTime   @default(now())
+  updatedAt               DateTime   @updatedAt
+
+  employees               Employee[]
+
+  @@unique([hotelId, departmentId, roleName])
+  @@index([hotelId])
+  @@index([departmentId])
+}
+
+model Employee {
+  id                    String           @id @default(uuid())
+  hotel                 Hotel            @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId               String
+  user                  Staff?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId                String?          @unique
+  employeeCode          String
+  fullName              String
+  gender                Gender?
+  dateOfBirth           DateTime?
+  phoneNumber           String
+  email                 String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+
+  // Ethiopian Statutory IDs & Banking
+  faydaId               String?
+  kebeleId              String?
+  tinNumber             String?          // 10-digit Ethiopian TIN
+  pensionNumber         String?          // POESSA ID
+  bankName              String?
+  bankAccountNumber     String?
+
+  // Employment Terms
+  department            Department       @relation(fields: [departmentId], references: [id])
+  departmentId          String
+  role                  JobRole          @relation(fields: [roleId], references: [id])
+  roleId                String
+  hireDate              DateTime
+  contractType          ContractType     @default(INDEFINITE)
+  contractEndDate       DateTime?
+  probationEndDate      DateTime?        // Auto-computed: hireDate + 60 working days
+  employmentStatus      EmploymentStatus @default(PROBATION)
+
+  // Compensation (ETB)
+  basicSalary           Decimal          @db.Decimal(12, 2)
+  transportAllowance    Decimal          @default(0) @db.Decimal(10, 2)
+  housingAllowance      Decimal          @default(0) @db.Decimal(10, 2)
+  positionAllowance     Decimal          @default(0) @db.Decimal(10, 2)
+
+  deletedAt             DateTime?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  documents             EmployeeDocument[]
+  shiftRosters          ShiftRoster[]
+  attendanceLogs        AttendanceLog[]
+  leaveBalances         LeaveBalance[]
+  leaveRequests         LeaveRequest[]
+  payslips              Payslip[]
+  disciplinaryRecords   DisciplinaryRecord[]
+
+  @@unique([hotelId, employeeCode])
+  @@index([hotelId, employmentStatus])
+  @@index([departmentId])
+  @@index([roleId])
+}
+
+model EmployeeDocument {
+  id                 String               @id @default(uuid())
+  hotel              Hotel                @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId            String
+  employee           Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId         String
+  documentType       EmployeeDocumentType
+  fileUrl            String
+  issueDate          DateTime?
+  expiryDate         DateTime?
+  verificationStatus VerificationStatus   @default(PENDING)
+  notes              String?
+  deletedAt          DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([hotelId])
+  @@index([employeeId])
+  @@index([expiryDate])
+}
+
+model ShiftTemplate {
+  id           String        @id @default(uuid())
+  hotel        Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId      String
+  name         String        // e.g. "Morning", "Evening", "Night"
+  startTime    String        // "06:00"
+  endTime      String        // "14:00"
+  breakMinutes Int           @default(30)
+  isNightShift Boolean       @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  rosters      ShiftRoster[]
+
+  @@unique([hotelId, name])
+  @@index([hotelId])
+}
+
+model ShiftRoster {
+  id              String        @id @default(uuid())
+  hotel           Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId         String
+  employee        Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId      String
+  shiftTemplate   ShiftTemplate @relation(fields: [shiftTemplateId], references: [id])
+  shiftTemplateId String
+  dutyDate        DateTime
+  isWeeklyRestDay Boolean       @default(false)
+  status          RosterStatus  @default(SCHEDULED)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  attendanceLogs  AttendanceLog[]
+
+  @@unique([employeeId, dutyDate])
+  @@index([hotelId, dutyDate])
+}
+
+model AttendanceLog {
+  id                  String         @id @default(uuid())
+  hotel               Hotel          @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId             String
+  employee            Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId          String
+  roster              ShiftRoster?   @relation(fields: [rosterId], references: [id], onDelete: SetNull)
+  rosterId            String?
+  clockInAt           DateTime
+  clockOutAt          DateTime?
+  clockInMethod       ClockInMethod  @default(ADMIN_MANUAL)
+  regularHours        Decimal        @default(0) @db.Decimal(6, 2)
+  dayOvertimeHours    Decimal        @default(0) @db.Decimal(6, 2) // 1.5x (06:00 - 22:00)
+  nightOvertimeHours  Decimal        @default(0) @db.Decimal(6, 2) // 1.75x (22:00 - 06:00)
+  restDayHours        Decimal        @default(0) @db.Decimal(6, 2) // 2.0x weekly rest day
+  holidayHours        Decimal        @default(0) @db.Decimal(6, 2) // 2.5x public holiday
+  excessDailyOtFlag   Boolean        @default(false) // OT > 4h/day
+  excessWeeklyOtFlag  Boolean        @default(false) // OT > 12h/week
+  approvalStatus      ApprovalStatus @default(PENDING)
+  approvedById        String?
+  approvedAt          DateTime?
+  notes               String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  @@index([hotelId, clockInAt])
+  @@index([employeeId, clockInAt])
+  @@index([approvalStatus])
+}
+
+model PublicHoliday {
+  id        String   @id @default(uuid())
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId   String
+  date      DateTime
+  name      String
+  isPaid    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([hotelId, date])
+  @@index([hotelId])
+}
+
+model LeaveBalance {
+  id                 String   @id @default(uuid())
+  hotel              Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId            String
+  employee           Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId         String
+  year               Int
+  annualEntitledDays Decimal  @default(16) @db.Decimal(5, 1)
+  annualUsedDays     Decimal  @default(0) @db.Decimal(5, 1)
+  sickDaysUsed12m    Int      @default(0)
+  updatedAt          DateTime @updatedAt
+
+  @@unique([employeeId, year])
+  @@index([hotelId, year])
+}
+
+model LeaveRequest {
+  id               String      @id @default(uuid())
+  hotel            Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId          String
+  employee         Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId       String
+  leaveType        LeaveType
+  startDate        DateTime
+  endDate          DateTime
+  workingDaysCount Int
+  payPercentage    Int         @default(100) // 100%, 50%, or 0%
+  reason           String
+  attachmentUrl    String?
+  status           LeaveStatus @default(PENDING)
+  approvedBy       String?
+  approvedAt       DateTime?
+  rejectionReason  String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([hotelId, status])
+  @@index([employeeId])
+}
+
+model PayrollRun {
+  id                              String           @id @default(uuid())
+  hotel                           Hotel            @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId                         String
+  month                           Int
+  year                            Int
+  periodStart                     DateTime
+  periodEnd                       DateTime
+  totalServiceChargePool          Decimal          @default(0) @db.Decimal(12, 2)
+  serviceChargeEligibilityCount   Int              @default(0)
+  status                          PayrollRunStatus @default(DRAFT)
+  finalizedById                   String?
+  finalizedAt                     DateTime?
+  paidAt                          DateTime?
+  createdAt                       DateTime         @default(now())
+  updatedAt                       DateTime         @updatedAt
+
+  payslips                        Payslip[]
+
+  @@unique([hotelId, month, year])
+  @@index([hotelId, status])
+}
+
+model Payslip {
+  id                    String        @id @default(uuid())
+  hotel                 Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId               String
+  payrollRun            PayrollRun    @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  payrollRunId          String
+  employee              Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId            String
+  basicSalary           Decimal       @db.Decimal(12, 2)
+  regularHours          Decimal       @default(0) @db.Decimal(6, 2)
+  overtimePay           Decimal       @default(0) @db.Decimal(12, 2)
+  serviceChargeShare    Decimal       @default(0) @db.Decimal(12, 2)
+  taxableAllowances     Decimal       @default(0) @db.Decimal(12, 2)
+  nonTaxableAllowances  Decimal       @default(0) @db.Decimal(12, 2)
+  grossPay              Decimal       @db.Decimal(12, 2)
+  taxableIncome         Decimal       @db.Decimal(12, 2)
+  incomeTaxPaye         Decimal       @db.Decimal(12, 2)
+  employeePension7Pct   Decimal       @default(0) @db.Decimal(12, 2)
+  employerPension11Pct  Decimal       @default(0) @db.Decimal(12, 2)
+  otherDeductions       Decimal       @default(0) @db.Decimal(12, 2)
+  netPay                Decimal       @db.Decimal(12, 2)
+  paymentStatus         PaymentStatus @default(PENDING)
+  paidAt                DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@unique([payrollRunId, employeeId])
+  @@index([hotelId])
+  @@index([employeeId])
+}
+
+model DisciplinaryRecord {
+  id           String                 @id @default(uuid())
+  hotel        Hotel                  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId      String
+  employee     Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId   String
+  incidentDate DateTime
+  actionType   DisciplinaryActionType
+  description  String
+  documentUrl  String?
+  issuedBy     String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([hotelId])
+  @@index([employeeId])
 }

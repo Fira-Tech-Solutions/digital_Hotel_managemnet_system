@@ -1,4 +1,4 @@
-export type CategoryId = 'starters' | 'mains' | 'wine' | 'desserts' | 'cocktails';
+export type CategoryId = string;
 
 export type DietaryTag = 'GF' | 'DF' | 'VG' | 'V' | 'NF' | 'SIGNATURE';
 
@@ -11,6 +11,8 @@ export interface DishOption {
 export interface ApiCustomizationRef {
   groupId: string;
   groupName: string;
+  isRequired?: boolean;
+  allowMultiple?: boolean;
   options: { id: string; label: string; priceDelta: number }[];
 }
 
@@ -28,6 +30,8 @@ export interface Dish {
   cookingTemps?: string[];
   pairing?: string;
   calories?: number;
+  prepTimeMins?: number | null;
+  departmentName?: string;
   isPopular?: boolean;
   apiCustomizations?: ApiCustomizationRef[];
 }
@@ -54,6 +58,31 @@ export interface TimelineStep {
   active: boolean;
 }
 
+export interface ScannedLocation {
+  tableId: string;
+  locationId?: string;
+  qrToken: string;
+  tableNumber: string;
+  label: string;
+  locationType?: string;
+  floor?: number | null;
+  roomNumber?: string | null;
+  zone?: string | null;
+  area?: string | null;
+  capacity?: number | null;
+  hotelName?: string;
+}
+
+export interface FamilyPlan {
+  id: string;
+  code: string;
+  familyName: string;
+  packageName: string;
+  stayDays: number;
+  discountPercent: number;
+  expiresAt?: string | null;
+}
+
 export interface Order {
   id: string;
   createdAt: string;
@@ -61,8 +90,16 @@ export interface Order {
   suiteNumber: string;
   items: CartItem[];
   subtotal: number;
+  discountAmount?: number;
+  familyPlanCode?: string;
   serviceCharge: number;
+  vatAmount?: number;
   total: number;
+  currency?: string;
+  paymentStatus?: string;
+  txRef?: string;
+  chapaReference?: string;
+  paymentMethod?: string;
   specialRequests: string;
   status: OrderStatusStep;
   estimatedMinutes: string;

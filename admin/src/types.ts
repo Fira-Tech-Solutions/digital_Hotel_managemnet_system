@@ -1,8 +1,8 @@
 export type ScreenType =
   | 'command-center'
-  | 'kitchen-display'
   | 'front-desk'
   | 'housekeeping'
+  | 'rooms'
   | 'bar'
   | 'live-orders'
   | 'dashboard' 
@@ -15,6 +15,8 @@ export type ScreenType =
   | 'stations'
   | 'bookings'
   | 'guests'
+  | 'family-plans'
+  | 'hr-payroll'
   | 'roles';
 
 export type UserRole = 'Manager' | 'Kitchen' | 'Waiter' | 'Sommelier' | 'Host';
@@ -29,6 +31,7 @@ export interface UserProfile {
   initials?: string;
   status: 'Active' | 'Inactive';
   lastLogin: string;
+  hasPin?: boolean;
 }
 
 export type OrderStatus = 'new' | 'preparing' | 'ready' | 'completed';
@@ -60,36 +63,101 @@ export interface Order {
   category?: string;
 }
 
+export interface MenuCustomizationOption {
+  id?: string;
+  label: string;
+  priceDelta: number;
+}
+
+export interface MenuCustomizationGroup {
+  id?: string;
+  name: string;
+  isRequired: boolean;
+  allowMultiple: boolean;
+  options: MenuCustomizationOption[];
+}
+
 export interface MenuItem {
   id: string;
   name: string;
-  category: 'Appetizers' | 'Mains' | 'Sides' | 'Desserts' | 'Drinks';
+  category: string;
+  categoryId?: string;
+  departmentId?: string | null;
+  departmentName?: string;
   price: number;
   image: string;
   isAvailable: boolean;
   isSoldOut?: boolean;
+  isChefSpecial?: boolean;
+  prepTimeMins?: number | null;
+  sortOrder?: number;
   station: string;
   description?: string;
   allergens?: string[];
   tags?: string[];
+  customizationGroups?: MenuCustomizationGroup[];
   ordersCount?: number;
 }
 
 export interface CategoryInfo {
   id: string;
-  name: 'Appetizers' | 'Mains' | 'Sides' | 'Desserts' | 'Drinks';
+  name: string;
   count: number;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
+export interface RoomOption {
+  id: string;
+  number: string;
+  floor?: number | null;
+  status: string;
+  roomTypeId: string;
+  roomTypeName: string;
+  basePrice: number;
+}
+
+export interface RoomTypeConfig {
+  id: string;
+  name: string;
+  description?: string;
+  basePrice: number;
+  maxCapacity: number;
+  bedType?: string;
+  sizeSqm?: number;
+  amenities: string[];
+  images: string[];
+  isActive?: boolean;
+  sortOrder?: number;
+  roomCount?: number;
 }
 
 export interface TableQR {
   id: string;
   tableNumber: string;
   zone: 'TERRACE' | 'MAIN DINING' | 'BAR AREA' | 'VIP LOUNGE';
+  locationType?: string;
+  floor?: number | null;
+  capacity?: number | null;
   status: 'Active' | 'Inactive';
   previewType?: 'table' | 'tablet' | 'minimal';
+  qrToken?: string;
   qrUrl?: string;
   codeGenerated: boolean;
   scansToday?: number;
+}
+
+export interface LocationQR {
+  id: string;
+  name: string;
+  type: string;
+  floor?: number | null;
+  roomNumber?: string | null;
+  area?: string | null;
+  capacity?: number | null;
+  qrToken?: string;
+  menuUrl?: string;
+  isActive: boolean;
 }
 
 export interface ThemeConfig {
@@ -105,6 +173,8 @@ export interface ThemeConfig {
 export interface HotelProfileConfig {
   hotelName: string;
   slogan: string;
+  logoUrl?: string;
+  menuBaseUrl?: string;
   primaryAddress: string;
   officialWebsite: string;
   operatingHours: {
@@ -201,4 +271,20 @@ export interface Role {
   isSystem: boolean;
   permissionCount: number;
   permissions: Permission[];
+}
+
+export interface FamilyPlanItem {
+  id: string;
+  code: string;
+  familyName: string;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  packageName: string;
+  stayDays: number;
+  discountPercent: number;
+  isActive: boolean;
+  expiresAt?: string | null;
+  notes?: string | null;
+  ordersCount?: number;
+  createdAt: string;
 }

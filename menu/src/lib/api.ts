@@ -1,4 +1,6 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+// When running through Vite dev proxy, empty BASE_URL uses relative paths (works on localhost & LAN).
+// In production, set VITE_API_URL to the deployed backend URL.
+const BASE_URL = import.meta.env.VITE_API_URL || '';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${BASE_URL}${path}`;
@@ -55,6 +57,8 @@ export interface ApiMenuItem {
   imageUrl?: string;
   isAvailable: boolean;
   isChefSpecial: boolean;
+  prepTimeMins?: number | null;
+  department?: { id: string; name: string } | null;
   dietaryTags: string[];
   sortOrder: number;
   customizationGroups: ApiCustomizationGroup[];
@@ -74,13 +78,41 @@ export function getPublicMenu() {
 
 export interface TableResolveResult {
   tableId: string;
+  locationId?: string;
   tableNumber: string;
+  label?: string;
+  locationType?: string;
+  floor?: number | null;
+  roomNumber?: string | null;
+  zone?: string | null;
+  area?: string | null;
+  capacity?: number | null;
   hotel: { id: string; name: string; slug: string; logoUrl?: string };
 }
 
 export function resolveTable(qrToken: string) {
   return request<{ success: boolean; data: TableResolveResult }>(
-    `/api/public/tables/${qrToken}`
+    `/api/public/tables/${encodeURIComponent(qrToken)}`
+  );
+}
+
+export interface FamilyPlanVerifyResult {
+  id: string;
+  code: string;
+  familyName: string;
+  packageName: string;
+  stayDays: number;
+  discountPercent: number;
+  expiresAt?: string | null;
+}
+
+export function verifyFamilyPlan(code: string) {
+  return request<{ success: boolean; data: FamilyPlanVerifyResult }>(
+    '/api/public/family-plans/verify',
+    {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }
   );
 }
 
@@ -94,6 +126,7 @@ export interface CreateOrderItem {
 export interface CreateOrderPayload {
   tableId: string;
   notes?: string;
+  familyPlanCode?: string;
   items: CreateOrderItem[];
 }
 
@@ -118,7 +151,18 @@ export interface ApiOrder {
   status: string;
   notes?: string;
   subtotal: number | string;
+  discountAmount?: number | string;
+  familyPlanCode?: string | null;
+  locationName?: string | null;
+  locationType?: string | null;
+  floor?: number | null;
+  serviceCharge?: number | string;
+  vatAmount?: number | string;
   total: number | string;
+  totalAmount?: number | string;
+  currency?: string;
+  paymentStatus?: string;
+  paidAt?: string;
   guestSessionId?: string;
   createdAt: string;
   acceptedAt?: string;
@@ -142,5 +186,51 @@ export function getOrderStatus(id: string, guestSessionId?: string) {
   const params = guestSessionId ? `?guestSessionId=${guestSessionId}` : '';
   return request<{ success: boolean; data: ApiOrder }>(
     `/api/public/orders/${id}${params}`
+  );
+}
+
+// --- Chapa Payment API ---
+
+export interface InitializeChapaPaymentPayload {
+  orderId: string;
+  orderType: 'DINING_ORDER' | 'HOTEL_BOOKING' | 'EVENT_BOOKING';
+  customerEmail?: string;
+  customerName?: string;
+}
+
+export interface InitializeChapaPaymentResult {
+  checkoutUrl: string;
+  txRef: string;
+  amount: number;
+  currency: string;
+}
+
+export function initializeChapaPayment(data: InitializeChapaPaymentPayload) {
+  return request<{ success: boolean; data: InitializeChapaPaymentResult }>(
+    '/api/payments/initialize',
+    {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }
+  );
+}
+
+export interface PaymentStatusResult {
+  txRef: string;
+  orderId: string;
+  orderType: 'DINING_ORDER' | 'HOTEL_BOOKING' | 'EVENT_BOOKING';
+  status: 'PENDING' | 'PAID' | 'FAILED';
+  amount: number;
+  currency: string;
+  chapaReference?: string | null;
+  paymentMethod?: string | null;
+  verifiedAt?: string | null;
+  createdAt: string;
+  order: ApiOrder | null;
+}
+
+export function getPaymentStatus(txRef: string) {
+  return request<{ success: boolean; data: PaymentStatusResult }>(
+    `/api/payments/status/${encodeURIComponent(txRef)}`
   );
 }

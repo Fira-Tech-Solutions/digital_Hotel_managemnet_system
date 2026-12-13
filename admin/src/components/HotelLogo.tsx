@@ -108,7 +108,7 @@ export const HotelLogo: React.FC<HotelLogoProps> = ({
           </svg>
         </div>
         <span className="font-['Cinzel',serif] tracking-[0.25em] text-xs font-bold text-amber-900 uppercase">
-          Adama Hotel Admin
+          Hotel Operations
         </span>
         <div className="w-5 h-5 rounded-full border border-amber-600/40 mt-2 flex items-center justify-center text-[10px] text-amber-600 font-serif font-bold">
           H
@@ -124,10 +124,10 @@ export const HotelLogo: React.FC<HotelLogoProps> = ({
       </div>
       <div className="flex flex-col min-w-0">
         <span className="text-white font-bold text-sm tracking-tight leading-tight truncate">
-          Adama Hotel Admin
+          Hotel Operations
         </span>
         <span className="text-slate-400 text-[11px] font-medium tracking-wide truncate">
-          Premium Management
+          Management Portal
         </span>
       </div>
     </div>

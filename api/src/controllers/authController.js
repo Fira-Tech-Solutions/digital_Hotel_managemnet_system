@@ -102,8 +102,52 @@ exports.pinLogin = catchAsync(async (req, res) => {
 
 // GET /api/admin/auth/me
 exports.me = catchAsync(async (req, res) => {
-  const { id, name, email, role, hotelId } = req.staff;
-  res.json({ success: true, data: { id, name, email, role, hotelId } });
+  const { id, name, email, role, hotelId, pinHash } = req.staff;
+  res.json({ success: true, data: { id, name, email, role, hotelId, hasPin: Boolean(pinHash) } });
+});
+
+// PATCH /api/admin/auth/my-pin  -> logged-in staff sets/updates their own 4-6 digit kiosk/station PIN
+const pinFormatSchema = z.object({
+  pin: z.string().regex(/^\d{4,6}$/, 'PIN must be 4 to 6 numeric digits'),
+});
+
+exports.setMyPin = catchAsync(async (req, res) => {
+  const { pin } = pinFormatSchema.parse(req.body);
+  const pinHash = await bcrypt.hash(pin, 10);
+
+  await prisma.staff.update({
+    where: { id: req.staff.id },
+    data: { pinHash },
+  });
+
+  res.json({ success: true, data: { hasPin: true } });
+});
+
+// POST /api/admin/auth/verify-pin  -> verifies unlock PIN against current staff or hotel OWNER/MANAGER PIN
+exports.verifyPin = catchAsync(async (req, res) => {
+  const { pin } = pinFormatSchema.parse(req.body);
+
+  if (req.staff.pinHash && (await bcrypt.compare(pin, req.staff.pinHash))) {
+    return res.json({ success: true, data: { valid: true, verifiedBy: req.staff.name } });
+  }
+
+  const managers = await prisma.staff.findMany({
+    where: {
+      hotelId: req.staff.hotelId,
+      isActive: true,
+      role: { in: ['OWNER', 'MANAGER'] },
+      pinHash: { not: null },
+    },
+    select: { id: true, name: true, pinHash: true },
+  });
+
+  for (const m of managers) {
+    if (m.pinHash && (await bcrypt.compare(pin, m.pinHash))) {
+      return res.json({ success: true, data: { valid: true, verifiedBy: m.name } });
+    }
+  }
+
+  throw new ApiError(401, 'Invalid PIN');
 });
 
 // PATCH /api/admin/auth/staff/:id/pin  -> set/update station PIN

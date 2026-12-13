@@ -7,11 +7,7 @@ import {
   Smartphone, 
   Sparkles, 
   Check, 
-  RotateCcw, 
-  Plus, 
-  ShoppingBag,
-  Heart,
-  ChevronRight
+  RotateCcw
 } from 'lucide-react';
 import { MenuItem, ThemeConfig } from '../types';
 import { HotelLogo } from './HotelLogo';
@@ -19,20 +15,20 @@ import { HotelLogo } from './HotelLogo';
 interface ThemeScreenProps {
   theme: ThemeConfig;
   onUpdateTheme: (newTheme: Partial<ThemeConfig>) => void;
+  onSaveTheme: (themeToSave: ThemeConfig) => Promise<void>;
   menuItems: MenuItem[];
-  onPlaceGuestOrder?: (items: { name: string; qty: number; price: number }[]) => void;
 }
 
 export const ThemeScreen: React.FC<ThemeScreenProps> = ({
   theme,
   onUpdateTheme,
+  onSaveTheme,
   menuItems,
-  onPlaceGuestOrder,
 }) => {
-  const [selectedMobileCategory, setSelectedMobileCategory] = useState<string>('Appetizers');
-  const [guestCart, setGuestCart] = useState<{ item: MenuItem; qty: number }[]>([]);
+  const [selectedMobileCategory, setSelectedMobileCategory] = useState<string>('All');
   const [saveToast, setSaveToast] = useState(false);
-  const [orderedToast, setOrderedToast] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const fontOptions = [
     { label: 'Inter (Default Sans)', value: 'Inter (Default)' },
@@ -41,9 +37,18 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
     { label: 'Cinzel (Classical Roman)', value: 'Cinzel' },
   ];
 
-  const handleSaveTheme = () => {
-    setSaveToast(true);
-    setTimeout(() => setSaveToast(false), 2500);
+  const handleSaveTheme = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      await onSaveTheme(theme);
+      setSaveToast(true);
+      setTimeout(() => setSaveToast(false), 2500);
+    } catch (err: any) {
+      setSaveError(err?.message || 'Failed to save theme to server.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleResetDefaults = () => {
@@ -52,35 +57,8 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
       backgroundColor: '#F8FAFC',
       primaryFont: 'Inter (Default)',
       layoutTemplate: 'luxury-cards',
-      restaurantName: 'The Grand Dining',
-      tagline: 'Table 12 • Dinner Menu',
+      tagline: 'Digital Guest Menu',
     });
-  };
-
-  const handleAddToCart = (item: MenuItem) => {
-    setGuestCart((prev) => {
-      const existing = prev.find((p) => p.item.id === item.id);
-      if (existing) {
-        return prev.map((p) => p.item.id === item.id ? { ...p, qty: p.qty + 1 } : p);
-      }
-      return [...prev, { item, qty: 1 }];
-    });
-  };
-
-  const handlePlaceOrder = () => {
-    if (guestCart.length === 0) return;
-    if (onPlaceGuestOrder) {
-      onPlaceGuestOrder(
-        guestCart.map((c) => ({
-          name: c.item.name,
-          qty: c.qty,
-          price: c.item.price,
-        }))
-      );
-    }
-    setGuestCart([]);
-    setOrderedToast(true);
-    setTimeout(() => setOrderedToast(false), 3000);
   };
 
   // Get active items for preview
@@ -112,7 +90,12 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
         <div className="flex items-center gap-3">
           {saveToast && (
             <span className="text-xs text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg animate-fadeIn">
-              ✓ Theme Published to Guest Devices!
+              ✓ Theme Saved to Database!
+            </span>
+          )}
+          {saveError && (
+            <span className="text-xs text-red-400 font-semibold bg-red-500/10 border border-red-500/30 px-3 py-1.5 rounded-lg">
+              {saveError}
             </span>
           )}
           <button
@@ -124,10 +107,11 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
           </button>
           <button
             onClick={handleSaveTheme}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+            disabled={isSaving}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Save & Publish</span>
+            <span>{isSaving ? 'Saving...' : 'Save & Publish'}</span>
           </button>
         </div>
       </div>
@@ -325,7 +309,7 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
 
                 {/* Categories Pills */}
                 <div className="flex items-center justify-center gap-1.5 mt-3 overflow-x-auto no-scrollbar py-1">
-                  {['Appetizers', 'Mains', 'Desserts', 'Drinks'].map((cat) => (
+                  {['All', 'Appetizers', 'Mains', 'Desserts', 'Drinks'].map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setSelectedMobileCategory(cat)}
@@ -351,11 +335,13 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
                     key={dish.id} 
                     className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 flex gap-3 items-center group"
                   >
-                    <img 
-                      src={dish.image} 
-                      alt={dish.name} 
-                      className="w-16 h-16 rounded-xl object-cover flex-shrink-0"
-                    />
+                    {dish.image && (
+                      <img 
+                        src={dish.image} 
+                        alt={dish.name} 
+                        className="w-16 h-16 rounded-xl object-cover flex-shrink-0"
+                      />
+                    )}
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-1">
@@ -363,59 +349,23 @@ export const ThemeScreen: React.FC<ThemeScreenProps> = ({
                           {dish.name}
                         </h4>
                       </div>
-                      <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
-                        {dish.description || 'Prepared fresh by Chef de Cuisine'}
-                      </p>
+                      {dish.description && (
+                        <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
+                          {dish.description}
+                        </p>
+                      )}
                       <div className="flex items-center justify-between mt-2">
                         <span 
                           className="text-xs font-extrabold font-mono"
                           style={{ color: theme.primaryColor }}
                         >
-                          ${dish.price.toFixed(2)}
+                          ETB {dish.price.toFixed(2)}
                         </span>
-
-                        <button
-                          onClick={() => handleAddToCart(dish)}
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-slate-950 font-bold text-xs shadow-sm active:scale-90 transition-transform"
-                          style={{ backgroundColor: theme.primaryColor }}
-                          title="Add to order"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-
-              {/* Mobile Guest Cart Floating Banner */}
-              {guestCart.length > 0 && (
-                <div className="sticky bottom-2 mx-3 p-3 rounded-2xl bg-slate-950 text-white shadow-xl flex items-center justify-between animate-fadeIn z-20">
-                  <div className="flex items-center gap-2">
-                    <ShoppingBag className="w-4 h-4 text-amber-400" />
-                    <span className="text-xs font-bold">
-                      {guestCart.reduce((sum, c) => sum + c.qty, 0)} items
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={handlePlaceOrder}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-950 flex items-center gap-1 shadow"
-                    style={{ backgroundColor: theme.primaryColor }}
-                  >
-                    <span>Place Order</span>
-                    <ChevronRight className="w-3 h-3" />
-                  </button>
-                </div>
-              )}
-
-              {/* Order Success Toast inside Phone */}
-              {orderedToast && (
-                <div className="absolute inset-x-4 top-20 bg-emerald-500 text-slate-950 p-3 rounded-2xl text-center shadow-2xl animate-bounce z-30">
-                  <span className="text-xs font-extrabold block">✓ Order Sent to Kitchen!</span>
-                  <span className="text-[10px] text-slate-900 font-medium">Check Live Orders Queue tab</span>
-                </div>
-              )}
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Clock, Check, UtensilsCrossed, Sparkles, RefreshCw, ChefHat } from 'lucide-react';
+import { Clock, Check, UtensilsCrossed, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Order, OrderStatusStep } from '../types';
+import { formatETB } from '../lib/currency';
 
 interface OrdersViewProps {
   order: Order | null;
@@ -17,7 +17,7 @@ export function OrdersView({
     return (
       <div
         id="adama-no-orders-view"
-        className="min-h-[80vh] flex flex-col items-center justify-center px-6 text-center pb-24 max-w-md mx-auto"
+        className="min-h-full flex flex-col items-center justify-center px-6 text-center py-12 max-w-md mx-auto"
       >
         <div className="w-16 h-16 rounded-full bg-[#1c1813] border border-[#362e22] flex items-center justify-center text-[#e5be52] mb-4">
           <Clock className="w-7 h-7 stroke-[1.6]" />
@@ -79,7 +79,7 @@ export function OrdersView({
   return (
     <div
       id="adama-orders-view"
-      className="min-h-screen pb-32 pt-4 px-4 max-w-md mx-auto space-y-6"
+      className="min-h-full pb-10 pt-4 px-4 max-w-md mx-auto md:max-w-5xl md:px-8 md:pt-8 md:pb-14 space-y-6 md:space-y-8"
     >
       {/* Top Status Icon & Heading */}
       <div className="flex flex-col items-center text-center pt-2 space-y-3">
@@ -91,11 +91,11 @@ export function OrdersView({
         <div className="space-y-1.5 px-4">
           <h2
             id="order-status-heading"
-            className="font-serif-luxury text-3xl font-bold text-[#f7eedc] tracking-tight leading-tight"
+            className="font-serif-luxury text-3xl md:text-4xl font-bold text-[#f7eedc] tracking-tight leading-tight"
           >
             {headline.title}
           </h2>
-          <p className="text-xs sm:text-[13px] text-[#a69784] font-sans max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-[#a69784] font-sans max-w-xs md:max-w-md mx-auto leading-relaxed">
             {headline.desc}
           </p>
         </div>
@@ -109,8 +109,9 @@ export function OrdersView({
         </div>
       </div>
 
+      <div className="space-y-6 md:space-y-0 md:grid md:grid-cols-12 md:gap-8 md:items-start">
       {/* Vertical Interactive Timeline */}
-      <div className="py-2 px-3">
+      <div className="py-2 px-3 md:col-span-6 md:p-6 md:rounded-2xl md:bg-[#14110e] md:border md:border-[#29231b]">
         <div className="relative pl-6 space-y-7 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-[2px] before:bg-gradient-to-b before:from-[#d4af37] before:via-[#d4af37]/60 before:to-[#2b251d]">
           {order.timeline.map((step, idx) => {
             const isCompleted = step.completed;
@@ -194,11 +195,19 @@ export function OrdersView({
       {/* Current Order Summary Card */}
       <div
         id="current-order-summary-card"
-        className="p-5 rounded-2xl bg-[#161310] border border-[#2b251d] space-y-4 shadow-xl"
+        className="p-5 md:p-6 rounded-2xl bg-[#161310] border border-[#2b251d] space-y-4 shadow-xl md:col-span-6 md:sticky md:top-6"
       >
-        <h3 className="text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
-          Current Order Summary
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-[11px] font-semibold tracking-wider text-[#d4af37] uppercase font-sans">
+            Current Order Summary
+          </h3>
+          {order.paymentStatus === 'COMPLETED' && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-semibold text-emerald-300">
+              <ShieldCheck className="w-3 h-3" />
+              Paid ({formatETB(order.total)})
+            </span>
+          )}
+        </div>
 
         {/* Dish Lines */}
         <div className="space-y-3 divide-y divide-[#221c15]">
@@ -227,6 +236,32 @@ export function OrdersView({
           ))}
         </div>
 
+        {/* ETB Tax & Payment Breakdown */}
+        <div className="pt-3 border-t border-[#221c15] space-y-1.5 text-xs">
+          <div className="flex items-center justify-between text-[#9c8e7b]">
+            <span>Subtotal</span>
+            <span>{formatETB(order.subtotal)}</span>
+          </div>
+          {(order.discountAmount ?? 0) > 0 && (
+            <div className="flex items-center justify-between text-emerald-400">
+              <span>Family Plan ({order.familyPlanCode || 'Applied'})</span>
+              <span>-{formatETB(order.discountAmount)}</span>
+            </div>
+          )}
+          <div className="flex items-center justify-between text-[#9c8e7b]">
+            <span>Service Charge (12.5%)</span>
+            <span>{formatETB(order.serviceCharge)}</span>
+          </div>
+          <div className="flex items-center justify-between text-[#9c8e7b]">
+            <span>VAT (15%)</span>
+            <span>{formatETB(order.vatAmount ?? 0)}</span>
+          </div>
+          <div className="flex items-center justify-between pt-1.5 border-t border-[#221c15] font-bold text-[#e5be52]">
+            <span>Total Paid (ETB)</span>
+            <span>{formatETB(order.total)}</span>
+          </div>
+        </div>
+
         {/* Order More Action Button */}
         <div className="pt-2">
           <button
@@ -238,6 +273,7 @@ export function OrdersView({
             <span>Order More</span>
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -11,16 +11,18 @@ import {
   XCircle,
   AlertCircle,
 } from 'lucide-react';
-import { Booking, BookingStatus, Guest, TableQR } from '../types';
+import { Booking, BookingStatus, Guest, RoomOption } from '../types';
 
 interface BookingsScreenProps {
   bookings: Booking[];
   guests: Guest[];
-  tables: TableQR[];
+  rooms: RoomOption[];
   onUpdateBookingStatus: (id: string, status: BookingStatus) => void;
   onAddBooking: (data: {
     guestId: string;
     roomId: string;
+    roomTypeId: string;
+    totalPrice: number;
     checkIn: string;
     checkOut: string;
     specialRequests: string;
@@ -55,7 +57,7 @@ const statusLabels: Record<BookingStatus, string> = {
 export const BookingsScreen: React.FC<BookingsScreenProps> = ({
   bookings,
   guests,
-  tables,
+  rooms,
   onUpdateBookingStatus,
   onAddBooking,
 }) => {
@@ -79,10 +81,16 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newGuestId && newRoomId && newCheckIn && newCheckOut) {
+    const room = rooms.find((r) => r.id === newRoomId);
+    if (newGuestId && room && newCheckIn && newCheckOut) {
+      const start = new Date(newCheckIn).getTime();
+      const end = new Date(newCheckOut).getTime();
+      const nights = Math.max(1, Math.round((end - start) / 86400000));
       onAddBooking({
         guestId: newGuestId,
-        roomId: newRoomId,
+        roomId: room.id,
+        roomTypeId: room.roomTypeId,
+        totalPrice: Number((nights * room.basePrice).toFixed(2)),
         checkIn: newCheckIn,
         checkOut: newCheckOut,
         specialRequests: newRequests,
@@ -96,7 +104,8 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
     }
   };
 
-  const formatCurrency = (amount: number) => `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+  const formatCurrency = (amount: number) =>
+    `ETB ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#121417] text-slate-100 p-4 sm:p-6 lg:p-8 space-y-6">
@@ -311,8 +320,10 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                   className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
                 >
                   <option value="">Select room...</option>
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>Table {t.tableNumber} ({t.zone})</option>
+                  {rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      Room {r.number} ({r.roomTypeName} • ETB {r.basePrice.toLocaleString()}/night)
+                    </option>
                   ))}
                 </select>
               </div>

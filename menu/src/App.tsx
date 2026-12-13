@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ShoppingBag, ArrowRight, Clock } from 'lucide-react';
 import { Header } from './components/Header';
 import { BottomNav, TabType } from './components/BottomNav';
 import { LandingView } from './components/LandingView';
@@ -10,7 +12,8 @@ import { ConciergeView } from './components/ConciergeView';
 import { FilterModal } from './components/FilterModal';
 import { SidebarDrawer } from './components/SidebarDrawer';
 import { TableModal } from './components/TableModal';
-import { MENU_ITEMS, INITIAL_ORDER } from './data/menuData';
+import { PaymentCallbackView } from './components/PaymentCallbackView';
+import { MENU_ITEMS } from './data/menuData';
 import {
   Dish,
   CartItem,
@@ -20,16 +23,22 @@ import {
   OrderStatusStep,
   TimelineStep,
   ApiCustomizationRef,
+  ScannedLocation,
+  FamilyPlan,
 } from './types';
 import {
   getPublicMenu,
   createOrder as apiCreateOrder,
   getOrderStatus,
   resolveTable,
+  verifyFamilyPlan,
+  initializeChapaPayment,
+  PaymentStatusResult,
   ApiCategory,
   ApiMenuItem,
+  ApiOrder,
 } from './lib/api';
-import { connectSocket, trackOrder, untrackOrder, getSocket } from './lib/socket';
+import { trackOrder, untrackOrder, getSocket, connectSocket, disconnectSocket } from './lib/socket';
 
 const DIETARY_MAP: Record<string, DietaryTag> = {
   VEGETARIAN: 'VG',
@@ -64,6 +73,8 @@ function mapApiDish(item: ApiMenuItem, categoryName: string): Dish {
     (g) => ({
       groupId: g.id,
       groupName: g.name,
+      isRequired: g.isRequired,
+      allowMultiple: g.allowMultiple,
       options: g.options.map((o) => ({
         id: o.id,
         label: o.label,
@@ -114,6 +125,8 @@ function mapApiDish(item: ApiMenuItem, categoryName: string): Dish {
     dietaryTags: dietaryTags.length > 0 ? dietaryTags : undefined,
     cutSizes,
     cookingTemps,
+    prepTimeMins: typeof item.prepTimeMins === 'number' ? item.prepTimeMins : null,
+    departmentName: item.department?.name || undefined,
     isPopular: item.isChefSpecial,
     apiCustomizations: apiCustomizations.length > 0 ? apiCustomizations : undefined,
   };
@@ -200,29 +213,20 @@ function buildTimelineFromApi(order: {
   }));
 }
 
-function mapApiOrderToOrder(apiOrder: {
-  id: string;
-  status: string;
-  notes?: string;
-  subtotal: number | string;
-  total: number | string;
-  createdAt: string;
-  acceptedAt?: string;
-  preparingAt?: string;
-  readyAt?: string;
-  servedAt?: string;
-  table: { number: string };
-  items: {
-    id: string;
-    nameSnapshot: string;
-    priceSnapshot: number | string;
-    quantity: number;
-    itemNotes?: string;
-  }[];
-}, tableNumber: string, suiteNumber: string): Order {
+function mapApiOrderToOrder(
+  apiOrder: ApiOrder,
+  tableNumber: string,
+  suiteNumber: string,
+  paymentMeta?: { txRef?: string; chapaReference?: string | null; paymentMethod?: string | null }
+): Order {
   const subtotal = Number(apiOrder.subtotal);
-  const total = Number(apiOrder.total);
-  const serviceCharge = total - subtotal;
+  const discountAmount = Number(apiOrder.discountAmount || 0);
+  const total = Number(apiOrder.totalAmount ?? apiOrder.total);
+  const vatAmount = apiOrder.vatAmount !== undefined ? Number(apiOrder.vatAmount) : 0;
+  const serviceCharge =
+    apiOrder.serviceCharge !== undefined
+      ? Number(apiOrder.serviceCharge)
+      : Math.max(0, total - Math.max(0, subtotal - discountAmount) - vatAmount);
 
   return {
     id: apiOrder.id,
@@ -230,7 +234,7 @@ function mapApiOrderToOrder(apiOrder: {
       const d = new Date(apiOrder.createdAt);
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     })(),
-    tableNumber: apiOrder.table?.number || tableNumber,
+    tableNumber: apiOrder.locationName || apiOrder.table?.number || tableNumber,
     suiteNumber,
     items: apiOrder.items.map((item, idx) => ({
       cartId: item.id || `item-${idx}`,
@@ -247,8 +251,16 @@ function mapApiOrderToOrder(apiOrder: {
       unitPrice: Number(item.priceSnapshot),
     })),
     subtotal,
+    discountAmount,
+    familyPlanCode: apiOrder.familyPlanCode || undefined,
     serviceCharge,
+    vatAmount,
     total,
+    currency: apiOrder.currency || 'ETB',
+    paymentStatus: apiOrder.paymentStatus,
+    txRef: paymentMeta?.txRef,
+    chapaReference: paymentMeta?.chapaReference || undefined,
+    paymentMethod: paymentMeta?.paymentMethod || undefined,
     specialRequests: apiOrder.notes || 'None provided',
     status: STATUS_MAP[apiOrder.status] || 'received',
     estimatedMinutes: '15-20 minutes',
@@ -256,11 +268,51 @@ function mapApiOrderToOrder(apiOrder: {
   };
 }
 
+function getInitialTab(): TabType {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const requested = (params.get('tab') || params.get('view') || '').toLowerCase();
+    if (
+      requested === 'landing' ||
+      requested === 'explore' ||
+      requested === 'cart' ||
+      requested === 'orders' ||
+      requested === 'concierge'
+    ) {
+      return requested;
+    }
+    if (params.get('embed') === '1') {
+      return 'explore';
+    }
+  } catch {
+    // ignore URL parsing errors
+  }
+  return 'landing';
+}
+
+function navigateToCheckout(url: string) {
+  try {
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = url;
+      return;
+    }
+  } catch {
+    const opened = window.open(url, '_top');
+    if (opened) return;
+  }
+  window.location.href = url;
+}
+
 export default function App() {
-  const [currentTab, setCurrentTab] = useState<TabType>('landing');
-  const [tableNumber, setTableNumber] = useState('Table 12');
-  const [suiteNumber, setSuiteNumber] = useState('Suite 402');
-  const [tableId, setTableId] = useState<string | null>(null);
+  const [currentTab, setCurrentTab] = useState<TabType>(() => getInitialTab());
+  const [scannedLocation, setScannedLocation] = useState<ScannedLocation | null>(null);
+  const [familyPlan, setFamilyPlan] = useState<FamilyPlan | null>(null);
+  const [familyPlanError, setFamilyPlanError] = useState<string | null>(null);
+
+  const hasScannedQr = Boolean(scannedLocation?.tableId);
+  const tableId = scannedLocation?.tableId || null;
+  const tableNumber = scannedLocation?.label || 'Scan QR';
+  const suiteNumber = scannedLocation?.zone || scannedLocation?.area || 'Table / Room';
 
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -273,52 +325,182 @@ export default function App() {
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
 
   const [menuDishes, setMenuDishes] = useState<Dish[]>(MENU_ITEMS);
+  const [menuCategories, setMenuCategories] = useState<{ id: string; name: string }[]>([]);
   const [menuLoading, setMenuLoading] = useState(false);
   const [menuError, setMenuError] = useState<string | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartPulseKey, setCartPulseKey] = useState(0);
+  const [addedToast, setAddedToast] = useState<{
+    id: number;
+    dishName: string;
+    quantity: number;
+  } | null>(null);
   const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
   const [guestSessionId, setGuestSessionId] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [paymentCallbackTxRef, setPaymentCallbackTxRef] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('tx_ref') || params.get('trx_ref') || null;
+  });
 
   const [conciergeRequests, setConciergeRequests] = useState<ConciergeRequest[]>([]);
 
   const trackedOrderIdRef = useRef<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+
+  const isAnyModalOpen =
+    isDetailModalOpen || isFilterModalOpen || isDrawerOpen || isTableModalOpen;
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Fetch menu from API on mount
+  const fetchMenu = useCallback(async (silent = false) => {
+    if (!silent) setMenuLoading(true);
+    setMenuError(null);
+    try {
+      const res = await getPublicMenu();
+      if (res.success && Array.isArray(res.data)) {
+        const { dishes, categoryList } = mapApiCategoriesToDishes(res.data);
+        setMenuDishes(dishes);
+        setMenuCategories(categoryList);
+        setSelectedDish((prev) => {
+          if (!prev) return prev;
+          const updated = dishes.find((d) => d.id === prev.id) || null;
+          if (!updated) {
+            setIsDetailModalOpen(false);
+          }
+          return updated;
+        });
+      }
+    } catch (err: any) {
+      setMenuError(err.message || 'Failed to load menu');
+    } finally {
+      if (!silent) setMenuLoading(false);
+    }
+  }, []);
+
+  // Fetch menu on mount and stay synced live via Socket.IO without page reload
+  useEffect(() => {
+    fetchMenu();
+    const socket = connectSocket();
+    const handleMenuUpdated = () => {
+      fetchMenu(true);
+    };
+    socket.on('menu:updated', handleMenuUpdated);
+    return () => {
+      socket.off('menu:updated', handleMenuUpdated);
+    };
+  }, [fetchMenu]);
+
+  // Restore saved table/cart context when returning from Chapa checkout
+  useEffect(() => {
+    if (!paymentCallbackTxRef) return;
+    try {
+      const raw = sessionStorage.getItem('adama_chapa_pending');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.scannedLocation) setScannedLocation(saved.scannedLocation);
+      if (saved.familyPlan) setFamilyPlan(saved.familyPlan);
+      if (saved.guestSessionId) setGuestSessionId(saved.guestSessionId);
+      if (Array.isArray(saved.cart)) setCart(saved.cart);
+    } catch {
+      // ignore invalid session storage
+    }
+  }, [paymentCallbackTxRef]);
+
+  // Resolve QR token from URL (/t/:qrToken or ?token=... / ?qr=...) or re-verify active local session
   useEffect(() => {
     let cancelled = false;
-    async function fetchMenu() {
-      setMenuLoading(true);
-      setMenuError(null);
+    const pathMatch = window.location.pathname.match(/^\/t\/([^/]+)\/?$/);
+    const params = new URLSearchParams(window.location.search);
+    const tokenFromUrl = pathMatch?.[1] || params.get('token') || params.get('qr');
+
+    let tokenToResolve = tokenFromUrl;
+    if (!tokenToResolve) {
       try {
-        const res = await getPublicMenu();
-        if (!cancelled && res.success && res.data) {
-          const { dishes } = mapApiCategoriesToDishes(res.data);
-          if (dishes.length > 0) {
-            setMenuDishes(dishes);
-          }
+        const savedRaw = localStorage.getItem('adama_scanned_location');
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed?.qrToken) tokenToResolve = parsed.qrToken;
         }
-      } catch (err: any) {
-        if (!cancelled) {
-          setMenuError(err.message || 'Failed to load menu');
-          // Keep using fallback MENU_ITEMS
-        }
-      } finally {
-        if (!cancelled) setMenuLoading(false);
+      } catch {
+        // ignore storage errors
       }
     }
-    fetchMenu();
+
+    if (!tokenToResolve) return;
+
+    resolveTable(tokenToResolve)
+      .then((res) => {
+        if (!cancelled && res.success && res.data) {
+          const d = res.data;
+          const resolved: ScannedLocation = {
+            tableId: d.tableId,
+            locationId: d.locationId,
+            qrToken: tokenToResolve!,
+            tableNumber: d.tableNumber,
+            label: d.label || `Table ${d.tableNumber}`,
+            locationType: d.locationType,
+            floor: d.floor ?? null,
+            roomNumber: d.roomNumber ?? null,
+            zone: d.zone ?? null,
+            area: d.area ?? null,
+            capacity: d.capacity ?? null,
+            hotelName: d.hotel?.name || 'Adama Hotel',
+          };
+          setScannedLocation(resolved);
+          try {
+            localStorage.setItem('adama_scanned_location', JSON.stringify(resolved));
+          } catch {
+            // ignore
+          }
+          if (tokenFromUrl) {
+            setCurrentTab('explore');
+          }
+        }
+      })
+      .catch(() => {
+        // Invalid or deactivated QR token — clear stale session so browse-only mode applies
+        if (!cancelled) {
+          setScannedLocation(null);
+          try {
+            localStorage.removeItem('adama_scanned_location');
+          } catch {
+            // ignore
+          }
+        }
+      });
+
     return () => { cancelled = true; };
   }, []);
 
-  // Connect socket on mount
+  // Re-verify saved Family Plan code if present on device (never unlocks prices without QR scan)
   useEffect(() => {
-    connectSocket();
+    let cancelled = false;
+    try {
+      const savedCode = localStorage.getItem('adama_family_plan_code');
+      if (!savedCode) return;
+      verifyFamilyPlan(savedCode)
+        .then((res) => {
+          if (!cancelled && res.success && res.data) {
+            setFamilyPlan(res.data);
+          }
+        })
+        .catch(() => {
+          try {
+            localStorage.removeItem('adama_family_plan_code');
+          } catch {
+            // ignore
+          }
+        });
+    } catch {
+      // ignore
+    }
+    return () => { cancelled = true; };
   }, []);
 
-  // Socket listener for order updates
+  // Socket listener for order updates (socket connects lazily when tracking an order)
   useEffect(() => {
     const socket = getSocket();
 
@@ -336,14 +518,32 @@ export default function App() {
     };
   }, [tableNumber, suiteNumber]);
 
-  // Cleanup socket tracking on unmount
+  // Cleanup socket tracking & toast timer on unmount
   useEffect(() => {
     return () => {
       if (trackedOrderIdRef.current) {
         untrackOrder(trackedOrderIdRef.current);
       }
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      disconnectSocket();
     };
   }, []);
+
+  // Dismiss added-to-cart reminder banner once user enters Cart
+  useEffect(() => {
+    if (currentTab === 'cart' && addedToast) {
+      setAddedToast(null);
+    }
+  }, [currentTab, addedToast]);
+
+  // Reset scroll position when switching tabs or entering payment callback
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [currentTab, paymentCallbackTxRef]);
 
   const handleOpenDish = (dish: Dish) => {
     setSelectedDish(dish);
@@ -351,6 +551,10 @@ export default function App() {
   };
 
   const handleAddToCart = (item: CartItem) => {
+    if (!hasScannedQr) {
+      setIsTableModalOpen(true);
+      return;
+    }
     setCart((prev) => {
       const existingIdx = prev.findIndex(
         (i) =>
@@ -367,6 +571,20 @@ export default function App() {
       }
       return [...prev, item];
     });
+
+    const eventId = Date.now();
+    setCartPulseKey((k) => k + 1);
+    setAddedToast({
+      id: eventId,
+      dishName: item.dish.name,
+      quantity: item.quantity,
+    });
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setAddedToast((prev) => (prev?.id === eventId ? null : prev));
+    }, 4500);
   };
 
   const handleUpdateCartQuantity = (cartId: string, newQuantity: number) => {
@@ -383,8 +601,15 @@ export default function App() {
     setCart((prev) => prev.filter((i) => i.cartId !== cartId));
   };
 
-  const handleSubmitOrder = async (specialRequests: string) => {
-    if (cart.length === 0 || !tableId) return;
+  const handleSubmitOrder = async (specialRequests: string, customerEmail?: string) => {
+    if (cart.length === 0) return;
+    setPaymentError(null);
+
+    if (!tableId) {
+      setPaymentError('Please scan your table or room QR code before proceeding to Chapa payment.');
+      setIsTableModalOpen(true);
+      return;
+    }
 
     const apiItems = cart.map((item) => ({
       menuItemId: item.dish.id,
@@ -394,83 +619,92 @@ export default function App() {
     }));
 
     try {
-      const res = await apiCreateOrder({
+      const orderRes = await apiCreateOrder({
         tableId,
         notes: specialRequests || undefined,
+        familyPlanCode: familyPlan?.code,
         items: apiItems,
       });
 
-      if (res.success && res.data) {
-        const mappedOrder = mapApiOrderToOrder(res.data, tableNumber, suiteNumber);
+      if (!orderRes.success || !orderRes.data) {
+        throw new Error('Could not create order for payment');
+      }
+
+      const initRes = await initializeChapaPayment({
+        orderId: orderRes.data.id,
+        orderType: 'DINING_ORDER',
+        customerEmail,
+        customerName: tableNumber,
+      });
+
+      if (!initRes.success || !initRes.data?.checkoutUrl) {
+        throw new Error('Could not initialize Chapa checkout');
+      }
+
+      try {
+        sessionStorage.setItem(
+          'adama_chapa_pending',
+          JSON.stringify({
+            orderId: orderRes.data.id,
+            txRef: initRes.data.txRef,
+            guestSessionId: orderRes.data.guestSessionId || null,
+            scannedLocation,
+            familyPlan,
+            cart,
+          })
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+
+      navigateToCheckout(initRes.data.checkoutUrl);
+    } catch (err: any) {
+      setPaymentError(err.message || 'Payment initialization failed. Please try again.');
+    }
+  };
+
+  const handlePaymentVerified = useCallback(
+    (result: PaymentStatusResult) => {
+      if (result.order) {
+        const mappedOrder = mapApiOrderToOrder(
+          result.order,
+          result.order.table?.number ? `Table ${result.order.table.number}` : tableNumber,
+          suiteNumber,
+          {
+            txRef: result.txRef,
+            chapaReference: result.chapaReference,
+            paymentMethod: result.paymentMethod,
+          }
+        );
         setCurrentOrder(mappedOrder);
-        setGuestSessionId(res.data.guestSessionId || null);
-        setCart([]);
+        setGuestSessionId(result.order.guestSessionId || null);
+        trackedOrderIdRef.current = result.order.id;
+        trackOrder(result.order.id);
+      }
+      setCart([]);
+      setPaymentError(null);
+      try {
+        sessionStorage.removeItem('adama_chapa_pending');
+      } catch {
+        // ignore
+      }
+    },
+    [tableNumber, suiteNumber]
+  );
 
-        // Track via socket
-        trackedOrderIdRef.current = res.data.id;
-        trackOrder(res.data.id);
-
-        setCurrentTab('orders');
+  const handleRetryChapaPayment = async (orderId: string) => {
+    setPaymentError(null);
+    try {
+      const initRes = await initializeChapaPayment({
+        orderId,
+        orderType: 'DINING_ORDER',
+        customerName: tableNumber,
+      });
+      if (initRes.success && initRes.data?.checkoutUrl) {
+        navigateToCheckout(initRes.data.checkoutUrl);
       }
     } catch (err: any) {
-      // Fallback: create local order if API fails
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const subtotal = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-      const serviceCharge = subtotal * 0.125;
-      const total = subtotal + serviceCharge;
-
-      const fallbackOrder: Order = {
-        id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-        createdAt: timeStr,
-        tableNumber,
-        suiteNumber,
-        items: [...cart],
-        subtotal,
-        serviceCharge,
-        total,
-        specialRequests: specialRequests || 'None provided',
-        status: 'accepted',
-        estimatedMinutes: '15-20 minutes',
-        timeline: [
-          {
-            step: 'received',
-            title: 'Received',
-            subtitle: 'Order submitted to kitchen',
-            time: timeStr,
-            completed: true,
-            active: false,
-          },
-          {
-            step: 'accepted',
-            title: 'Accepted by Chef',
-            subtitle: 'Sourcing ingredients & prep',
-            time: timeStr,
-            completed: false,
-            active: true,
-          },
-          {
-            step: 'preparing',
-            title: 'Preparing',
-            subtitle: 'Binchotan charcoal searing',
-            time: 'Estimated in 10 mins',
-            completed: false,
-            active: false,
-          },
-          {
-            step: 'ready',
-            title: 'Ready to Serve',
-            subtitle: 'Table delivery by head waiter',
-            time: 'Estimated in 18 mins',
-            completed: false,
-            active: false,
-          },
-        ],
-      };
-
-      setCurrentOrder(fallbackOrder);
-      setCart([]);
-      setCurrentTab('orders');
+      setPaymentError(err.message || 'Unable to retry Chapa payment');
     }
   };
 
@@ -527,23 +761,53 @@ export default function App() {
     setConciergeRequests((prev) => [...prev, newReq]);
   };
 
-  const handleTableResolved = useCallback(
-    (resolvedTableId: string, resolvedTableNumber: string, resolvedSuite?: string) => {
-      setTableId(resolvedTableId);
-      setTableNumber(`Table ${resolvedTableNumber}`);
-      if (resolvedSuite) setSuiteNumber(resolvedSuite);
-    },
-    []
-  );
+  const handleLocationResolved = useCallback((loc: ScannedLocation) => {
+    setScannedLocation(loc);
+    setPaymentError(null);
+    try {
+      localStorage.setItem('adama_scanned_location', JSON.stringify(loc));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleApplyFamilyPlan = async (code: string) => {
+    setFamilyPlanError(null);
+    try {
+      const res = await verifyFamilyPlan(code);
+      if (res.success && res.data) {
+        setFamilyPlan(res.data);
+        try {
+          localStorage.setItem('adama_family_plan_code', res.data.code);
+        } catch {
+          // ignore
+        }
+      }
+    } catch (err: any) {
+      setFamilyPlanError(err.message || 'Invalid family plan code');
+    }
+  };
+
+  const handleClearFamilyPlan = () => {
+    setFamilyPlan(null);
+    setFamilyPlanError(null);
+    try {
+      localStorage.removeItem('adama_family_plan_code');
+    } catch {
+      // ignore
+    }
+  };
 
   const filteredMenuItems = menuDishes.filter((dish) => {
     if (selectedDietaryTags.length > 0) {
       const hasMatch = selectedDietaryTags.every((t) => dish.dietaryTags?.includes(t));
       if (!hasMatch) return false;
     }
-    if (priceSort === 'under50' && dish.price >= 50) return false;
-    if (priceSort === 'under100' && (dish.price < 50 || dish.price > 100)) return false;
-    if (priceSort === 'high' && dish.price < 100) return false;
+    if (hasScannedQr) {
+      if (priceSort === 'under50' && dish.price >= 50) return false;
+      if (priceSort === 'under100' && (dish.price < 50 || dish.price > 100)) return false;
+      if (priceSort === 'high' && dish.price < 100) return false;
+    }
     return true;
   });
 
@@ -559,69 +823,166 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090807] text-[#eae5db] flex justify-center selection:bg-[#d4af37]/30 selection:text-[#f7e096]">
-      <div className="w-full max-w-md min-h-screen bg-[#0e0d0b] relative flex flex-col shadow-2xl overflow-x-hidden border-x border-[#1c1813]">
+    <div className="h-[100dvh] w-full bg-[#090807] text-[#eae5db] flex justify-center overflow-hidden overscroll-none selection:bg-[#d4af37]/30 selection:text-[#f7e096]">
+      <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-[#0e0d0b] relative flex flex-col shadow-2xl overflow-hidden border-x border-[#1c1813] md:border-x-0">
         <Header
-          currentTab={currentTab}
+          currentTab={paymentCallbackTxRef ? 'orders' : currentTab}
+          onSelectTab={(tab) => {
+            if (paymentCallbackTxRef) {
+              setPaymentCallbackTxRef(null);
+              window.history.replaceState({}, '', '/');
+            }
+            setCurrentTab(tab);
+          }}
           onOpenDrawer={() => setIsDrawerOpen(true)}
           onOpenCart={() => setCurrentTab('cart')}
           cartCount={cartCount}
+          hasActiveOrder={currentOrder !== null}
           tableNumber={tableNumber}
+          hasScannedQr={hasScannedQr}
           onTableClick={() => setIsTableModalOpen(true)}
-          showCartButton={currentTab === 'explore'}
+          showCartButton={currentTab === 'explore' && hasScannedQr}
         />
 
-        <main className="flex-1 w-full relative">
-          {currentTab === 'landing' && (
-            <LandingView onViewMenu={() => setCurrentTab('explore')} />
-          )}
+        {/* Animated confirmation banner: item added to cart, not sent to kitchen yet */}
+        <AnimatePresence>
+          {addedToast && currentTab !== 'cart' && currentTab !== 'landing' && (
+            <motion.div
+              key={addedToast.id}
+              initial={{ opacity: 0, y: -18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+              className="fixed top-20 left-0 right-0 z-40 max-w-md mx-auto md:left-auto md:right-6 md:top-24 md:mx-0 md:w-96 px-4 pointer-events-none"
+            >
+              <div className="pointer-events-auto p-3 rounded-2xl bg-[#17130f]/95 backdrop-blur-md border border-[#e5be52]/60 shadow-[0_12px_32px_rgba(0,0,0,0.75)] flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-[#e5be52] shrink-0 relative">
+                  <ShoppingBag className="w-4 h-4" />
+                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 text-[#0e0d0b] flex items-center justify-center">
+                    <Clock className="w-2.5 h-2.5 stroke-[2.5]" />
+                  </span>
+                </div>
 
-          {currentTab === 'explore' && (
-            <ExploreView
-              dishes={filteredMenuItems}
-              onSelectDish={handleOpenDish}
-              onOpenFilters={() => setIsFilterModalOpen(true)}
-              activeFilterCount={
-                selectedDietaryTags.length + (priceSort !== 'all' ? 1 : 0)
-              }
-            />
-          )}
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-[#f7eedc] truncate">
+                    {addedToast.quantity}x {addedToast.dishName} added to Cart
+                  </p>
+                  <p className="text-[11px] text-amber-300/90 mt-0.5 leading-tight">
+                    Not sent yet — open Cart to submit order
+                  </p>
+                </div>
 
-          {currentTab === 'cart' && (
-            <CartView
-              cart={cart}
-              onUpdateQuantity={handleUpdateCartQuantity}
-              onRemoveItem={handleRemoveCartItem}
-              onClearCart={() => setCart([])}
-              onSubmitOrder={handleSubmitOrder}
-              onBackToMenu={() => setCurrentTab('explore')}
-              suiteNumber={suiteNumber}
-            />
+                <button
+                  onClick={() => {
+                    setAddedToast(null);
+                    setCurrentTab('cart');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] active:scale-95 text-[#0e0d0b] text-[11px] font-bold flex items-center gap-1 shrink-0 transition-all shadow-sm"
+                >
+                  <span>Cart</span>
+                  <ArrowRight className="w-3 h-3 stroke-[2.5]" />
+                </button>
+              </div>
+            </motion.div>
           )}
+        </AnimatePresence>
 
-          {currentTab === 'orders' && (
-            <OrdersView
-              order={currentOrder}
-              onOrderMore={() => setCurrentTab('explore')}
-              onAdvanceStatus={handleAdvanceOrderStatus}
+        <main
+          ref={mainScrollRef}
+          aria-hidden={isAnyModalOpen}
+          className={`flex-1 w-full relative ${
+            isAnyModalOpen
+              ? 'overflow-hidden touch-none pointer-events-none'
+              : 'overflow-y-auto overscroll-y-contain touch-pan-y'
+          }`}
+        >
+          {paymentCallbackTxRef ? (
+            <PaymentCallbackView
+              txRef={paymentCallbackTxRef}
+              onPaymentVerified={handlePaymentVerified}
+              onTrackOrder={() => {
+                setPaymentCallbackTxRef(null);
+                window.history.replaceState({}, '', '/');
+                setCurrentTab('orders');
+              }}
+              onBackToCart={() => {
+                setPaymentCallbackTxRef(null);
+                window.history.replaceState({}, '', '/');
+                setCurrentTab('cart');
+              }}
+              onRetryPayment={handleRetryChapaPayment}
             />
-          )}
+          ) : (
+            <>
+              {currentTab === 'landing' && (
+                <LandingView onViewMenu={() => setCurrentTab('explore')} />
+              )}
 
-          {currentTab === 'concierge' && (
-            <ConciergeView
-              tableNumber={tableNumber}
-              suiteNumber={suiteNumber}
-              requests={conciergeRequests}
-              onSendRequest={handleSendConcierge}
-            />
+              {currentTab === 'explore' && (
+                <ExploreView
+                  dishes={filteredMenuItems}
+                  categories={menuCategories}
+                  onSelectDish={handleOpenDish}
+                  onOpenFilters={() => setIsFilterModalOpen(true)}
+                  activeFilterCount={
+                    selectedDietaryTags.length + (hasScannedQr && priceSort !== 'all' ? 1 : 0)
+                  }
+                  hasScannedQr={hasScannedQr}
+                  onRequestScanQr={() => setIsTableModalOpen(true)}
+                />
+              )}
+
+              {currentTab === 'cart' && (
+                <CartView
+                  cart={cart}
+                  onUpdateQuantity={handleUpdateCartQuantity}
+                  onRemoveItem={handleRemoveCartItem}
+                  onClearCart={() => setCart([])}
+                  onSubmitOrder={handleSubmitOrder}
+                  onBackToMenu={() => setCurrentTab('explore')}
+                  tableNumber={tableNumber}
+                  hasScannedQr={hasScannedQr}
+                  onRequestScanQr={() => setIsTableModalOpen(true)}
+                  familyPlan={familyPlan}
+                  onApplyFamilyPlan={handleApplyFamilyPlan}
+                  onClearFamilyPlan={handleClearFamilyPlan}
+                  familyPlanError={familyPlanError}
+                  paymentError={paymentError}
+                />
+              )}
+
+              {currentTab === 'orders' && (
+                <OrdersView
+                  order={currentOrder}
+                  onOrderMore={() => setCurrentTab('explore')}
+                  onAdvanceStatus={handleAdvanceOrderStatus}
+                />
+              )}
+
+              {currentTab === 'concierge' && (
+                <ConciergeView
+                  tableNumber={tableNumber}
+                  suiteNumber={suiteNumber}
+                  requests={conciergeRequests}
+                  onSendRequest={handleSendConcierge}
+                />
+              )}
+            </>
           )}
         </main>
 
-        {currentTab !== 'landing' && (
+        {(currentTab !== 'landing' || paymentCallbackTxRef) && (
           <BottomNav
-            activeTab={currentTab}
-            onSelectTab={(tab) => setCurrentTab(tab)}
+            activeTab={paymentCallbackTxRef ? 'orders' : currentTab}
+            onSelectTab={(tab) => {
+              if (paymentCallbackTxRef) {
+                setPaymentCallbackTxRef(null);
+                window.history.replaceState({}, '', '/');
+              }
+              setCurrentTab(tab);
+            }}
             cartCount={cartCount}
+            cartPulseKey={cartPulseKey}
             hasActiveOrder={currentOrder !== null}
           />
         )}
@@ -631,6 +992,8 @@ export default function App() {
           isOpen={isDetailModalOpen}
           onClose={() => setIsDetailModalOpen(false)}
           onAddToCart={handleAddToCart}
+          hasScannedQr={hasScannedQr}
+          onRequestScanQr={() => setIsTableModalOpen(true)}
         />
 
         <FilterModal
@@ -641,27 +1004,22 @@ export default function App() {
           onResetFilters={handleResetFilters}
           priceSort={priceSort}
           onSelectPriceSort={setPriceSort}
+          showPrices={hasScannedQr}
         />
 
         <SidebarDrawer
           isOpen={isDrawerOpen}
           onClose={() => setIsDrawerOpen(false)}
           onNavigate={(tab) => setCurrentTab(tab)}
-          tableNumber={tableNumber}
-          suiteNumber={suiteNumber}
+          scannedLocation={scannedLocation}
           onOpenTableModal={() => setIsTableModalOpen(true)}
         />
 
         <TableModal
           isOpen={isTableModalOpen}
           onClose={() => setIsTableModalOpen(false)}
-          currentTable={tableNumber}
-          currentSuite={suiteNumber}
-          onSave={(tbl, ste) => {
-            setTableNumber(tbl);
-            setSuiteNumber(ste);
-          }}
-          onTableResolved={handleTableResolved}
+          scannedLocation={scannedLocation}
+          onLocationResolved={handleLocationResolved}
         />
       </div>
     </div>

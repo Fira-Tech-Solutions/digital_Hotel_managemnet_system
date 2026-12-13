@@ -12,7 +12,6 @@ import {
   Trash2, 
   Check, 
   X,
-  LogIn,
   KeyRound
 } from 'lucide-react';
 import { UserProfile, UserRole } from '../types';
@@ -23,7 +22,6 @@ interface StaffScreenProps {
   onAddUser: (user: Omit<UserProfile, 'id' | 'lastLogin'>) => void;
   onToggleUserStatus: (userId: string) => void;
   onDeleteUser: (userId: string) => void;
-  onSwitchToUser: (user: UserProfile) => void;
 }
 
 export const StaffScreen: React.FC<StaffScreenProps> = ({
@@ -32,7 +30,6 @@ export const StaffScreen: React.FC<StaffScreenProps> = ({
   onAddUser,
   onToggleUserStatus,
   onDeleteUser,
-  onSwitchToUser,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('All');
@@ -230,19 +227,10 @@ export const StaffScreen: React.FC<StaffScreenProps> = ({
                     {/* Actions */}
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {/* Switch to this user */}
-                        <button
-                          onClick={() => onSwitchToUser(user)}
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 transition-colors"
-                          title="Switch active session to this user"
-                        >
-                          <LogIn className="w-3.5 h-3.5" />
-                        </button>
-
                         <button
                           onClick={() => onDeleteUser(user.id)}
                           className="p-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
-                          title="Revoke access"
+                          title="Deactivate staff account"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -285,7 +273,7 @@ export const StaffScreen: React.FC<StaffScreenProps> = ({
                 <input
                   type="email"
                   required
-                  placeholder="e.g. antoine.d@adama.com"
+                  placeholder="e.g. chef@hotel.com"
                   value={newStaffEmail}
                   onChange={(e) => setNewStaffEmail(e.target.value)}
                   className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"

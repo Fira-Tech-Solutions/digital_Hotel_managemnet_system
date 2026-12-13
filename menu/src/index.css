@@ -1,12 +1,31 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     background-color: #0d0c0a;
     color: #eae5db;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .font-serif-luxury {

@@ -1,22 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   Building2, 
   Clock, 
   PhoneCall, 
   Globe, 
-  Save, 
-  RotateCcw, 
-  Check, 
-  Sparkles, 
   ShieldAlert,
   Languages,
-  CheckCircle2
+  CheckCircle2,
+  UploadCloud,
+  Image as ImageIcon,
+  Loader2,
+  X
 } from 'lucide-react';
 import { HotelProfileConfig } from '../types';
+import { getUploadStorageStatus, uploadImageFile, UploadStorageStatus } from '../lib/upload';
 
 interface SettingsScreenProps {
   hotelProfile: HotelProfileConfig;
-  onSaveProfile: (profile: HotelProfileConfig) => void;
+  onSaveProfile: (profile: HotelProfileConfig) => Promise<void>;
+}
+
+function isValidOptionalHttpUrl(val?: string): boolean {
+  const trimmed = (val || '').trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
@@ -25,36 +37,147 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'hours' | 'contact' | 'languages'>('profile');
   const [formData, setFormData] = useState<HotelProfileConfig>({ ...hotelProfile });
-  const [saveToast, setSaveToast] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('saved');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+  const [storageStatus, setStorageStatus] = useState<UploadStorageStatus | null>(null);
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSaveProfile(formData);
-    setSaveToast(true);
-    setTimeout(() => setSaveToast(false), 2500);
+  const debounceRef = useRef<number | null>(null);
+  const latestDraftRef = useRef<HotelProfileConfig>(hotelProfile);
+  const lastSavedRef = useRef<string>(JSON.stringify(hotelProfile));
+  const onSaveProfileRef = useRef(onSaveProfile);
+  onSaveProfileRef.current = onSaveProfile;
+
+  useEffect(() => {
+    const incoming = JSON.stringify(hotelProfile);
+    if (incoming !== lastSavedRef.current && debounceRef.current === null) {
+      lastSavedRef.current = incoming;
+      latestDraftRef.current = { ...hotelProfile };
+      setFormData({ ...hotelProfile });
+    }
+  }, [hotelProfile]);
+
+  useEffect(() => {
+    getUploadStorageStatus().then(setStorageStatus).catch(() => {});
+  }, []);
+
+  const persistProfile = useCallback(async (next: HotelProfileConfig) => {
+    if (!next.hotelName.trim()) {
+      setSaveError('Hotel & Restaurant Name cannot be empty.');
+      setSaveState('idle');
+      return;
+    }
+    if (!isValidOptionalHttpUrl(next.menuBaseUrl)) {
+      setSaveError('Enter a valid URL starting with http:// or https://');
+      setSaveState('idle');
+      return;
+    }
+    const serialized = JSON.stringify(next);
+    if (serialized === lastSavedRef.current) {
+      setSaveState('saved');
+      setSaveError(null);
+      return;
+    }
+
+    setSaveState('saving');
+    setSaveError(null);
+    try {
+      await onSaveProfileRef.current(next);
+      lastSavedRef.current = serialized;
+      setSaveState('saved');
+    } catch (err: any) {
+      setSaveError(err?.message || 'Failed to save hotel settings.');
+      setSaveState('idle');
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current !== null) {
+        window.clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+        void persistProfile(latestDraftRef.current);
+      }
+    };
+  }, [persistProfile]);
+
+  const applyImmediateChange = (
+    updater: (prev: HotelProfileConfig) => HotelProfileConfig
+  ) => {
+    if (debounceRef.current !== null) {
+      window.clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    setFormData((prev) => {
+      const next = updater(prev);
+      latestDraftRef.current = next;
+      void persistProfile(next);
+      return next;
+    });
   };
 
-  const handleDiscard = () => {
-    setFormData({ ...hotelProfile });
+  const applyDebouncedChange = (
+    updater: (prev: HotelProfileConfig) => HotelProfileConfig
+  ) => {
+    setSaveState('saving');
+    setSaveError(null);
+    setFormData((prev) => {
+      const next = updater(prev);
+      latestDraftRef.current = next;
+      if (debounceRef.current !== null) {
+        window.clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = window.setTimeout(() => {
+        debounceRef.current = null;
+        void persistProfile(latestDraftRef.current);
+      }, 600);
+      return next;
+    });
+  };
+
+  const handleLogoUpload = async (file: File) => {
+    setLogoUploadError(null);
+    setIsUploadingLogo(true);
+    try {
+      const res = await uploadImageFile(file, 'hotel');
+      applyImmediateChange((prev) => ({ ...prev, logoUrl: res.url }));
+    } catch (err: any) {
+      setLogoUploadError(err?.message || 'Logo upload failed.');
+    } finally {
+      setIsUploadingLogo(false);
+    }
   };
 
   const handleToggleDay = (dayIndex: number) => {
-    const updated = [...formData.operatingHours];
-    updated[dayIndex].isOpen = !updated[dayIndex].isOpen;
-    setFormData({ ...formData, operatingHours: updated });
+    applyImmediateChange((prev) => ({
+      ...prev,
+      operatingHours: prev.operatingHours.map((item, idx) =>
+        idx === dayIndex ? { ...item, isOpen: !item.isOpen } : item
+      ),
+    }));
   };
 
-  const handleHourChange = (dayIndex: number, field: 'openTime' | 'closeTime' | 'kitchenCutoff', val: string) => {
-    const updated = [...formData.operatingHours];
-    updated[dayIndex][field] = val;
-    setFormData({ ...formData, operatingHours: updated });
+  const handleHourChange = (
+    dayIndex: number,
+    field: 'openTime' | 'closeTime' | 'kitchenCutoff',
+    val: string
+  ) => {
+    applyDebouncedChange((prev) => ({
+      ...prev,
+      operatingHours: prev.operatingHours.map((item, idx) =>
+        idx === dayIndex ? { ...item, [field]: val } : item
+      ),
+    }));
   };
 
   const handleToggleLanguage = (code: string) => {
-    const updated = formData.languages.map((l) => 
-      l.code === code ? { ...l, isEnabled: !l.isEnabled } : l
-    );
-    setFormData({ ...formData, languages: updated });
+    applyImmediateChange((prev) => ({
+      ...prev,
+      languages: prev.languages.map((l) =>
+        l.code === code ? { ...l, isEnabled: !l.isEnabled } : l
+      ),
+    }));
   };
 
   return (
@@ -66,32 +189,28 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             Hotel & Restaurant Settings
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Configure property profile, meal service schedules, guest menu locales, and reservation hotlines.
+            Changes save and apply automatically across the system as you edit.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          {saveToast && (
-            <span className="text-xs text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg animate-fadeIn flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Settings Saved & Synced!</span>
+          {saveError && (
+            <span className="text-xs text-red-400 font-semibold bg-red-500/10 border border-red-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>{saveError}</span>
             </span>
           )}
-          <button
-            type="button"
-            onClick={handleDiscard}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800 transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Discard Changes</span>
-          </button>
-          <button
-            onClick={handleSave}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Profile</span>
-          </button>
+          {saveState === 'saving' ? (
+            <span className="text-xs text-amber-300 font-semibold bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Saving changes...</span>
+            </span>
+          ) : !saveError ? (
+            <span className="text-xs text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>All changes saved</span>
+            </span>
+          ) : null}
         </div>
       </div>
 
@@ -159,7 +278,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <div className="max-w-2xl space-y-6">
               <div>
                 <h3 className="text-base font-bold text-white tracking-tight">
-                  Adama Hotel Profile
+                  {formData.hotelName || 'Hotel'} Profile
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Configure your property details, branding tagline, and official address.
@@ -168,6 +287,78 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
               <div className="p-6 rounded-2xl bg-[#16191F] border border-slate-800/90 shadow-lg space-y-4">
                 <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      Hotel Brand Logo
+                    </label>
+                    {storageStatus && (
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
+                          storageStatus.configured
+                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                            : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                        }`}
+                      >
+                        {storageStatus.configured
+                          ? `Cloudinary CDN (${storageStatus.folder})`
+                          : 'Local Storage (Add Cloudinary keys in api/.env)'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-4">
+                    {formData.logoUrl ? (
+                      <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 shrink-0">
+                        <img
+                          src={formData.logoUrl}
+                          alt="Hotel logo"
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => applyImmediateChange((prev) => ({ ...prev, logoUrl: '' }))}
+                          className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-white hover:bg-red-500"
+                          title="Remove logo"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-500 shrink-0">
+                        <ImageIcon className="w-6 h-6" />
+                      </div>
+                    )}
+
+                    <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-dashed border-slate-700 hover:border-amber-500/60 bg-slate-900/60 hover:bg-slate-900 text-xs font-semibold text-slate-300 hover:text-amber-300 cursor-pointer transition-colors">
+                      {isUploadingLogo ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                          <span>Uploading Logo...</span>
+                        </>
+                      ) : (
+                        <>
+                          <UploadCloud className="w-4 h-4 text-amber-400" />
+                          <span>Upload Hotel Logo (Max 5MB)</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                        className="hidden"
+                        disabled={isUploadingLogo}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleLogoUpload(file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {logoUploadError && (
+                    <p className="text-[11px] text-red-400 mt-1.5">{logoUploadError}</p>
+                  )}
+                </div>
+
+                <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Hotel & Restaurant Name
                   </label>
@@ -175,7 +366,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     type="text"
                     id="setting-hotel-name"
                     value={formData.hotelName}
-                    onChange={(e) => setFormData({ ...formData, hotelName: e.target.value })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({ ...prev, hotelName: e.target.value }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -188,7 +381,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     type="text"
                     id="setting-slogan"
                     value={formData.slogan}
-                    onChange={(e) => setFormData({ ...formData, slogan: e.target.value })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({ ...prev, slogan: e.target.value }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -201,7 +396,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     rows={3}
                     id="setting-address"
                     value={formData.primaryAddress}
-                    onChange={(e) => setFormData({ ...formData, primaryAddress: e.target.value })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({ ...prev, primaryAddress: e.target.value }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -214,9 +411,55 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     type="url"
                     id="setting-website"
                     value={formData.officialWebsite}
-                    onChange={(e) => setFormData({ ...formData, officialWebsite: e.target.value })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({ ...prev, officialWebsite: e.target.value }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
+                </div>
+
+                {/* Live Guest Menu Domain for QR Codes */}
+                <div className="pt-4 mt-2 border-t border-slate-800 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="setting-menu-base-url"
+                      className="flex items-center gap-1.5 text-xs font-bold text-amber-400"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>Live Guest Menu Domain (QR Code URL Base)</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const detected =
+                          window.location.port === '3000'
+                            ? `${window.location.protocol}//${window.location.hostname}:3001`
+                            : window.location.origin;
+                        applyImmediateChange((prev) => ({ ...prev, menuBaseUrl: detected }));
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 cursor-pointer"
+                    >
+                      Detect Local Menu URL
+                    </button>
+                  </div>
+                  <input
+                    type="url"
+                    id="setting-menu-base-url"
+                    value={formData.menuBaseUrl || ''}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({ ...prev, menuBaseUrl: e.target.value }))
+                    }
+                    placeholder="https://menu.yourhotel.com  (or http://192.168.1.10:3001)"
+                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+                  />
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Every QR code and menu link in <span className="text-slate-200 font-semibold">QR Codes &amp; Tables</span> uses this domain automatically. Update it whenever your domain or tunnel URL changes so printed and scanned links never go stale.
+                  </p>
+                  {formData.menuBaseUrl && (
+                    <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-emerald-400 truncate">
+                      Preview: {formData.menuBaseUrl.trim().replace(/\/+$/, '')}/t/&lt;table-qr-token&gt;
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -318,10 +561,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <input
                     type="text"
                     value={formData.contactInfo.reservationsPhone}
-                    onChange={(e) => setFormData({
-                      ...formData,
-                      contactInfo: { ...formData.contactInfo, reservationsPhone: e.target.value }
-                    })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({
+                        ...prev,
+                        contactInfo: { ...prev.contactInfo, reservationsPhone: e.target.value },
+                      }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -333,10 +578,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <input
                     type="email"
                     value={formData.contactInfo.conciergeEmail}
-                    onChange={(e) => setFormData({
-                      ...formData,
-                      contactInfo: { ...formData.contactInfo, conciergeEmail: e.target.value }
-                    })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({
+                        ...prev,
+                        contactInfo: { ...prev.contactInfo, conciergeEmail: e.target.value },
+                      }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -348,10 +595,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <input
                     type="text"
                     value={formData.contactInfo.emergencyManager}
-                    onChange={(e) => setFormData({
-                      ...formData,
-                      contactInfo: { ...formData.contactInfo, emergencyManager: e.target.value }
-                    })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({
+                        ...prev,
+                        contactInfo: { ...prev.contactInfo, emergencyManager: e.target.value },
+                      }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -363,10 +612,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <input
                     type="text"
                     value={formData.contactInfo.socialHandle}
-                    onChange={(e) => setFormData({
-                      ...formData,
-                      contactInfo: { ...formData.contactInfo, socialHandle: e.target.value }
-                    })}
+                    onChange={(e) =>
+                      applyDebouncedChange((prev) => ({
+                        ...prev,
+                        contactInfo: { ...prev.contactInfo, socialHandle: e.target.value },
+                      }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>

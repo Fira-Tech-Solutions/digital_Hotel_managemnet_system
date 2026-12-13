@@ -20,6 +20,7 @@ interface LoginPayload {
     email: string;
     role: string;
     hotelId: string;
+    hasPin?: boolean;
   };
 }
 
@@ -38,7 +39,6 @@ interface AuthContextValue extends AuthState {
   pinLogin: (pin: string, hotelId: string) => Promise<void>;
   logout: () => void;
   refreshMe: () => Promise<void>;
-  switchUser: (user: UserProfile) => void;
   hasPermission: (resource: string, action: string) => boolean;
   hasAnyPermission: (checks: [string, string][]) => boolean;
 }
@@ -72,6 +72,7 @@ const buildUserProfile = (staff: LoginPayload['staff']): UserProfile => ({
     .slice(0, 2),
   status: 'Active',
   lastLogin: 'Just now',
+  hasPin: staff.hasPin,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -95,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshMe = useCallback(async () => {
     try {
-      const me = await apiRequest<{ id: string; name: string; email: string; role: string; hotelId: string }>(
+      const me = await apiRequest<{ id: string; name: string; email: string; role: string; hotelId: string; hasPin?: boolean }>(
         '/api/admin/auth/me'
       );
       const profile = buildUserProfile(me);
@@ -142,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     setAuthToken(null);
     disconnectSocket();
+    sessionStorage.removeItem('hotel_kds_locked');
     setState({ token: null, user: null, permissions: [], isElevated: false, isAuthenticated: false, isLoading: false });
   }, []);
 
@@ -158,10 +160,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     [state.permissions]
   );
-
-  const switchUser = useCallback((user: UserProfile) => {
-    setState((prev) => ({ ...prev, user }));
-  }, []);
 
   // Check for existing token on mount
   useEffect(() => {
@@ -184,7 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [state.token]);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, pinLogin, logout, refreshMe, switchUser, hasPermission, hasAnyPermission }}>
+    <AuthContext.Provider value={{ ...state, login, pinLogin, logout, refreshMe, hasPermission, hasAnyPermission }}>
       {children}
     </AuthContext.Provider>
   );

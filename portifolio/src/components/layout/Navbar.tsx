@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { useHotel } from '../../context/HotelContext';
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -8,6 +9,8 @@ const navItems = [
   { label: 'Dining', href: '/dining' },
   { label: 'Experiences', href: '/experiences' },
   { label: 'Wellness', href: '/wellness' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -17,9 +20,11 @@ function isActive(pathname: string, href: string) {
 }
 
 export function Navbar() {
+  const { hotel } = useHotel();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const brandTitle = (hotel?.name || 'ADAMA').split(/\s+/)[0].toUpperCase();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -47,8 +52,8 @@ export function Navbar() {
       >
         <nav className="max-w-7xl mx-auto px-6 h-16 sm:h-20 grid grid-cols-[1fr_auto_1fr] items-center" aria-label="Main navigation">
           {/* Left nav */}
-          <div className="hidden lg:flex items-center justify-start gap-7">
-            {navItems.slice(0, 3).map((item) => (
+          <div className="hidden lg:flex items-center justify-start gap-5 xl:gap-7">
+            {navItems.slice(0, 4).map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
@@ -64,15 +69,18 @@ export function Navbar() {
           </div>
 
           {/* Logo — always centered via grid */}
-          <Link to="/" className="flex justify-center" aria-label="Adama Hotel Home">
+          <Link to="/" className="hidden lg:flex items-center justify-center gap-2.5 px-4" aria-label={`${hotel?.name || 'Adama Hotel'} Home`}>
+            {hotel?.logoUrl && (
+              <img src={hotel.logoUrl} alt={hotel.name} className="w-7 h-7 rounded-full object-cover border border-gold/40" />
+            )}
             <span className="font-display text-xl sm:text-2xl tracking-[0.25em] text-gold font-semibold">
-              ADAMA
+              {brandTitle}
             </span>
           </Link>
 
           {/* Right nav */}
-          <div className="hidden lg:flex items-center justify-end gap-7">
-            {navItems.slice(3).map((item) => (
+          <div className="hidden lg:flex items-center justify-end gap-4 xl:gap-6">
+            {navItems.slice(4).map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
@@ -87,7 +95,7 @@ export function Navbar() {
             ))}
             <Link
               to="/booking"
-              className="ml-2 px-6 py-2 border border-gold/50 text-gold text-[10px] font-medium tracking-[0.15em] uppercase hover:bg-gold hover:text-primary transition-all duration-300"
+              className="ml-1 px-4 xl:px-6 py-2 border border-gold/50 text-gold text-[10px] font-medium tracking-[0.15em] uppercase hover:bg-gold hover:text-primary transition-all duration-300 whitespace-nowrap shrink-0"
             >
               Book Stay
             </Link>
@@ -102,8 +110,11 @@ export function Navbar() {
             <Menu className="w-5 h-5" />
           </button>
 
-          <Link to="/" className="lg:hidden col-start-2 justify-self-center" aria-label="Adama Hotel Home">
-            <span className="font-display text-xl tracking-[0.25em] text-gold font-semibold">ADAMA</span>
+          <Link to="/" className="lg:hidden col-start-2 justify-self-center flex items-center gap-2" aria-label={`${hotel?.name || 'Adama Hotel'} Home`}>
+            {hotel?.logoUrl && (
+              <img src={hotel.logoUrl} alt={hotel.name} className="w-6 h-6 rounded-full object-cover border border-gold/40" />
+            )}
+            <span className="font-display text-xl tracking-[0.25em] text-gold font-semibold">{brandTitle}</span>
           </Link>
 
           <div className="lg:hidden col-start-3" />
@@ -112,7 +123,7 @@ export function Navbar() {
 
       {/* Mobile drawer */}
       <div
-        className={`fixed inset-0 z-[100] md:hidden transition-all duration-300 ${
+        className={`fixed inset-0 z-[100] lg:hidden transition-all duration-300 ${
           isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
@@ -130,7 +141,7 @@ export function Navbar() {
         >
           {/* Drawer header */}
           <div className="flex items-center justify-between px-6 h-16 border-b border-white/5">
-            <span className="font-display text-lg tracking-[0.2em] text-gold font-semibold">ADAMA</span>
+            <span className="font-display text-lg tracking-[0.2em] text-gold font-semibold">{brandTitle}</span>
             <button
               onClick={() => setIsOpen(false)}
               className="text-ivory/40 hover:text-ivory transition-colors"

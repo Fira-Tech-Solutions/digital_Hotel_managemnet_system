@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { HotelProvider } from './context/HotelContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ConciergeButton } from './components/concierge/ConciergeButton';
@@ -23,32 +24,34 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <div className="min-h-screen bg-primary text-ivory font-sans">
-        <Navbar />
-        <main>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/rooms" element={<RoomsPage />} />
-            <Route path="/rooms/:id" element={<RoomDetailPage />} />
-            <Route path="/dining" element={<DiningPage />} />
-            <Route path="/wellness" element={<WellnessPage />} />
-            <Route path="/experiences" element={<ExperiencesPage />} />
-            <Route path="/experiences/:id" element={<ExperienceDetailPage />} />
-            <Route path="/events" element={<EventsPage />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/gallery" element={<GalleryPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/booking" element={<BookingPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </main>
-        <Footer />
-        <ConciergeButton />
-      </div>
-    </BrowserRouter>
+    <HotelProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <div className="min-h-screen bg-primary text-ivory font-sans">
+          <Navbar />
+          <main>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/rooms" element={<RoomsPage />} />
+              <Route path="/rooms/:id" element={<RoomDetailPage />} />
+              <Route path="/dining" element={<DiningPage />} />
+              <Route path="/wellness" element={<WellnessPage />} />
+              <Route path="/experiences" element={<ExperiencesPage />} />
+              <Route path="/experiences/:id" element={<ExperienceDetailPage />} />
+              <Route path="/events" element={<EventsPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/booking" element={<BookingPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </main>
+          <Footer />
+          <ConciergeButton />
+        </div>
+      </BrowserRouter>
+    </HotelProvider>
   );
 }
 

@@ -16,7 +16,10 @@ async function main() {
   // ─────────────────────────────────────────────
   // 1. Hotel + Theme
   // ─────────────────────────────────────────────
-  let hotel = await prisma.hotel.findFirst({ where: { name: hotelName } });
+  const hotelSlug = hotelName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  let hotel = await prisma.hotel.findFirst({
+    where: { OR: [{ name: hotelName }, { slug: hotelSlug }] },
+  }) || (await prisma.hotel.findFirst());
   if (!hotel) {
     hotel = await prisma.hotel.create({
       data: {
@@ -50,13 +53,16 @@ async function main() {
   const departmentDefs = [
     { name: 'Front Office', code: 'FRONT_OFFICE', description: 'Guest reception, check-in/out, concierge' },
     { name: 'Housekeeping', code: 'HOUSEKEEPING', description: 'Room cleaning, laundry, turndown service' },
+    { name: 'Food & Beverage', code: 'FOOD_AND_BEVERAGE', description: 'Restaurant, bar, and banquet service' },
     { name: 'Restaurant', code: 'RESTAURANT', description: 'Dine-in service, room service delivery' },
     { name: 'Bar', code: 'BAR', description: 'Beverage service, cocktail bar, lounge' },
     { name: 'Kitchen', code: 'KITCHEN', description: 'Food preparation, cooking, plating' },
     { name: 'Spa', code: 'SPA', description: 'Wellness treatments, massage, beauty services' },
     { name: 'Maintenance', code: 'MAINTENANCE', description: 'Facility repairs, equipment upkeep' },
+    { name: 'Security', code: 'SECURITY', description: 'Property security, CCTV, and access control' },
     { name: 'Laundry', code: 'LAUNDRY', description: 'Guest laundry, uniform pressing, dry cleaning' },
     { name: 'Events', code: 'EVENTS', description: 'Banquets, conferences, special events' },
+    { name: 'Finance & Admin', code: 'FINANCE_ADMIN', description: 'Finance, accounting, HR, and administration' },
     { name: 'Management', code: 'MANAGEMENT', description: 'Hotel administration, finance, HR' },
   ];
 
@@ -86,7 +92,9 @@ async function main() {
     { name: 'FB_MANAGER', description: 'Food & Beverage manager. Controls menu, kitchen, bar, and restaurant operations.', isSystem: false },
     { name: 'EXECUTIVE_CHEF', description: 'Head chef with full kitchen and menu management access.', isSystem: false },
     { name: 'KITCHEN_SUPERVISOR', description: 'Supervises kitchen stations, order flow, and prep work.', isSystem: false },
-    { name: 'FINANCE_MANAGER', description: 'Manages payments, invoices, financial reports, and accounting.', isSystem: false },
+    { name: 'FINANCE_MANAGER', description: 'Manages payments, invoices, financial reports, payroll, and accounting.', isSystem: false },
+    { name: 'HR_MANAGER', description: 'Manages Ethiopian HRM directory, shifts, attendance, leaves, and payroll drafts.', isSystem: false },
+    { name: 'DEPARTMENT_HEAD', description: 'Department supervisor with shift roster, attendance approval, and leave review access.', isSystem: false },
     { name: 'SPA_MANAGER', description: 'Manages spa services, treatments, and wellness bookings.', isSystem: false },
     { name: 'GUEST', description: 'Guest-level access for ordering, service requests, and viewing the menu.', isSystem: false },
   ];
@@ -120,6 +128,8 @@ async function main() {
     roles:              ['read', 'create', 'update', 'delete', 'assign'],
     settings:           ['read', 'update'],
     audit_logs:         ['read'],
+    hr:                 ['read', 'create', 'update', 'delete', 'approve'],
+    payroll:            ['read', 'create', 'update', 'finalize', 'export'],
   };
 
   const permissions = {};
@@ -163,6 +173,8 @@ async function main() {
       'roles.read', 'roles.assign',
       'settings.read', 'settings.update',
       'audit_logs.read',
+      'hr.read', 'hr.create', 'hr.update', 'hr.delete', 'hr.approve',
+      'payroll.read', 'payroll.create', 'payroll.update', 'payroll.finalize', 'payroll.export',
     ],
     FRONT_OFFICE_MANAGER: [
       'rooms.read', 'rooms.update',
@@ -231,6 +243,23 @@ async function main() {
       'payments.read', 'payments.create', 'payments.update', 'payments.refund',
       'reports.read', 'reports.export',
       'audit_logs.read',
+      'users.read',
+      'hr.read',
+      'payroll.read', 'payroll.create', 'payroll.update', 'payroll.finalize', 'payroll.export',
+    ],
+    HR_MANAGER: [
+      'departments.read',
+      'users.read', 'users.create', 'users.update',
+      'roles.read',
+      'hr.read', 'hr.create', 'hr.update', 'hr.delete', 'hr.approve',
+      'payroll.read', 'payroll.create', 'payroll.update', 'payroll.export',
+      'reports.read',
+      'audit_logs.read',
+    ],
+    DEPARTMENT_HEAD: [
+      'rooms.read',
+      'departments.read',
+      'hr.read', 'hr.update', 'hr.approve',
       'users.read',
     ],
     SPA_MANAGER: [
@@ -675,7 +704,7 @@ async function main() {
           dietaryTags: item.dietaryTags || [],
           sortOrder: item.sortOrder,
           departmentId: item.departmentId,
-          customizationGroups: item.customizations || undefined,
+          customizationGroups: item.customizationGroups || undefined,
         },
       });
       console.log(`  [+] Menu Item: ${item.name}`);
@@ -769,7 +798,7 @@ async function main() {
           dietaryTags: item.dietaryTags || [],
           sortOrder: item.sortOrder,
           departmentId: item.departmentId,
-          customizationGroups: item.customizations || undefined,
+          customizationGroups: item.customizationGroups || undefined,
         },
       });
       console.log(`  [+] Menu Item: ${item.name}`);
@@ -875,22 +904,146 @@ async function main() {
   }
 
   // ─────────────────────────────────────────────
-  // 13. Tables
+  // 13. Tables (with zone / floor / capacity details)
   // ─────────────────────────────────────────────
-  const tableNumbers = ['1', '2', '3', '4', '5', '6', '7', '8'];
-  for (const num of tableNumbers) {
+  const tableSeedDefs = [
+    { number: '1', zone: 'MAIN DINING', floor: 1, capacity: 4, locationType: 'RESTAURANT_TABLE' },
+    { number: '2', zone: 'MAIN DINING', floor: 1, capacity: 4, locationType: 'RESTAURANT_TABLE' },
+    { number: '3', zone: 'MAIN DINING', floor: 1, capacity: 2, locationType: 'RESTAURANT_TABLE' },
+    { number: '4', zone: 'TERRACE', floor: 2, capacity: 6, locationType: 'TERRACE' },
+    { number: '5', zone: 'TERRACE', floor: 2, capacity: 8, locationType: 'TERRACE' },
+    { number: '6', zone: 'BAR AREA', floor: 1, capacity: 2, locationType: 'BAR_TABLE' },
+    { number: '7', zone: 'VIP LOUNGE', floor: 3, capacity: 6, locationType: 'RESTAURANT_TABLE' },
+    { number: '8', zone: 'VIP LOUNGE', floor: 3, capacity: 8, locationType: 'RESTAURANT_TABLE' },
+  ];
+  for (const def of tableSeedDefs) {
     let table = await prisma.table.findFirst({
-      where: { hotelId: hotel.id, number: num },
+      where: { hotelId: hotel.id, number: def.number },
     });
     if (!table) {
       table = await prisma.table.create({
-        data: { hotelId: hotel.id, number: num },
+        data: {
+          hotelId: hotel.id,
+          number: def.number,
+          zone: def.zone,
+          floor: def.floor,
+          capacity: def.capacity,
+          locationType: def.locationType,
+        },
       });
       console.log(`  [+] Table created: #${table.number}`);
+    } else if (table.floor === null || table.capacity === null) {
+      await prisma.table.update({
+        where: { id: table.id },
+        data: {
+          zone: def.zone,
+          floor: def.floor,
+          capacity: def.capacity,
+          locationType: def.locationType,
+        },
+      });
     }
   }
 
   // ─────────────────────────────────────────────
+  // 14. Family Plans (Repeat-Visit Packages)
+  // ─────────────────────────────────────────────
+  const familyPlanDefs = [
+    {
+      code: 'FAM-ADAMA-10',
+      familyName: 'Berhanu Family',
+      packageName: 'Weekend Family Stay (3 Days)',
+      stayDays: 3,
+      discountPercent: 10,
+      contactPhone: '+251-91-200-0001',
+      contactEmail: 'alem.berhanu@email.com',
+      notes: '10% family dining & room-service discount during 3-day stay',
+    },
+    {
+      code: 'FAM-GOLD-15',
+      familyName: 'Girma Family',
+      packageName: 'Extended Resort Package (7 Days)',
+      stayDays: 7,
+      discountPercent: 15,
+      contactPhone: '+251-92-300-0002',
+      contactEmail: 'tadesse.girma@email.com',
+      notes: '15% family discount for 7-day resort package',
+    },
+  ];
+
+  for (const def of familyPlanDefs) {
+    const existing = await prisma.familyPlan.findUnique({ where: { code: def.code } });
+    if (!existing) {
+      await prisma.familyPlan.create({
+        data: { hotelId: hotel.id, ...def },
+      });
+      console.log(`  [+] Family Plan created: ${def.code} (${def.familyName}, ${def.discountPercent}% off)`);
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // ─────────────────────────────────────────────
+  // 11. Ethiopian HRM Shift Templates, Job Roles & Public Holidays
+  // ─────────────────────────────────────────────
+  const shiftTemplates = [
+    { name: 'Morning Shift', startTime: '06:00', endTime: '14:00', breakMinutes: 30, isNightShift: false },
+    { name: 'Evening Shift', startTime: '14:00', endTime: '22:00', breakMinutes: 30, isNightShift: false },
+    { name: 'Night Shift', startTime: '22:00', endTime: '06:00', breakMinutes: 30, isNightShift: true },
+  ];
+  for (const st of shiftTemplates) {
+    await prisma.shiftTemplate.upsert({
+      where: { hotelId_name: { hotelId: hotel.id, name: st.name } },
+      update: {},
+      create: { hotelId: hotel.id, ...st },
+    });
+  }
+
+  const hrJobRoles = [
+    { dept: 'FRONT_OFFICE', roleName: 'Front Desk Receptionist', baseSalaryMin: 6500, baseSalaryMax: 12000, isServiceChargeEligible: true },
+    { dept: 'HOUSEKEEPING', roleName: 'Room Attendant', baseSalaryMin: 5000, baseSalaryMax: 8500, isServiceChargeEligible: true },
+    { dept: 'FOOD_AND_BEVERAGE', roleName: 'Waiter / Server', baseSalaryMin: 5500, baseSalaryMax: 9500, isServiceChargeEligible: true },
+    { dept: 'KITCHEN', roleName: 'Line Chef', baseSalaryMin: 8000, baseSalaryMax: 18000, isServiceChargeEligible: true },
+    { dept: 'MAINTENANCE', roleName: 'Maintenance Technician', baseSalaryMin: 7000, baseSalaryMax: 14000, isServiceChargeEligible: true },
+    { dept: 'SECURITY', roleName: 'Security Officer', baseSalaryMin: 5500, baseSalaryMax: 9000, isServiceChargeEligible: false },
+    { dept: 'FINANCE_ADMIN', roleName: 'HR & Payroll Officer', baseSalaryMin: 12000, baseSalaryMax: 24000, isServiceChargeEligible: false },
+  ];
+  for (const r of hrJobRoles) {
+    const dep = departments[r.dept];
+    if (!dep) continue;
+    await prisma.jobRole.upsert({
+      where: { hotelId_departmentId_roleName: { hotelId: hotel.id, departmentId: dep.id, roleName: r.roleName } },
+      update: {},
+      create: {
+        hotelId: hotel.id,
+        departmentId: dep.id,
+        roleName: r.roleName,
+        baseSalaryMin: r.baseSalaryMin,
+        baseSalaryMax: r.baseSalaryMax,
+        isServiceChargeEligible: r.isServiceChargeEligible,
+      },
+    });
+  }
+
+  const holidayYear = new Date().getUTCFullYear();
+  const ethiopianHolidays = [
+    { date: `${holidayYear}-01-07`, name: 'Ethiopian Christmas (Genna)' },
+    { date: `${holidayYear}-01-19`, name: 'Timkat (Epiphany)' },
+    { date: `${holidayYear}-03-02`, name: 'Adwa Victory Day' },
+    { date: `${holidayYear}-05-01`, name: 'International Labour Day' },
+    { date: `${holidayYear}-05-05`, name: 'Ethiopian Patriots Victory Day' },
+    { date: `${holidayYear}-05-28`, name: 'Downfall of the Derg' },
+    { date: `${holidayYear}-09-11`, name: 'Ethiopian New Year (Enkutatash)' },
+    { date: `${holidayYear}-09-27`, name: 'Finding of the True Cross (Meskel)' },
+  ];
+  for (const h of ethiopianHolidays) {
+    const dt = new Date(`${h.date}T00:00:00.000Z`);
+    await prisma.publicHoliday.upsert({
+      where: { hotelId_date: { hotelId: hotel.id, date: dt } },
+      update: {},
+      create: { hotelId: hotel.id, date: dt, name: h.name, isPaid: true },
+    });
+  }
+
   // Summary
   // ─────────────────────────────────────────────
   const totals = {

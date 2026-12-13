@@ -21,8 +21,10 @@ import {
   ClipboardList,
   BarChart3,
   Command,
-  ChefHat,
-  Wine
+  Wine,
+  Gift,
+  Key,
+  Briefcase
 } from 'lucide-react';
 import { ScreenType } from '../types';
 import { HotelLogo } from './HotelLogo';
@@ -44,12 +46,17 @@ const screenPermissions: Partial<Record<ScreenType, [string, string]>> = {
   dashboard: ['reports', 'read'],
   menu: ['menu', 'read'],
   theme: ['settings', 'read'],
+  'front-desk': ['bookings', 'read'],
+  housekeeping: ['rooms', 'read'],
+  rooms: ['rooms', 'read'],
   'qr-codes': ['rooms', 'read'],
   staff: ['users', 'read'],
   departments: ['departments', 'read'],
   stations: ['stations', 'read'],
   bookings: ['bookings', 'read'],
   guests: ['guests', 'read'],
+  'family-plans': ['guests', 'read'],
+  'hr-payroll': ['hr', 'read'],
   roles: ['roles', 'read'],
   settings: ['settings', 'read'],
 };
@@ -63,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenAuth,
   isLoggedIn,
 }) => {
-  const { hasPermission, hasAnyPermission } = useAuth();
+  const { hasPermission, hasAnyPermission, logout } = useAuth();
 
     const allMenuItems: {
     id: ScreenType;
@@ -72,18 +79,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
     badge?: number;
     section?: string;
     permission?: [string, string];
+    anyPermissions?: [string, string][];
   }[] = [
     { id: 'command-center', label: 'Command Center', icon: Command, permission: ['reports', 'read'] },
-    { id: 'live-orders', label: 'Live Orders', icon: UtensilsCrossed, badge: pendingOrdersCount, permission: ['orders', 'read'] },
+    { id: 'live-orders', label: 'Kitchen & Live Orders', icon: UtensilsCrossed, badge: pendingOrdersCount, permission: ['orders', 'read'] },
     { id: 'dashboard', label: 'Dining Overview', icon: LayoutDashboard, permission: ['reports', 'read'] },
-    { id: 'kitchen-display', label: 'Kitchen Display', icon: ChefHat, permission: ['orders', 'read'] },
     { id: 'front-desk', label: 'Front Desk', icon: BedDouble, permission: ['bookings', 'read'] },
     { id: 'housekeeping', label: 'Housekeeping', icon: Sparkles, permission: ['rooms', 'read'] },
+    { id: 'rooms', label: 'Rooms & Suites', icon: Key, permission: ['rooms', 'read'] },
     { id: 'bar', label: 'Bar Display', icon: Wine, permission: ['orders', 'read'] },
     { id: 'menu', label: 'Menu', icon: BookOpen, permission: ['menu', 'read'] },
     { id: 'bookings', label: 'Bookings', icon: CalendarCheck, permission: ['bookings', 'read'] },
     { id: 'guests', label: 'Guests', icon: Users, permission: ['guests', 'read'] },
+    { id: 'family-plans', label: 'Family Plans', icon: Gift, permission: ['guests', 'read'] },
     { id: 'departments', label: 'Departments', icon: Building2, section: 'enterprise', permission: ['departments', 'read'] },
+    { id: 'hr-payroll', label: 'HR & Payroll', icon: Briefcase, section: 'enterprise', anyPermissions: [['hr', 'read'], ['payroll', 'read']] },
     { id: 'stations', label: 'Stations', icon: Monitor, section: 'enterprise', permission: ['stations', 'read'] },
     { id: 'roles', label: 'Roles & Permissions', icon: Shield, section: 'enterprise', permission: ['roles', 'read'] },
     { id: 'staff', label: 'Staff', icon: Users, permission: ['users', 'read'] },
@@ -94,6 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Filter items based on permissions
   const menuItems = allMenuItems.filter((item) => {
+    if (item.anyPermissions) return hasAnyPermission(item.anyPermissions);
     if (!item.permission) return true;
     return hasPermission(item.permission[0], item.permission[1]);
   });
@@ -178,35 +189,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </div>
 
-      {/* Live Sync / System status badge */}
-      {!collapsed && (
-        <div className="mx-3 mb-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Kitchen Link
-            </span>
-            <span className="text-[10px] text-emerald-400 font-mono font-medium">LIVE 60fps</span>
-          </div>
-        </div>
-      )}
-
-      {/* Footer controls: Collapse button & Auth button */}
+      {/* Footer controls: Collapse button & Sign Out / Auth button */}
       <div className="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
         <button
           id="btn-sidebar-auth"
-          onClick={onOpenAuth}
+          onClick={isLoggedIn ? logout : onOpenAuth}
           className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg transition-colors ${
             isLoggedIn
-              ? 'text-slate-400 hover:text-amber-400 hover:bg-slate-800/50'
+              ? 'text-slate-400 hover:text-red-400 hover:bg-slate-800/50'
               : 'bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20'
           }`}
-          title={isLoggedIn ? 'Sign Out / Switch Profile' : 'Authenticate'}
+          title={isLoggedIn ? 'Sign Out' : 'Authenticate'}
         >
           {isLoggedIn ? (
             <>
               <LogOut className="w-4 h-4" />
-              {!collapsed && <span>Switch Role</span>}
+              {!collapsed && <span>Sign Out</span>}
             </>
           ) : (
             <>

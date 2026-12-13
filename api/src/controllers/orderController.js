@@ -3,8 +3,9 @@ const { v4: uuidv4 } = require('uuid');
 const prisma = require('../utils/prisma');
 const ApiError = require('../utils/ApiError');
 const catchAsync = require('../utils/catchAsync');
-const { emitNewOrder, emitOrderUpdate } = require('../sockets');
+const { emitOrderUpdate } = require('../sockets');
 const { logAudit } = require('../utils/audit');
+const { computeOrderTotals } = require('../utils/pricing');
 
 // Full include shape reused across responses so guest + kitchen always see
 // consistent, complete order data.
@@ -31,6 +32,7 @@ const orderItemSchema = z.object({
 const createOrderSchema = z.object({
   tableId: z.string().uuid(),
   notes: z.string().optional(),
+  familyPlanCode: z.string().min(2).optional(),
   items: z.array(orderItemSchema).min(1),
 });
 
@@ -82,24 +84,61 @@ exports.createOrder = catchAsync(async (req, res) => {
     });
   }
 
+  let familyPlan = null;
+  if (data.familyPlanCode) {
+    const normalizedCode = data.familyPlanCode.trim().toUpperCase();
+    familyPlan = await prisma.familyPlan.findUnique({ where: { code: normalizedCode } });
+    if (!familyPlan || !familyPlan.isActive || familyPlan.hotelId !== table.hotelId) {
+      throw new ApiError(400, 'Family plan code is invalid or inactive');
+    }
+    if (familyPlan.expiresAt && new Date(familyPlan.expiresAt) < new Date()) {
+      throw new ApiError(400, 'This family plan package has expired');
+    }
+  }
+
   const guestSessionId = uuidv4();
+  const discountPercent = familyPlan ? Number(familyPlan.discountPercent) : 0;
+  const totals = computeOrderTotals(subtotal, discountPercent);
+
+  const locationLabel = /^\d+$/.test(String(table.number).trim())
+    ? table.locationType === 'ROOM'
+      ? `Room ${table.number}`
+      : `Table ${table.number}`
+    : table.number;
 
   const order = await prisma.order.create({
     data: {
       hotelId: table.hotelId,
       tableId: table.id,
+      familyPlanId: familyPlan ? familyPlan.id : null,
+      familyPlanCode: familyPlan ? familyPlan.code : null,
+      locationName: locationLabel,
+      locationType: table.locationType || 'RESTAURANT_TABLE',
+      floor: table.floor ?? null,
       notes: data.notes,
-      subtotal,
-      total: subtotal, // add service charge/tax calc here if needed
+      subtotal: totals.subtotal,
+      discountAmount: totals.discountAmount,
+      serviceCharge: totals.serviceCharge,
+      vatAmount: totals.vatAmount,
+      total: totals.total,
+      currency: totals.currency,
+      paymentStatus: 'PENDING',
       guestSessionId,
       items: { create: orderItemsData },
     },
     include: orderInclude,
   });
 
-  emitNewOrder(order);
+  // Note: Kitchen dispatch (emitNewOrder) is intentionally deferred until
+  // Chapa payment verification confirms paymentStatus === 'COMPLETED'.
 
-  res.status(201).json({ success: true, data: order });
+  res.status(201).json({
+    success: true,
+    data: {
+      ...order,
+      totalAmount: order.total,
+    },
+  });
 });
 
 // GET /api/public/orders/:id?guestSessionId=  -> guest polls/loads their order status
@@ -131,6 +170,7 @@ exports.listOrders = catchAsync(async (req, res) => {
   const orders = await prisma.order.findMany({
     where: {
       hotelId: req.staff.hotelId,
+      paymentStatus: 'COMPLETED',
       ...(statuses ? { status: { in: statuses } } : {}),
     },
     orderBy: { createdAt: 'asc' },
@@ -215,7 +255,11 @@ exports.getTodayStats = catchAsync(async (req, res) => {
   startOfDay.setHours(0, 0, 0, 0);
 
   const orders = await prisma.order.findMany({
-    where: { hotelId: req.staff.hotelId, createdAt: { gte: startOfDay } },
+    where: {
+      hotelId: req.staff.hotelId,
+      paymentStatus: 'COMPLETED',
+      createdAt: { gte: startOfDay },
+    },
     select: { status: true, total: true },
   });
 
