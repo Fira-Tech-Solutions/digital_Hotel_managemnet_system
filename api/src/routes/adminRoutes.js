@@ -18,7 +18,7 @@ const reportController = require('../controllers/reportController');
 const familyPlanController = require('../controllers/familyPlanController');
 const upload = require('../middleware/upload');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { requirePermission, getStaffPermissionSet } = require('../middleware/rbac');
+const { requirePermission, requireAnyPermission, getStaffPermissionSet } = require('../middleware/rbac');
 const {
   validateRequest,
   checkInBookingSchema,
@@ -161,6 +161,15 @@ router.get('/service-requests/:id', requirePermission('service_requests', 'read'
 router.post('/service-requests', requirePermission('service_requests', 'create'), serviceRequestController.createServiceRequest);
 router.patch('/service-requests/:id/status', requirePermission('service_requests', 'update'), serviceRequestController.updateServiceRequestStatus);
 router.patch('/service-requests/:id/assign', requirePermission('service_requests', 'update'), serviceRequestController.assignServiceRequest);
+router.post(
+  '/service-requests/:id/reply-email',
+  requireAnyPermission([
+    ['service_requests', 'update'],
+    ['service_requests', 'complete'],
+    ['service_requests', 'create'],
+  ]),
+  serviceRequestController.replyServiceRequestEmail
+);
 
 // ---------- Audit Logs ----------
 router.get('/audit-logs', requirePermission('audit_logs', 'read'), auditController.listAuditLogs);

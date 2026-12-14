@@ -349,7 +349,7 @@ export const galleryImages = [
   { src: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80', category: 'Hotel', alt: 'Hotel exterior at dusk' },
   { src: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80', category: 'Rooms', alt: 'Presidential Suite living room' },
   { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80', category: 'Dining', alt: 'Fine dining presentation' },
-  { src: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db85b?w=800&q=80', category: 'Wellness', alt: 'Spa treatment room' },
+  { src: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80', category: 'Wellness', alt: 'Spa treatment room' },
   { src: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&q=80', category: 'Hotel', alt: 'Hotel lobby' },
   { src: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80', category: 'Rooms', alt: 'Deluxe Room' },
   { src: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=80', category: 'Pool', alt: 'Infinity pool at sunset' },

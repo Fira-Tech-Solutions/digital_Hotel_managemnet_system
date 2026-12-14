@@ -136,6 +136,44 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [faydaNotice, setFaydaNotice] = useState<string | null>(null);
+  const [faydaLoading, setFaydaLoading] = useState(false);
+  const fullNameInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFrontDeskFayda = async () => {
+    setFaydaLoading(true);
+    setFaydaNotice(null);
+    try {
+      const res = await apiRequest<{
+        live: boolean;
+        authorizationUrl?: string;
+        comingSoonMessage?: string;
+      }>('/api/auth/fayda/authorize', {
+        method: 'POST',
+        body: JSON.stringify({
+          targetType: 'FRONT_DESK',
+          bookingId: booking.id,
+          returnUrl: window.location.href,
+        }),
+      });
+      if (res.live && res.authorizationUrl) {
+        window.location.href = res.authorizationUrl;
+        return;
+      }
+      setFaydaNotice(
+        res.comingSoonMessage ||
+          'Verify with Fayda — Coming Soon! Automated Fayda digital ID verification is currently being integrated. For now, please continue entering your details manually below.'
+      );
+      fullNameInputRef.current?.focus();
+    } catch {
+      setFaydaNotice(
+        'Verify with Fayda — Coming Soon! Automated Fayda digital ID verification is currently being integrated. For now, please continue entering your details manually below.'
+      );
+      fullNameInputRef.current?.focus();
+    } finally {
+      setFaydaLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (guestType === 'INTERNATIONAL_TOURIST') {
@@ -350,25 +388,49 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
 
           {/* Occupying Guest Identity (Separated from Primary Booker) */}
           <div className="p-4 rounded-xl bg-[#121417] border border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider">
                 1. Occupying Guest Identity (Official ID Match)
               </h3>
-              <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={sameAsBooker}
-                  onChange={(e) => handleToggleSameAsBooker(e.target.checked)}
-                  className="accent-amber-500"
-                />
-                <span>Same person as Primary Booker</span>
-              </label>
+              <div className="flex items-center gap-3">
+                {guestType === 'DOMESTIC' && (
+                  <button
+                    type="button"
+                    onClick={handleFrontDeskFayda}
+                    disabled={faydaLoading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/20 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-600/30 text-[11px] font-semibold cursor-pointer"
+                  >
+                    {faydaLoading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                    )}
+                    <span>Continue with Fayda</span>
+                  </button>
+                )}
+                <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={sameAsBooker}
+                    onChange={(e) => handleToggleSameAsBooker(e.target.checked)}
+                    className="accent-amber-500"
+                  />
+                  <span>Same person as Primary Booker</span>
+                </label>
+              </div>
             </div>
+
+            {faydaNotice && (
+              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px]">
+                {faydaNotice}
+              </div>
+            )}
 
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Full Legal Name *</label>
                 <input
+                  ref={fullNameInputRef}
                   required
                   type="text"
                   value={fullName}

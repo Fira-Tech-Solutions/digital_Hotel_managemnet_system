@@ -6,9 +6,11 @@ const rateLimit = require('express-rate-limit');
 const path = require('path');
 
 const publicRoutes = require('./routes/publicRoutes');
+const publicBookingRoutes = require('./routes/publicBookingRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const hrRoutes = require('./routes/hrRoutes');
+const faydaRoutes = require('./routes/faydaRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 function createApp() {
@@ -63,6 +65,9 @@ function createApp() {
   // Rate limit order submission + payment init + login specifically to prevent abuse
   const strictLimiter = rateLimit({ windowMs: 60 * 1000, max: 20 });
   app.use('/api/public/orders', strictLimiter);
+  app.use('/api/public/bookings/initiate', strictLimiter);
+  app.use('/api/bookings/initiate', strictLimiter);
+  app.use('/api/bookings/public/lookup', strictLimiter);
   app.use('/api/payments/initialize', strictLimiter);
   app.use('/api/admin/auth/login', strictLimiter);
 
@@ -73,6 +78,8 @@ function createApp() {
 
   // Consumed by the guest menu app + public marketing website (no auth)
   app.use('/api/public', publicRoutes);
+  app.use('/api/bookings', publicBookingRoutes);
+  app.use('/api/auth/fayda', faydaRoutes);
 
   // Chapa payment initialization, webhook, and status verification
   app.use('/api/payments', paymentRoutes);

@@ -223,7 +223,7 @@ export default function HomePage() {
           </div>
           <div className="order-1 md:order-2 relative aspect-[3/4] overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1544161515-4ab6ce6db85b?w=800&q=80"
+              src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80"
               alt="Spa treatment"
               className="w-full h-full object-cover"
               loading="lazy"

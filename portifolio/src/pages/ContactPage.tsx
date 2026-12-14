@@ -40,6 +40,7 @@ export default function ContactPage() {
         subject,
         message: message.trim(),
         serviceType,
+        source: 'CONTACT_PAGE',
       });
       setSubmittedMsg('Thank you! Your inquiry has been sent to our Front Desk team.');
       setFirstName('');

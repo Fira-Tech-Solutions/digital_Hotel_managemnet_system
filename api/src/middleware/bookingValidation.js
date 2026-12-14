@@ -4,6 +4,10 @@ const ApiError = require('../utils/ApiError');
 const PHONE_WITH_COUNTRY_CODE_REGEX = /^\+[1-9]\d{6,14}$/;
 const ETHIOPIAN_TIN_REGEX = /^\d{10}$/;
 
+const idTypeSchema = z
+  .enum(['FAYDA_NATIONAL_ID', 'FAYDA_ID', 'KEBELE_ID', 'PASSPORT', 'RESIDENCE_PERMIT'])
+  .transform((v) => (v === 'FAYDA_ID' ? 'FAYDA_NATIONAL_ID' : v));
+
 function computeAgeYears(dateOfBirth, referenceDate = new Date()) {
   const dob = new Date(dateOfBirth);
   if (Number.isNaN(dob.getTime())) return -1;
@@ -72,6 +76,11 @@ const publicBookingSchema = z
         message: 'Explicit acceptance of Terms and Cancellation Policy is required',
       }),
     }),
+
+    // Optional manual/pre-filled ID info (encrypted at rest; never stored in browser localStorage)
+    idType: idTypeSchema.optional().nullable(),
+    idNumber: z.string().trim().max(64).optional().nullable(),
+    faydaSessionId: z.string().uuid().optional().nullable(),
 
     specialRequests: z.string().trim().optional().nullable(),
   })
@@ -153,7 +162,7 @@ const accompanyingGuestSchema = z.object({
   nationality: z.string().trim().min(2, 'Accompanying guest nationality is required'),
   relationship: z.string().trim().optional().default('Companion'),
   age: z.coerce.number().int().min(0).max(120).optional().nullable(),
-  idType: z.enum(['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'RESIDENCE_PERMIT']).optional().nullable(),
+  idType: idTypeSchema.optional().nullable(),
   idNumber: z.string().trim().optional().nullable(),
 });
 
@@ -173,7 +182,7 @@ const occupyingGuestCardSchema = z
       .nullable(),
     email: z.string().trim().email().optional().nullable(),
 
-    idType: z.enum(['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'RESIDENCE_PERMIT']),
+    idType: idTypeSchema,
     idNumber: z.string().trim().min(3, 'Official ID / Passport number is required'),
     idIssueDate: z.string().optional().nullable(),
     idExpiryDate: z.string().min(1, 'ID / Passport expiry date is required'),

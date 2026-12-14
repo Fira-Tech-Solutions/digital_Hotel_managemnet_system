@@ -4,6 +4,92 @@ const ApiError = require('../utils/ApiError');
 const catchAsync = require('../utils/catchAsync');
 const { logAudit } = require('../utils/audit');
 const { emitServiceRequestNew, emitServiceRequestUpdate } = require('../sockets');
+const { getMailTransport, isSmtpConfigured } = require('../services/bookingNotificationService');
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function splitSubjectAndMessage(description) {
+  const raw = String(description || '').trim();
+  const match = raw.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+  if (match) {
+    return {
+      subject: match[1].trim(),
+      message: match[2].trim(),
+    };
+  }
+  return {
+    subject: 'Website Inquiry',
+    message: raw,
+  };
+}
+
+function parseContactNotes(notes) {
+  const meta = {};
+  if (!notes) return meta;
+  const parts = String(notes)
+    .split('•')
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const colonIdx = part.indexOf(':');
+    if (colonIdx > 0) {
+      const key = part.slice(0, colonIdx).trim().toLowerCase();
+      const val = part.slice(colonIdx + 1).trim();
+      if (!val) continue;
+      if (key === 'sender') meta.name = val;
+      else if (key === 'email') meta.email = val;
+      else if (key === 'phone') meta.phone = val;
+      else if (key === 'subject') meta.subject = val;
+      else if (key === 'source') meta.source = val;
+      else if (key === 'repliedat') meta.repliedAt = val;
+      else if (key === 'repliedby') meta.repliedBy = val;
+      else if (key === 'contact') {
+        if (val.includes('@')) meta.email = val;
+        else meta.phone = val;
+      }
+    } else if (part.includes('@') && !meta.email) {
+      meta.email = part;
+    } else if (/^\+?[0-9\s()-]{6,}$/.test(part) && !meta.phone) {
+      meta.phone = part;
+    }
+  }
+  return meta;
+}
+
+function extractContactInquiry(request) {
+  const notesMeta = parseContactNotes(request.notes);
+  const { subject: descSubject, message } = splitSubjectAndMessage(request.description);
+  const guestName = request.guest
+    ? `${request.guest.firstName || ''} ${request.guest.lastName || ''}`.trim()
+    : '';
+  const email = notesMeta.email || request.guest?.email || null;
+  const phone = notesMeta.phone || request.guest?.phone || null;
+  const name = notesMeta.name || guestName || 'Website Visitor';
+  const subject = notesMeta.subject || descSubject || 'Website Inquiry';
+
+  if (!email && !notesMeta.source && !notesMeta.name) {
+    return null;
+  }
+
+  return {
+    name,
+    email,
+    phone,
+    subject,
+    message,
+    source: notesMeta.source || 'WEBSITE',
+    repliedAt: notesMeta.repliedAt || null,
+    repliedBy: notesMeta.repliedBy || null,
+  };
+}
 
 const createServiceRequestSchema = z.object({
   guestId: z.string().uuid().optional().nullable(),
@@ -47,14 +133,19 @@ exports.listServiceRequests = catchAsync(async (req, res) => {
     where,
     orderBy: { createdAt: 'desc' },
     include: {
-      guest: { select: { id: true, firstName: true, lastName: true } },
+      guest: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
       department: { select: { id: true, name: true } },
       assignedStaff: { select: { id: true, name: true } },
       location: { select: { id: true, name: true, type: true } },
     },
   });
 
-  res.json({ success: true, data: requests });
+  const formatted = requests.map((r) => ({
+    ...r,
+    contactInquiry: extractContactInquiry(r),
+  }));
+
+  res.json({ success: true, data: formatted });
 });
 
 // GET /api/admin/service-requests/:id
@@ -73,7 +164,13 @@ exports.getServiceRequest = catchAsync(async (req, res) => {
   });
 
   if (!request) throw new ApiError(404, 'Service request not found');
-  res.json({ success: true, data: request });
+  res.json({
+    success: true,
+    data: {
+      ...request,
+      contactInquiry: extractContactInquiry(request),
+    },
+  });
 });
 
 // POST /api/admin/service-requests
@@ -145,14 +242,16 @@ exports.updateServiceRequestStatus = catchAsync(async (req, res) => {
     where: { id },
     data: updateData,
     include: {
-      guest: { select: { id: true, firstName: true, lastName: true } },
+      guest: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
       department: { select: { id: true, name: true, code: true } },
       assignedStaff: { select: { id: true, name: true } },
     },
   });
 
+  const contactInquiry = extractContactInquiry(updated);
+
   // Emit real-time event
-  emitServiceRequestUpdate({ ...updated, departmentCode: updated.department?.code });
+  emitServiceRequestUpdate({ ...updated, departmentCode: updated.department?.code, contactInquiry });
 
   logAudit({
     hotelId: req.staff.hotelId,
@@ -163,7 +262,7 @@ exports.updateServiceRequestStatus = catchAsync(async (req, res) => {
     details: { type: request.serviceType, from: request.status, to: nextStatus },
   });
 
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: { ...updated, contactInquiry } });
 });
 
 const publicInquirySchema = z.object({
@@ -177,6 +276,7 @@ const publicInquirySchema = z.object({
   serviceType: z
     .enum(['CONCIERGE', 'SPA', 'TRANSPORT', 'ROOM_SERVICE', 'HOUSEKEEPING', 'OTHER'])
     .optional(),
+  source: z.string().trim().optional(),
 });
 
 // POST /api/public/inquiries  (Contact, Events, Wellness, Concierge website inquiries)
@@ -193,6 +293,11 @@ exports.createPublicInquiry = catchAsync(async (req, res) => {
   const lastName = body.lastName?.trim() || rest.join(' ') || 'Inquiry';
 
   const normalizedEmail = body.email.toLowerCase();
+  const phoneVal = body.phone?.trim() || null;
+  const subjectVal = body.subject?.trim() || 'Website Inquiry';
+  const messageVal = body.message.trim();
+  const sourceVal = body.source?.trim() || 'WEBSITE';
+
   let guest = await prisma.guest.findFirst({
     where: { hotelId: hotel.id, email: normalizedEmail },
   });
@@ -203,30 +308,57 @@ exports.createPublicInquiry = catchAsync(async (req, res) => {
         firstName,
         lastName,
         email: normalizedEmail,
-        phone: body.phone || null,
+        phone: phoneVal,
+      },
+    });
+  } else if ((phoneVal && !guest.phone) || (guest.firstName === 'Guest' && firstName !== 'Guest')) {
+    guest = await prisma.guest.update({
+      where: { id: guest.id },
+      data: {
+        ...(guest.firstName === 'Guest' && firstName !== 'Guest' ? { firstName, lastName } : {}),
+        ...(phoneVal && !guest.phone ? { phone: phoneVal } : {}),
       },
     });
   }
 
-  const subjectPrefix = body.subject ? `[${body.subject}] ` : '';
-  const contactMeta = [normalizedEmail, body.phone].filter(Boolean).join(' • ');
+  const subjectPrefix = `[${subjectVal}] `;
+  const structuredNotes = [
+    `Sender: ${fullName}`,
+    `Email: ${normalizedEmail}`,
+    phoneVal ? `Phone: ${phoneVal}` : null,
+    `Subject: ${subjectVal}`,
+    `Source: ${sourceVal}`,
+  ]
+    .filter(Boolean)
+    .join(' • ');
 
   const request = await prisma.serviceRequest.create({
     data: {
       hotelId: hotel.id,
       guestId: guest.id,
       serviceType: body.serviceType || 'CONCIERGE',
-      description: `${subjectPrefix}${body.message}`,
+      description: `${subjectPrefix}${messageVal}`,
       priority: 'NORMAL',
       status: 'PENDING',
-      notes: contactMeta ? `Contact: ${contactMeta}` : null,
+      notes: structuredNotes,
     },
     include: {
       guest: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
     },
   });
 
-  emitServiceRequestNew(request);
+  const contactInquiry = {
+    name: fullName,
+    email: normalizedEmail,
+    phone: phoneVal,
+    subject: subjectVal,
+    message: messageVal,
+    source: sourceVal,
+    repliedAt: null,
+    repliedBy: null,
+  };
+
+  emitServiceRequestNew({ ...request, contactInquiry });
 
   res.status(201).json({
     success: true,
@@ -235,6 +367,7 @@ exports.createPublicInquiry = catchAsync(async (req, res) => {
       status: request.status,
       serviceType: request.serviceType,
       description: request.description,
+      contactInquiry,
       createdAt: request.createdAt,
     },
   });
@@ -267,4 +400,126 @@ exports.assignServiceRequest = catchAsync(async (req, res) => {
   });
 
   res.json({ success: true, data: updated });
+});
+
+const replyInquiryEmailSchema = z.object({
+  subject: z.string().trim().min(1, 'Subject is required').max(200),
+  message: z.string().trim().min(1, 'Reply message is required').max(5000),
+  recipientEmail: z.string().trim().email('Valid recipient email is required').optional(),
+});
+
+// POST /api/admin/service-requests/:id/reply-email
+exports.replyServiceRequestEmail = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const body = replyInquiryEmailSchema.parse(req.body);
+
+  const request = await prisma.serviceRequest.findFirst({
+    where: { id, hotelId: req.staff.hotelId },
+    include: {
+      guest: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+      hotel: { select: { id: true, name: true, contactEmail: true, contactPhone: true } },
+    },
+  });
+  if (!request) throw new ApiError(404, 'Service request not found');
+
+  const inquiry = extractContactInquiry(request);
+  const recipientEmail = body.recipientEmail || inquiry?.email || request.guest?.email;
+  if (!recipientEmail) {
+    throw new ApiError(400, 'No guest email address is available for this inquiry');
+  }
+
+  const hotelName = request.hotel?.name || 'Adama Grand Hotel';
+  const senderDisplay = inquiry?.name || `${request.guest?.firstName || 'Valued'} ${request.guest?.lastName || 'Guest'}`.trim();
+  const replyFrom = process.env.SMTP_FROM || `${hotelName} <${request.hotel?.contactEmail || 'reservations@adama-hotel.com'}>`;
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; color: #111827; max-width: 600px; margin: 0 auto;">
+      <div style="background: #111317; color: #d4af37; padding: 20px;">
+        <h2 style="margin:0;">${escapeHtml(hotelName)}</h2>
+        <p style="margin:4px 0 0; color:#e5e7eb; font-size:13px;">Response to Your Inquiry</p>
+      </div>
+      <div style="padding: 20px; border: 1px solid #e5e7eb; line-height: 1.6;">
+        <p>Dear ${escapeHtml(senderDisplay)},</p>
+        <div style="white-space: pre-line; margin: 16px 0;">${escapeHtml(body.message)}</div>
+        ${
+          inquiry?.message
+            ? `<div style="margin-top: 20px; padding: 12px; background: #f9fafb; border-left: 3px solid #d4af37; font-size: 12px; color: #4b5563;">
+                <strong>Your original message:</strong><br/>
+                <span style="white-space: pre-line;">${escapeHtml(inquiry.message)}</span>
+               </div>`
+            : ''
+        }
+        <p style="margin-top: 20px; font-size: 13px; color: #4b5563;">
+          Warm regards,<br/>
+          <strong>${escapeHtml(req.staff.name || 'Front Desk Team')}</strong><br/>
+          ${escapeHtml(hotelName)}${request.hotel?.contactPhone ? ` • ${escapeHtml(request.hotel.contactPhone)}` : ''}
+        </p>
+      </div>
+    </div>
+  `;
+
+  const transporter = getMailTransport();
+  await transporter.sendMail({
+    from: replyFrom,
+    to: recipientEmail,
+    replyTo: request.hotel?.contactEmail || undefined,
+    subject: body.subject,
+    text: `Dear ${senderDisplay},\n\n${body.message}\n\nWarm regards,\n${req.staff.name || 'Front Desk Team'}\n${hotelName}`,
+    html,
+  });
+
+  const repliedAtIso = new Date().toISOString();
+  const baseNotes = String(request.notes || '')
+    .split('•')
+    .map((p) => p.trim())
+    .filter((p) => p && !p.toLowerCase().startsWith('repliedat:') && !p.toLowerCase().startsWith('repliedby:'))
+    .join(' • ');
+  const nextNotes = [baseNotes, `RepliedAt: ${repliedAtIso}`, `RepliedBy: ${req.staff.name || 'Admin'}`]
+    .filter(Boolean)
+    .join(' • ');
+
+  const shouldComplete = ['PENDING', 'ACCEPTED', 'ASSIGNED', 'IN_PROGRESS'].includes(request.status);
+  const updated = await prisma.serviceRequest.update({
+    where: { id },
+    data: {
+      notes: nextNotes,
+      ...(shouldComplete
+        ? {
+            status: 'COMPLETED',
+            completedAt: new Date(),
+            completedById: req.staff.id,
+          }
+        : {}),
+    },
+    include: {
+      guest: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+      department: { select: { id: true, name: true, code: true } },
+      assignedStaff: { select: { id: true, name: true } },
+    },
+  });
+
+  const updatedInquiry = extractContactInquiry(updated);
+  emitServiceRequestUpdate({ ...updated, departmentCode: updated.department?.code, contactInquiry: updatedInquiry });
+
+  logAudit({
+    hotelId: req.staff.hotelId,
+    staffId: req.staff.id,
+    action: 'service_request.email_replied',
+    resource: 'ServiceRequest',
+    resourceId: id,
+    details: { recipientEmail, subject: body.subject, smtpConfigured: isSmtpConfigured() },
+  });
+
+  res.json({
+    success: true,
+    data: {
+      deliveredVia: isSmtpConfigured() ? 'smtp' : 'dev_preview',
+      recipientEmail,
+      subject: body.subject,
+      serviceRequest: {
+        ...updated,
+        contactInquiry: updatedInquiry,
+      },
+    },
+  });
 });

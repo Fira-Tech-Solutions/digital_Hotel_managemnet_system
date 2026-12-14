@@ -75,13 +75,26 @@ function maskPii(plaintext, visibleTail = 4) {
  */
 function redactOccupyingGuest(occupant) {
   if (!occupant) return occupant;
-  const { idNumberEncrypted: _idEnc, visaNumberEncrypted: _visaEnc, ...safe } = occupant;
+  const {
+    idNumberEncrypted: _idEnc,
+    visaNumberEncrypted: _visaEnc,
+    faydaSubTokenEncrypted: _faydaEnc,
+    verifiedPhoneEncrypted: _vPhoneEnc,
+    faydaSubHash: _faydaHash,
+    ...safe
+  } = occupant;
   return safe;
 }
 
 function redactGuest(guest) {
   if (!guest) return guest;
-  const { idNumberEncrypted: _enc, idNumber: _legacyRaw, ...rest } = guest;
+  const {
+    idNumberEncrypted: _enc,
+    idNumber: _legacyRaw,
+    faydaSubTokenEncrypted: _faydaEnc,
+    faydaSubHash: _faydaHash,
+    ...rest
+  } = guest;
   return {
     ...rest,
     idNumberMasked: guest.idNumberMasked || (_legacyRaw ? maskPii(_legacyRaw) : null),

@@ -14,7 +14,6 @@ export type ScreenType =
   | 'departments'
   | 'stations'
   | 'bookings'
-  | 'guests'
   | 'family-plans'
   | 'hr-payroll'
   | 'roles';
@@ -199,14 +198,30 @@ export interface HotelProfileConfig {
   }[];
 }
 
+export interface ContactInquiryMeta {
+  name: string;
+  email: string;
+  phone?: string | null;
+  subject: string;
+  message: string;
+  source?: string;
+  serviceType?: string;
+  status?: string;
+  repliedAt?: string | null;
+  repliedBy?: string | null;
+}
+
 export interface NotificationItem {
   id: string;
   title: string;
   description: string;
   time: string;
-  type: 'order' | 'kitchen' | 'system' | 'staff';
+  type: 'order' | 'kitchen' | 'system' | 'staff' | 'contact';
+  source?: 'portfolio' | 'system' | 'orders' | 'kitchen' | 'staff';
   isRead: boolean;
   orderId?: string;
+  serviceRequestId?: string;
+  contactInquiry?: ContactInquiryMeta;
 }
 
 export interface Department {

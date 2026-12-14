@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   Check,
   ChevronRight,
@@ -12,12 +12,17 @@ import {
   Globe2,
   Receipt,
   CreditCard,
+  Search,
+  RotateCcw,
+  Eye,
 } from 'lucide-react';
 import { PageHero } from '../components/ui/PageHero';
 import { Button } from '../components/ui/Button';
+import { FaydaVerifyButton } from '../components/FaydaVerifyButton';
+import { RoomDetailModal } from '../components/RoomDetailModal';
 import { useHotel } from '../context/HotelContext';
 import {
-  createPublicBooking,
+  initiatePublicBooking,
   quotePublicBooking,
   initializeBookingPayment,
   getBookingPaymentStatus,
@@ -26,7 +31,19 @@ import {
   BookingGatewayMethod,
   GuestResidencyType,
   PublicBookingConfirmation,
+  PublicRoomType,
+  FaydaVerifiedProfile,
 } from '../lib/api';
+import {
+  loadBookingDraft,
+  saveBookingDraft,
+  clearBookingDraft,
+  createEmptyBookingDraft,
+  getDefaultDraftDates,
+} from '../store/bookingDraftStore';
+
+const FALLBACK_BOOKING_HERO_IMG =
+  'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80';
 
 const steps = ['Stay & Residency', 'Room', 'Primary Booker', 'Review & Pay'];
 
@@ -97,40 +114,63 @@ function getAgeYears(dateStr: string): number {
 
 export default function BookingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { rooms, hotel, loading: roomsLoading, refreshRooms } = useHotel();
 
-  const initialDates = useMemo(() => getDefaultDates(), []);
+  const initialDates = useMemo(() => getDefaultDraftDates(), []);
   const preselectedRoomTypeId = searchParams.get('roomTypeId');
   const callbackTxRef = searchParams.get('tx_ref') || searchParams.get('trx_ref');
 
-  const [step, setStep] = useState(0);
-  const [selectedRoom, setSelectedRoom] = useState<string | null>(preselectedRoomTypeId);
+  const initialDraftBundle = useMemo(
+    () => loadBookingDraft(preselectedRoomTypeId),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  const restored = initialDraftBundle.draft;
 
-  const [guestType, setGuestType] = useState<GuestResidencyType>('DOMESTIC');
-  const [isCorporate, setIsCorporate] = useState(false);
-  const [withholdingTaxApplicable, setWithholdingTaxApplicable] = useState(false);
+  const [draftRestoredNotice, setDraftRestoredNotice] = useState(initialDraftBundle.wasRestored);
+  const [step, setStep] = useState(restored.currentCheckoutStep || 0);
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(
+    preselectedRoomTypeId || restored.selectedRoomTypeId
+  );
+
+  const [guestType, setGuestType] = useState<GuestResidencyType>(restored.guestType);
+  const [isCorporate, setIsCorporate] = useState(restored.corporateDetails.isCorporate);
+  const [withholdingTaxApplicable, setWithholdingTaxApplicable] = useState(
+    restored.corporateDetails.withholdingTaxApplicable
+  );
 
   const [formData, setFormData] = useState({
-    checkIn: initialDates.checkIn,
-    checkOut: initialDates.checkOut,
-    adults: '2',
-    children: '0',
-    firstName: '',
-    lastName: '',
-    dateOfBirth: '1992-01-01',
-    nationality: 'Ethiopian',
-    email: '',
-    phone: '+251',
-    companyName: '',
-    companyTin: '',
-    vatRegistrationNumber: '',
-    authorizationLetterUrl: '',
-    paymentGatewayMethod: 'CHAPA' as BookingGatewayMethod,
-    notes: '',
+    checkIn: restored.checkInDate || initialDates.checkIn,
+    checkOut: restored.checkOutDate || initialDates.checkOut,
+    adults: String(restored.adults || 2),
+    children: String(restored.children || 0),
+    firstName: restored.primaryBooker.firstName,
+    lastName: restored.primaryBooker.lastName,
+    dateOfBirth: restored.primaryBooker.dateOfBirth || '1992-01-01',
+    nationality: restored.primaryBooker.nationality || 'Ethiopian',
+    email: restored.primaryBooker.email,
+    phone: restored.primaryBooker.phoneNumber || '+251',
+    companyName: restored.corporateDetails.companyName,
+    companyTin: restored.corporateDetails.companyTin,
+    vatRegistrationNumber: restored.corporateDetails.vatRegistrationNumber,
+    authorizationLetterUrl: restored.corporateDetails.authorizationLetterUrl,
+    paymentGatewayMethod: restored.primaryBooker.paymentGatewayMethod || ('CHAPA' as BookingGatewayMethod),
+    notes: restored.primaryBooker.specialRequests,
   });
 
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(restored.consentAccepted.privacyAccepted);
+  const [termsAccepted, setTermsAccepted] = useState(restored.consentAccepted.termsAccepted);
+
+  // Sensitive manual ID & VeriFayda session stay strictly in React memory (never persisted to localStorage)
+  const [manualIdType, setManualIdType] = useState<'FAYDA_ID' | 'KEBELE_ID'>('FAYDA_ID');
+  const [manualIdNumber, setManualIdNumber] = useState('');
+  const [faydaSessionId, setFaydaSessionId] = useState<string | null>(null);
+  const [faydaVerifiedMask, setFaydaVerifiedMask] = useState<string | null>(null);
+  const [manualFocusHighlight, setManualFocusHighlight] = useState(false);
+
+  const manualSectionRef = useRef<HTMLDivElement | null>(null);
+  const firstNameInputRef = useRef<HTMLInputElement | null>(null);
 
   const [quote, setQuote] = useState<BookingPricingQuote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -139,6 +179,82 @@ export default function BookingPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<PublicBookingConfirmation | null>(null);
   const [paymentReceiptMsg, setPaymentReceiptMsg] = useState<string | null>(null);
+  const [detailRoom, setDetailRoom] = useState<PublicRoomType | null>(null);
+
+  // Auto-persist booking draft across reloads for 24h (never storing sensitive card/government ID fields)
+  useEffect(() => {
+    if (confirmation && (confirmation.status === 'CONFIRMED' || confirmation.paymentStatus === 'COMPLETED')) {
+      clearBookingDraft();
+      return;
+    }
+    saveBookingDraft({
+      checkInDate: formData.checkIn,
+      checkOutDate: formData.checkOut,
+      adults: Number(formData.adults) || 1,
+      children: Number(formData.children) || 0,
+      selectedRoomTypeId: selectedRoom,
+      selectedRatePlanId: 'STANDARD_FLEXIBLE',
+      guestType,
+      primaryBooker: {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        fullName: `${formData.firstName} ${formData.lastName}`.trim(),
+        dateOfBirth: formData.dateOfBirth,
+        nationality: formData.nationality,
+        phoneNumber: formData.phone,
+        email: formData.email,
+        isAdult: getAgeYears(formData.dateOfBirth) >= 18,
+        specialRequests: formData.notes,
+        paymentGatewayMethod: formData.paymentGatewayMethod,
+      },
+      corporateDetails: {
+        isCorporate,
+        companyName: formData.companyName,
+        companyTin: formData.companyTin,
+        vatRegistrationNumber: formData.vatRegistrationNumber,
+        withholdingTaxApplicable,
+        authorizationLetterUrl: formData.authorizationLetterUrl,
+      },
+      consentAccepted: {
+        privacyAccepted,
+        termsAccepted,
+      },
+      currentCheckoutStep: step,
+      lastUpdatedAt: Date.now(),
+    });
+  }, [step, selectedRoom, guestType, isCorporate, withholdingTaxApplicable, formData, privacyAccepted, termsAccepted, confirmation]);
+
+  const handleResetDraft = () => {
+    clearBookingDraft();
+    const fresh = createEmptyBookingDraft(rooms[0]?.id || null);
+    setStep(0);
+    setSelectedRoom(fresh.selectedRoomTypeId);
+    setGuestType(fresh.guestType);
+    setIsCorporate(false);
+    setWithholdingTaxApplicable(false);
+    setPrivacyAccepted(false);
+    setTermsAccepted(false);
+    setDraftRestoredNotice(false);
+    setSubmitError(null);
+    setFormData({
+      checkIn: fresh.checkInDate,
+      checkOut: fresh.checkOutDate,
+      adults: String(fresh.adults),
+      children: String(fresh.children),
+      firstName: '',
+      lastName: '',
+      dateOfBirth: '1992-01-01',
+      nationality: 'Ethiopian',
+      email: '',
+      phone: '+251',
+      companyName: '',
+      companyTin: '',
+      vatRegistrationNumber: '',
+      authorizationLetterUrl: '',
+      paymentGatewayMethod: 'CHAPA',
+      notes: '',
+    });
+  };
 
   useEffect(() => {
     if (!selectedRoom && rooms.length > 0) {
@@ -324,6 +440,37 @@ export default function BookingPage() {
     }
   };
 
+  // If returning from VeriFayda callback on Checkout, ensure Step 2 is visible
+  useEffect(() => {
+    if (searchParams.get('fayda_session') || searchParams.get('fayda_status')) {
+      setStep(2);
+      setGuestType('DOMESTIC');
+    }
+  }, [searchParams]);
+
+  const handleFaydaVerified = useCallback((profile: FaydaVerifiedProfile, sessionId: string) => {
+    setFaydaSessionId(sessionId);
+    setFaydaVerifiedMask(profile.faydaNumberMasked || profile.faydaSubTokenMasked || null);
+    setManualIdType('FAYDA_ID');
+    setFormData((prev) => ({
+      ...prev,
+      firstName: profile.firstName || prev.firstName,
+      lastName: profile.lastName || prev.lastName,
+      dateOfBirth: profile.dateOfBirth || prev.dateOfBirth,
+      nationality: profile.nationality || 'Ethiopian',
+      phone: profile.phoneNumber || prev.phone,
+      email: profile.email || prev.email,
+    }));
+  }, []);
+
+  const handleFocusManualEntry = useCallback(() => {
+    setManualFocusHighlight(true);
+    manualSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+      firstNameInputRef.current?.focus();
+    }, 180);
+  }, []);
+
   const handleConfirmBooking = async () => {
     if (!selectedRoomData) {
       setSubmitError('Please choose a room before confirming.');
@@ -337,7 +484,7 @@ export default function BookingPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await createPublicBooking({
+      const res = await initiatePublicBooking({
         roomTypeId: selectedRoomData.id,
         checkInDate: `${formData.checkIn}T14:00:00.000Z`,
         checkOutDate: `${formData.checkOut}T11:00:00.000Z`,
@@ -361,9 +508,24 @@ export default function BookingPage() {
         paymentGatewayMethod: formData.paymentGatewayMethod,
         privacyPolicyAccepted: true,
         termsAccepted: true,
+        idType: guestType === 'DOMESTIC' && manualIdNumber.trim() ? manualIdType : undefined,
+        idNumber: guestType === 'DOMESTIC' && manualIdNumber.trim() ? manualIdNumber.trim() : undefined,
+        faydaSessionId: faydaSessionId || undefined,
         specialRequests: formData.notes.trim() || undefined,
       });
       if (res.success && res.data) {
+        if (res.data.checkoutUrl) {
+          window.location.href = res.data.checkoutUrl;
+          return;
+        }
+        if (res.data.bookingReference && res.data.accessToken) {
+          navigate(
+            `/booking/confirmation?ref=${encodeURIComponent(
+              res.data.bookingReference
+            )}&token=${encodeURIComponent(res.data.accessToken)}`
+          );
+          return;
+        }
         setConfirmation(res.data);
         await refreshRooms();
       }
@@ -398,12 +560,17 @@ export default function BookingPage() {
 
   if (confirmation) {
     const cur = confirmation.currency || 'ETB';
+    const confirmationHeroImg =
+      rooms.find((r) => r.id === confirmation.roomType.id)?.images?.[0] ||
+      rooms[0]?.images?.[0] ||
+      FALLBACK_BOOKING_HERO_IMG;
     return (
       <div>
         <PageHero
           eyebrow="Reservation Registered"
           title="Booking & Fiscal Summary"
           subtitle={`Your reservation has been registered directly with ${hotelName} Front Desk in compliance with NBE & Ministry of Revenues standards.`}
+          image={confirmationHeroImg}
         />
         <section className="py-16 sm:py-24 px-6">
           <div className="max-w-2xl mx-auto bg-surface border border-gold/30 p-8 sm:p-10 space-y-6">
@@ -555,10 +722,41 @@ export default function BookingPage() {
         eyebrow="Reservations"
         title="Book Your Stay"
         subtitle={`Begin your journey at ${hotelName}. Dual-currency NBE FX & Ministry of Revenues compliant booking.`}
+        image={selectedRoomData?.images?.[0] || rooms[0]?.images?.[0] || FALLBACK_BOOKING_HERO_IMG}
       />
 
       <section className="py-16 sm:py-24 px-6">
         <div className="max-w-4xl mx-auto">
+          {/* No-Signup Draft Persistence & Lookup Banner */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface/80 border border-white/10 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-ivory/60">
+              <ShieldCheck className="w-4 h-4 text-gold shrink-0" />
+              <span>No account required • Form progress auto-saved for 24 hours</span>
+              {draftRestoredNotice && (
+                <span className="px-2 py-0.5 bg-gold/10 border border-gold/30 text-gold text-[10px] uppercase tracking-wider">
+                  Draft Restored
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={handleResetDraft}
+                className="inline-flex items-center gap-1 text-ivory/45 hover:text-ivory transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Draft</span>
+              </button>
+              <Link
+                to="/booking/lookup"
+                className="inline-flex items-center gap-1.5 text-gold hover:text-gold-light font-medium"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span>Find My Booking</span>
+              </Link>
+            </div>
+          </div>
+
           {/* Progress */}
           <div className="flex items-center justify-center gap-2 sm:gap-4 mb-12">
             {steps.map((s, i) => (
@@ -799,47 +997,104 @@ export default function BookingPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {rooms.map((room) => (
-                      <button
-                        key={room.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedRoom(room.id);
-                          setSubmitError(null);
-                        }}
-                        className={`w-full flex items-center gap-4 sm:gap-6 p-4 border text-left transition-all duration-300 cursor-pointer ${
-                          selectedRoom === room.id
-                            ? 'border-gold bg-gold/5'
-                            : 'border-white/5 bg-primary hover:border-white/20'
-                        }`}
-                      >
-                        <img
-                          src={
-                            room.images?.[0] ||
-                            'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80'
-                          }
-                          alt={room.name}
-                          className="w-20 h-16 object-cover shrink-0"
-                          loading="lazy"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-ivory text-sm font-medium">{room.name}</h4>
-                          <p className="text-ivory/40 text-xs mt-0.5">
-                            {room.bedType || 'King'} · {room.sizeSqm ? `${room.sizeSqm}m² · ` : ''}
-                            Up to {room.maxCapacity} guests ·{' '}
-                            <span className="text-emerald-400">
-                              {room.availableRoomsCount} available
-                            </span>
-                          </p>
+                    {rooms.map((room) => {
+                      const isRoomSelected = selectedRoom === room.id;
+                      const previewAmenities = (room.amenities || []).filter(Boolean).slice(0, 3);
+                      const extraAmenitiesCount = Math.max(0, (room.amenities || []).filter(Boolean).length - 3);
+                      return (
+                        <div
+                          key={room.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => {
+                            setSelectedRoom(room.id);
+                            setSubmitError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedRoom(room.id);
+                              setSubmitError(null);
+                            }
+                          }}
+                          className={`w-full flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-4 border text-left transition-all duration-300 cursor-pointer ${
+                            isRoomSelected
+                              ? 'border-gold bg-gold/5'
+                              : 'border-white/5 bg-primary hover:border-white/20'
+                          }`}
+                        >
+                          <div className="relative w-full sm:w-28 h-40 sm:h-20 shrink-0 overflow-hidden bg-surface">
+                            <img
+                              src={
+                                room.images?.[0] ||
+                                'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80'
+                              }
+                              alt={room.name}
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                            />
+                            {room.images && room.images.length > 1 && (
+                              <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-primary/80 backdrop-blur-sm text-[10px] text-ivory/85">
+                                {room.images.length} photos
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h4 className="text-ivory text-sm font-medium">{room.name}</h4>
+                              {isRoomSelected && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gold/15 border border-gold/40 text-gold text-[10px] font-semibold uppercase tracking-wider">
+                                  <Check className="w-3 h-3" /> Selected
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-ivory/40 text-xs mt-1">
+                              {room.bedType || 'King'} · {room.sizeSqm ? `${room.sizeSqm}m² · ` : ''}
+                              Up to {room.maxCapacity} guests ·{' '}
+                              <span className="text-emerald-400">
+                                {room.availableRoomsCount} available
+                              </span>
+                            </p>
+                            {previewAmenities.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                {previewAmenities.map((item) => (
+                                  <span
+                                    key={item}
+                                    className="px-2 py-0.5 bg-surface border border-white/10 text-[10px] text-ivory/60 capitalize"
+                                  >
+                                    {item.replace(/_/g, ' ')}
+                                  </span>
+                                ))}
+                                {extraAmenitiesCount > 0 && (
+                                  <span className="text-[10px] text-gold/80">
+                                    +{extraAmenitiesCount} more
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/5">
+                            <div className="sm:text-right">
+                              <p className="text-gold font-display text-lg">
+                                {formatBookingMoney(getRoomDisplayNightly(room), activeCurrency)}
+                              </p>
+                              <p className="text-ivory/30 text-xs">/night (excl. SC &amp; VAT)</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDetailRoom(room);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gold/40 bg-gold/10 text-gold hover:bg-gold hover:text-primary text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Room Details</span>
+                            </button>
+                          </div>
                         </div>
-                        <div className="text-right shrink-0">
-                          <p className="text-gold font-display text-lg">
-                            {formatBookingMoney(getRoomDisplayNightly(room), activeCurrency)}
-                          </p>
-                          <p className="text-ivory/30 text-xs">/night (excl. SC &amp; VAT)</p>
-                        </div>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -856,12 +1111,29 @@ export default function BookingPage() {
                   </p>
                 </div>
 
+                {guestType === 'DOMESTIC' && (
+                  <FaydaVerifyButton
+                    targetType="CHECKOUT"
+                    onVerified={handleFaydaVerified}
+                    onFocusManual={handleFocusManualEntry}
+                    alreadyVerified={Boolean(faydaSessionId)}
+                    verifiedMaskedId={faydaVerifiedMask}
+                  />
+                )}
+
+                <div
+                  ref={manualSectionRef}
+                  className={`space-y-6 transition-all duration-300 ${
+                    manualFocusHighlight ? 'p-4 border border-gold/40 bg-primary/40' : ''
+                  }`}
+                >
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
                       First Name (matching ID) *
                     </label>
                     <input
+                      ref={firstNameInputRef}
                       type="text"
                       value={formData.firstName}
                       onChange={(e) => updateForm('firstName', e.target.value)}
@@ -934,6 +1206,37 @@ export default function BookingPage() {
                       placeholder="+251911000000"
                     />
                   </div>
+                </div>
+
+                {guestType === 'DOMESTIC' && !faydaSessionId && (
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
+                        National ID Type (Optional Pre-Entry)
+                      </label>
+                      <select
+                        value={manualIdType}
+                        onChange={(e) => setManualIdType(e.target.value as 'FAYDA_ID' | 'KEBELE_ID')}
+                        className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
+                      >
+                        <option value="FAYDA_ID">Fayda National ID (FAN / FIN)</option>
+                        <option value="KEBELE_ID">Kebele ID</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
+                        ID Number (Encrypted at Rest, Not Saved in Browser)
+                      </label>
+                      <input
+                        type="text"
+                        value={manualIdNumber}
+                        onChange={(e) => setManualIdNumber(e.target.value)}
+                        className="w-full bg-primary border border-white/10 px-4 py-3 text-sm font-mono text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                        placeholder="Enter Fayda or Kebele ID (optional)"
+                      />
+                    </div>
+                  </div>
+                )}
                 </div>
 
                 <div>
@@ -1113,10 +1416,12 @@ export default function BookingPage() {
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                      Confirming Reservation...
+                      Holding Room &amp; Initializing Payment...
                     </>
+                  ) : ['BANK_TRANSFER', 'WIRE_TRANSFER'].includes(formData.paymentGatewayMethod) ? (
+                    'Hold Room (20 Min) & View Booking Pass'
                   ) : (
-                    'Confirm & Generate Fiscal Booking'
+                    'Proceed to Payment & Digital E-Ticket'
                   )}
                 </Button>
               )}
@@ -1131,6 +1436,20 @@ export default function BookingPage() {
           </p>
         </div>
       </section>
+
+      <RoomDetailModal
+        room={detailRoom}
+        onClose={() => setDetailRoom(null)}
+        nightlyRate={detailRoom ? getRoomDisplayNightly(detailRoom) : undefined}
+        currency={activeCurrency}
+        nights={nights}
+        isSelected={Boolean(detailRoom && selectedRoom === detailRoom.id)}
+        onSelectRoom={(roomId) => {
+          setSelectedRoom(roomId);
+          setSubmitError(null);
+        }}
+        cancellationPolicy={cancellationText}
+      />
     </div>
   );
 }

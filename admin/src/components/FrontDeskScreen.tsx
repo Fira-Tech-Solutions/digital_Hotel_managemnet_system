@@ -23,12 +23,18 @@ import {
   DoorClosed,
   Sparkles,
   MessageSquare,
+  Send,
+  ExternalLink,
+  X,
+  Loader2,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { apiRequest } from '../lib/api';
 import { getSocket } from '../lib/socket';
 import { CheckInModal, FrontDeskBooking } from './CheckInModal';
 import { CheckOutModal } from './CheckOutModal';
+import { ContactInquiryMeta } from '../types';
 
 interface Room {
   id: string;
@@ -47,6 +53,7 @@ interface ServiceInquiry {
   notes?: string | null;
   createdAt: string;
   guest?: { firstName: string; lastName: string; email?: string | null; phone?: string | null } | null;
+  contactInquiry?: ContactInquiryMeta | null;
 }
 
 type ViewMode = 'arrivals' | 'departures' | 'rooms' | 'inquiries';
@@ -80,6 +87,11 @@ export const FrontDeskScreen: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [checkInTarget, setCheckInTarget] = useState<FrontDeskBooking | null>(null);
   const [checkOutTarget, setCheckOutTarget] = useState<FrontDeskBooking | null>(null);
+  const [replyTarget, setReplyTarget] = useState<ServiceInquiry | null>(null);
+  const [replySubject, setReplySubject] = useState('');
+  const [replyMessage, setReplyMessage] = useState('');
+  const [replySending, setReplySending] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -182,6 +194,40 @@ export const FrontDeskScreen: React.FC = () => {
       await fetchData();
     } catch {
       // ignore
+    }
+  };
+
+  const openEmailReplyModal = (inq: ServiceInquiry) => {
+    const senderName =
+      inq.contactInquiry?.name ||
+      (inq.guest ? `${inq.guest.firstName} ${inq.guest.lastName}`.trim() : 'Guest');
+    const subject = inq.contactInquiry?.subject || 'Your Inquiry';
+    setReplyTarget(inq);
+    setReplySubject(`Re: ${subject}`);
+    setReplyMessage(`Dear ${senderName},\n\nThank you for contacting us. `);
+    setReplyError(null);
+  };
+
+  const handleSendInquiryReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!replyTarget || !replySubject.trim() || !replyMessage.trim()) return;
+    setReplySending(true);
+    setReplyError(null);
+    try {
+      await apiRequest(`/api/admin/service-requests/${replyTarget.id}/reply-email`, {
+        method: 'POST',
+        body: {
+          subject: replySubject.trim(),
+          message: replyMessage.trim(),
+          recipientEmail: replyTarget.contactInquiry?.email || replyTarget.guest?.email || undefined,
+        },
+      });
+      setReplyTarget(null);
+      await fetchData();
+    } catch (err: any) {
+      setReplyError(err?.message || 'Unable to send email reply');
+    } finally {
+      setReplySending(false);
     }
   };
 
@@ -347,65 +393,117 @@ export const FrontDeskScreen: React.FC = () => {
                       .includes(q)
                   );
                 })
-                .map((inq) => (
-                  <div
-                    key={inq.id}
-                    className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#16191F] border border-slate-800/90"
-                  >
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-bold uppercase">
-                          {inq.serviceType.replace(/_/g, ' ')}
-                        </span>
-                        <span className="text-sm font-bold text-white">
-                          {inq.guest
-                            ? `${inq.guest.firstName} ${inq.guest.lastName}`.trim()
-                            : 'Website Guest'}
-                        </span>
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
-                          {inq.status}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-300">
-                        {inq.description || 'No details provided'}
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        {inq.notes || inq.guest?.email || ''}{' '}
-                        • {new Date(inq.createdAt).toLocaleString()}
-                      </p>
-                    </div>
+                .map((inq) => {
+                  const ci = inq.contactInquiry;
+                  const guestName =
+                    ci?.name ||
+                    (inq.guest ? `${inq.guest.firstName} ${inq.guest.lastName}`.trim() : 'Website Guest');
+                  const guestEmail = ci?.email || inq.guest?.email || null;
+                  const guestPhone = ci?.phone || inq.guest?.phone || null;
+                  const subject = ci?.subject || null;
+                  const messageBody = ci?.message || inq.description || 'No details provided';
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      {inq.status === 'PENDING' && (
-                        <button
-                          type="button"
-                          onClick={() => handleInquiryStatusUpdate(inq.id, 'ACCEPTED')}
-                          className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
-                        >
-                          Accept
-                        </button>
-                      )}
-                      {['ACCEPTED', 'ASSIGNED'].includes(inq.status) && (
-                        <button
-                          type="button"
-                          onClick={() => handleInquiryStatusUpdate(inq.id, 'IN_PROGRESS')}
-                          className="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold cursor-pointer"
-                        >
-                          Start
-                        </button>
-                      )}
-                      {['ACCEPTED', 'ASSIGNED', 'IN_PROGRESS'].includes(inq.status) && (
-                        <button
-                          type="button"
-                          onClick={() => handleInquiryStatusUpdate(inq.id, 'COMPLETED')}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer"
-                        >
-                          Complete
-                        </button>
-                      )}
+                  return (
+                    <div
+                      key={inq.id}
+                      className="flex flex-wrap items-start justify-between gap-4 p-4 rounded-xl bg-[#16191F] border border-slate-800/90"
+                    >
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-bold uppercase">
+                            {inq.serviceType.replace(/_/g, ' ')}
+                          </span>
+                          {subject && (
+                            <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px] font-medium">
+                              {subject}
+                            </span>
+                          )}
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
+                            {inq.status}
+                          </span>
+                          <span className="text-[11px] text-slate-500 font-mono">
+                            {new Date(inq.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                          <span className="inline-flex items-center gap-1.5 text-white font-semibold">
+                            <User className="w-3.5 h-3.5 text-amber-400" />
+                            {guestName}
+                          </span>
+                          {guestEmail && (
+                            <span className="inline-flex items-center gap-1.5 text-amber-300 font-mono">
+                              <Mail className="w-3.5 h-3.5 text-amber-400" />
+                              {guestEmail}
+                            </span>
+                          )}
+                          {guestPhone && (
+                            <a
+                              href={`tel:${guestPhone}`}
+                              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-amber-300 font-mono"
+                            >
+                              <Phone className="w-3.5 h-3.5 text-amber-400" />
+                              {guestPhone}
+                            </a>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+                          {messageBody}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {guestEmail && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEmailReplyModal(inq)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>Reply Email</span>
+                            </button>
+                            <a
+                              href={`mailto:${encodeURIComponent(guestEmail)}?subject=${encodeURIComponent(`Re: ${subject || 'Your Inquiry'}`)}`}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Mail App</span>
+                            </a>
+                          </>
+                        )}
+                        {inq.status === 'PENDING' && (
+                          <button
+                            type="button"
+                            onClick={() => handleInquiryStatusUpdate(inq.id, 'ACCEPTED')}
+                            className="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer"
+                          >
+                            Accept
+                          </button>
+                        )}
+                        {['ACCEPTED', 'ASSIGNED'].includes(inq.status) && (
+                          <button
+                            type="button"
+                            onClick={() => handleInquiryStatusUpdate(inq.id, 'IN_PROGRESS')}
+                            className="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold cursor-pointer"
+                          >
+                            Start
+                          </button>
+                        )}
+                        {['ACCEPTED', 'ASSIGNED', 'IN_PROGRESS'].includes(inq.status) && (
+                          <button
+                            type="button"
+                            onClick={() => handleInquiryStatusUpdate(inq.id, 'COMPLETED')}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer"
+                          >
+                            Complete
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
             )}
           </div>
         ) : (
@@ -550,6 +648,87 @@ export const FrontDeskScreen: React.FC = () => {
             fetchData();
           }}
         />
+      )}
+
+      {replyTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setReplyTarget(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-[#151921] border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <h3 className="text-base font-bold text-white">Reply via Email</h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  To:{' '}
+                  <span className="text-amber-300 font-mono">
+                    {replyTarget.contactInquiry?.email || replyTarget.guest?.email}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReplyTarget(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendInquiryReply} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Subject</label>
+                <input
+                  type="text"
+                  required
+                  value={replySubject}
+                  onChange={(e) => setReplySubject(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Message</label>
+                <textarea
+                  rows={5}
+                  required
+                  value={replyMessage}
+                  onChange={(e) => setReplyMessage(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 resize-none"
+                />
+              </div>
+              {replyError && <p className="text-xs text-red-400">{replyError}</p>}
+              <div className="pt-2 flex justify-end gap-2 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setReplyTarget(null)}
+                  className="px-4 py-2 text-xs text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={replySending}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold text-xs rounded-xl cursor-pointer"
+                >
+                  {replySending ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Send Email Reply</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

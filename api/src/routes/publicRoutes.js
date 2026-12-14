@@ -8,13 +8,8 @@ const orderController = require('../controllers/orderController');
 const familyPlanController = require('../controllers/familyPlanController');
 const stationController = require('../controllers/stationController');
 const roomController = require('../controllers/roomController');
-const bookingController = require('../controllers/bookingController');
+const publicBookingRoutes = require('./publicBookingRoutes');
 const serviceRequestController = require('../controllers/serviceRequestController');
-const {
-  validateRequest,
-  publicQuoteSchema,
-  publicBookingSchema,
-} = require('../middleware/bookingValidation');
 
 // Hotel profile + theme (used by public website AND menu app for branding)
 router.get('/hotel', hotelController.getPublicHotel);
@@ -24,8 +19,7 @@ router.get('/stations', stationController.listPublicStations);
 router.get('/rooms', roomController.getPublicRoomTypes);
 router.get('/rooms/:id', roomController.getPublicRoomTypeById);
 router.get('/venues', tableController.listPublicVenues);
-router.post('/bookings/quote', validateRequest(publicQuoteSchema), bookingController.quotePublicBooking);
-router.post('/bookings', validateRequest(publicBookingSchema), bookingController.createPublicBooking);
+router.use('/bookings', publicBookingRoutes);
 router.post('/inquiries', serviceRequestController.createPublicInquiry);
 
 // Menu (guest menu app)

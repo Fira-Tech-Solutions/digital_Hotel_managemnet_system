@@ -67,6 +67,29 @@ function requirePermission(resource, action) {
 }
 
 /**
+ * Middleware factory: requireAnyPermission([[resource, action], ...])
+ * Passes if req.staff holds at least one of the specified permissions.
+ */
+function requireAnyPermission(checks) {
+  return async (req, res, next) => {
+    try {
+      if (!req.staff) {
+        return next(new ApiError(401, 'Authentication required'));
+      }
+
+      const perms = await getStaffPermissions(req.staff.id);
+      if (checks.some(([resource, action]) => perms.has(`${resource}:${action}`))) {
+        return next();
+      }
+
+      return next(new ApiError(403, 'You do not have permission to perform this action'));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+/**
  * Build the full permission set for a staff member (for frontend consumption).
  */
 async function getStaffPermissionSet(staffId) {
@@ -74,4 +97,10 @@ async function getStaffPermissionSet(staffId) {
   return [...perms];
 }
 
-module.exports = { requirePermission, getStaffPermissions, getStaffPermissionSet, clearStaffPermissions };
+module.exports = {
+  requirePermission,
+  requireAnyPermission,
+  getStaffPermissions,
+  getStaffPermissionSet,
+  clearStaffPermissions,
+};

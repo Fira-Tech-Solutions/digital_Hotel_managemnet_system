@@ -6,6 +6,14 @@ const catchAsync = require('../utils/catchAsync');
 const { logAudit } = require('../utils/audit');
 const { emitBookingUpdated, emitRoomStatusChanged } = require('../sockets');
 const { calculateBookingPricing } = require('../services/bookingPricingService');
+const { expireStalePendingBookings } = require('../services/bookingExpirationJob');
+const { generateBookingTicketPdf } = require('../services/bookingTicketPdfService');
+const {
+  buildBookingMagicLinks,
+  dispatchPostPaymentDelivery,
+  sendBookingLookupOtp,
+} = require('../services/bookingNotificationService');
+const chapaService = require('../services/chapa.service');
 const {
   encryptPii,
   decryptPii,
@@ -57,12 +65,14 @@ const updateBookingSchema = z.object({
 });
 
 const BOOKING_TRANSITIONS = {
+  PENDING_PAYMENT: ['CONFIRMED', 'CANCELLED', 'EXPIRED'],
   PENDING: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['CHECKED_IN', 'CANCELLED', 'NO_SHOW'],
   CHECKED_IN: ['CHECKED_OUT'],
   CHECKED_OUT: [],
   CANCELLED: [],
   NO_SHOW: [],
+  EXPIRED: ['CONFIRMED', 'CANCELLED'],
 };
 
 const timestampField = {
@@ -84,6 +94,10 @@ const bookingStandardInclude = {
       guestType: true,
       idType: true,
       idNumberMasked: true,
+      faydaSubTokenMasked: true,
+      kycVerified: true,
+      kycProvider: true,
+      verifiedAt: true,
     },
   },
   roomType: {
@@ -110,8 +124,15 @@ function computeNights(checkInDate, checkOutDate) {
   return { checkIn, checkOut, nights };
 }
 
-function serializeBookingResponse(booking) {
+function serializeBookingResponse(booking, { includeAccessToken = false } = {}) {
   const safe = redactBookingForStaff(booking);
+  if (safe && typeof safe === 'object') {
+    delete safe.lookupOtpHash;
+    delete safe.lookupOtpExpiresAt;
+    if (!includeAccessToken) {
+      delete safe.accessToken;
+    }
+  }
   return {
     ...safe,
     nightlyRate: Number(safe.nightlyRate || 0),
@@ -126,8 +147,112 @@ function serializeBookingResponse(booking) {
   };
 }
 
+function normalizePhoneE164(phone) {
+  return String(phone || '').replace(/[\s()-]/g, '').trim();
+}
+
+function generateAccessToken() {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+function verifyAccessTokenMatch(storedToken, providedToken) {
+  if (!storedToken || !providedToken) return false;
+  const a = Buffer.from(String(storedToken), 'utf8');
+  const b = Buffer.from(String(providedToken), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+async function generateUniqueBookingReference() {
+  const year = new Date().getUTCFullYear();
+  for (let i = 0; i < 6; i += 1) {
+    const code = `HTL-${year}-${crypto.randomInt(10000, 99999)}`;
+    const exists = await prisma.booking.findUnique({
+      where: { confirmationCode: code },
+      select: { id: true },
+    });
+    if (!exists) return code;
+  }
+  return `HTL-${year}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
+function activeAvailabilityWhere({ hotelId, roomTypeId, checkIn, checkOut }) {
+  const now = new Date();
+  return {
+    hotelId,
+    roomTypeId,
+    roomId: { not: null },
+    OR: [
+      { status: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] } },
+      { status: 'PENDING_PAYMENT', expiresAt: { gt: now } },
+    ],
+    AND: [{ checkInDate: { lt: checkOut } }, { checkOutDate: { gt: checkIn } }],
+  };
+}
+
+async function upsertPublicGuestProfile(hotelId, body) {
+  const normalizedEmail = body.email.trim().toLowerCase();
+  const normalizedPhone = normalizePhoneE164(body.phone);
+  const legalFullName = body.fullName || `${body.firstName} ${body.lastName}`.trim();
+  const dob = new Date(body.dateOfBirth);
+
+  let guest = await prisma.guest.findFirst({
+    where: {
+      hotelId,
+      OR: [
+        ...(normalizedPhone ? [{ phone: normalizedPhone }] : []),
+        { email: normalizedEmail },
+      ],
+    },
+  });
+
+  const manualIdData =
+    body.idNumber && body.idNumber.trim()
+      ? {
+          idType: body.idType || 'FAYDA_NATIONAL_ID',
+          idNumberEncrypted: encryptPii(body.idNumber.trim()),
+          idNumberMasked: maskPii(body.idNumber.trim(), 4),
+        }
+      : {};
+
+  if (guest) {
+    guest = await prisma.guest.update({
+      where: { id: guest.id },
+      data: {
+        firstName: body.firstName,
+        lastName: body.lastName,
+        fullName: legalFullName,
+        email: normalizedEmail,
+        phone: normalizedPhone,
+        nationality: body.nationality,
+        dateOfBirth: dob,
+        guestType: body.guestType,
+        ...manualIdData,
+      },
+    });
+  } else {
+    guest = await prisma.guest.create({
+      data: {
+        hotelId,
+        firstName: body.firstName,
+        lastName: body.lastName,
+        fullName: legalFullName,
+        email: normalizedEmail,
+        phone: normalizedPhone,
+        nationality: body.nationality,
+        dateOfBirth: dob,
+        guestType: body.guestType,
+        ...manualIdData,
+      },
+    });
+  }
+
+  return guest;
+}
+
 // POST /api/public/bookings/quote -> authoritative NBE FX & Ministry of Revenues tax quote
 exports.quotePublicBooking = catchAsync(async (req, res) => {
+  await expireStalePendingBookings();
   const body = req.validatedBody || publicQuoteSchema.parse(req.body);
   const { checkIn, checkOut, nights } = computeNights(body.checkInDate, body.checkOutDate);
 
@@ -141,13 +266,7 @@ exports.quotePublicBooking = catchAsync(async (req, res) => {
   if (!roomType) throw new ApiError(404, 'Selected room type is not available');
 
   const busyBookings = await prisma.booking.findMany({
-    where: {
-      hotelId: hotel.id,
-      roomTypeId: roomType.id,
-      roomId: { not: null },
-      status: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] },
-      AND: [{ checkInDate: { lt: checkOut } }, { checkOutDate: { gt: checkIn } }],
-    },
+    where: activeAvailabilityWhere({ hotelId: hotel.id, roomTypeId: roomType.id, checkIn, checkOut }),
     select: { roomId: true },
   });
   const busyRoomIds = new Set(busyBookings.map((b) => b.roomId));
@@ -175,8 +294,8 @@ exports.quotePublicBooking = catchAsync(async (req, res) => {
   });
 });
 
-// POST /api/public/bookings -> Ethiopian regulatory compliant public booking
-exports.createPublicBooking = catchAsync(async (req, res) => {
+async function createReservationCore(req, { pendingPaymentHold = false } = {}) {
+  await expireStalePendingBookings();
   const body = req.validatedBody || publicBookingSchema.parse(req.body);
   const { checkIn, checkOut, nights } = computeNights(body.checkInDate, body.checkOutDate);
 
@@ -189,17 +308,10 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
   });
   if (!roomType) throw new ApiError(404, 'Selected room type is not available');
 
-  // Check date-range room availability
   let assignedRoomId = null;
   if (roomType.rooms.length > 0) {
     const busyBookings = await prisma.booking.findMany({
-      where: {
-        hotelId: hotel.id,
-        roomTypeId: roomType.id,
-        roomId: { not: null },
-        status: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] },
-        AND: [{ checkInDate: { lt: checkOut } }, { checkOutDate: { gt: checkIn } }],
-      },
+      where: activeAvailabilityWhere({ hotelId: hotel.id, roomTypeId: roomType.id, checkIn, checkOut }),
       select: { roomId: true },
     });
     const busyRoomIds = new Set(busyBookings.map((b) => b.roomId));
@@ -209,7 +321,7 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
     if (!availableRoom) {
       throw new ApiError(
         409,
-        `All ${roomType.name} units are booked for those dates. Please select another room or date range.`
+        `All ${roomType.name} units are booked or held for those dates. Please select another room or date range.`
       );
     }
     assignedRoomId = availableRoom.id;
@@ -224,45 +336,11 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
     withholdingTaxApplicable: body.withholdingTaxApplicable,
   });
 
-  const normalizedEmail = body.email.toLowerCase();
-  const legalFullName = body.fullName || `${body.firstName} ${body.lastName}`.trim();
-  const dob = new Date(body.dateOfBirth);
-
-  let guest = await prisma.guest.findFirst({
-    where: { hotelId: hotel.id, email: normalizedEmail },
-  });
-
-  if (guest) {
-    guest = await prisma.guest.update({
-      where: { id: guest.id },
-      data: {
-        firstName: body.firstName,
-        lastName: body.lastName,
-        fullName: legalFullName,
-        phone: body.phone,
-        nationality: body.nationality,
-        dateOfBirth: dob,
-        guestType: body.guestType,
-      },
-    });
-  } else {
-    guest = await prisma.guest.create({
-      data: {
-        hotelId: hotel.id,
-        firstName: body.firstName,
-        lastName: body.lastName,
-        fullName: legalFullName,
-        email: normalizedEmail,
-        phone: body.phone,
-        nationality: body.nationality,
-        dateOfBirth: dob,
-        guestType: body.guestType,
-      },
-    });
-  }
-
+  const guest = await upsertPublicGuestProfile(hotel.id, body);
   const now = new Date();
-  const confirmationCode = `ADM-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  const confirmationCode = await generateUniqueBookingReference();
+  const accessToken = generateAccessToken();
+  const expiresAt = pendingPaymentHold ? new Date(now.getTime() + 20 * 60 * 1000) : null;
 
   const booking = await prisma.booking.create({
     data: {
@@ -270,7 +348,9 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
       guestId: guest.id,
       roomId: assignedRoomId,
       roomTypeId: roomType.id,
-      status: 'PENDING',
+      status: pendingPaymentHold ? 'PENDING_PAYMENT' : 'PENDING',
+      expiresAt,
+      accessToken,
       checkInDate: checkIn,
       checkOutDate: checkOut,
       adults: body.adults,
@@ -299,15 +379,81 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
       cancellationPolicySnapshot: pricing.cancellationPolicySnapshot,
       specialRequests: body.specialRequests || null,
       confirmationCode,
-      notes: 'Submitted via online Ethiopian-compliant reservation portal',
+      notes: pendingPaymentHold
+        ? 'No-signup checkout initiated (20-minute room hold)'
+        : 'Submitted via online Ethiopian-compliant reservation portal',
     },
     include: bookingStandardInclude,
   });
 
+  let finalBooking = booking;
+
+  // If primary booker completed VeriFayda 2.0 OIDC verification on Checkout, attach verified claims cleanly
+  if (body.faydaSessionId) {
+    const faydaSession = await prisma.oidcVerificationSession.findUnique({
+      where: { id: body.faydaSessionId },
+    });
+    if (faydaSession && faydaSession.status === 'VERIFIED' && faydaSession.verifiedPayloadEncrypted) {
+      const profile = JSON.parse(decryptPii(faydaSession.verifiedPayloadEncrypted));
+      const verifiedAt = profile.verifiedAt ? new Date(profile.verifiedAt) : now;
+      const farFutureExpiry = new Date(now.getTime() + 5 * 365 * 86400000);
+      await prisma.guest.update({
+        where: { id: guest.id },
+        data: {
+          kycVerified: true,
+          kycProvider: 'VERIFAYDA',
+          verifiedAt,
+          verifiedFullName: profile.fullName || legalFullName,
+          verifiedDob: profile.dateOfBirth ? new Date(profile.dateOfBirth) : dob,
+          verifiedGender: profile.gender || null,
+          verifiedPhoneMasked: profile.phoneNumber ? maskPii(profile.phoneNumber, 4) : null,
+          verifiedAddress: profile.address || null,
+          faydaSubTokenMasked: profile.faydaSubTokenMasked || profile.faydaNumberMasked || null,
+          idType: 'FAYDA_NATIONAL_ID',
+          idNumberMasked: profile.faydaNumberMasked || profile.faydaSubTokenMasked || null,
+        },
+      });
+      await prisma.occupyingGuest.create({
+        data: {
+          hotelId: hotel.id,
+          bookingId: booking.id,
+          isPrimaryOccupant: true,
+          fullName: profile.fullName || legalFullName,
+          nationality: profile.nationality || body.nationality,
+          guestType: body.guestType,
+          phoneNumber: profile.phoneNumber || guest.phone || null,
+          email: profile.email || guest.email || null,
+          idType: 'FAYDA_NATIONAL_ID',
+          idNumberEncrypted: encryptPii(profile.faydaNumberMasked || profile.faydaSubTokenMasked || 'VERIFAYDA'),
+          idNumberMasked: profile.faydaNumberMasked || profile.faydaSubTokenMasked || '••••',
+          idExpiryDate: farFutureExpiry,
+          permanentAddress: profile.address || null,
+          verifiedFullName: profile.fullName || legalFullName,
+          verifiedDob: profile.dateOfBirth ? new Date(profile.dateOfBirth) : dob,
+          verifiedGender: profile.gender || null,
+          verifiedPhoneMasked: profile.phoneNumber ? maskPii(profile.phoneNumber, 4) : null,
+          verifiedAddress: profile.address || null,
+          faydaSubTokenMasked: profile.faydaSubTokenMasked || profile.faydaNumberMasked || null,
+          kycVerified: true,
+          kycProvider: 'VERIFAYDA',
+          verifiedAt,
+        },
+      });
+      await prisma.oidcVerificationSession.update({
+        where: { id: faydaSession.id },
+        data: { status: 'CONSUMED', bookingId: booking.id },
+      });
+      finalBooking = await prisma.booking.findUnique({
+        where: { id: booking.id },
+        include: bookingStandardInclude,
+      });
+    }
+  }
+
   logAudit({
     hotelId: hotel.id,
     staffId: null,
-    action: 'booking.public_created',
+    action: pendingPaymentHold ? 'booking.public_initiated' : 'booking.public_created',
     resource: 'Booking',
     resourceId: booking.id,
     newValues: {
@@ -318,17 +464,77 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
       isCorporate: Boolean(body.isCorporate),
       privacyPolicyAcceptedAt: now.toISOString(),
       termsAcceptedAt: now.toISOString(),
+      expiresAt: expiresAt ? expiresAt.toISOString() : null,
+      faydaVerified: Boolean(body.faydaSessionId),
     },
     req,
   });
 
-  const safeBooking = serializeBookingResponse(booking);
-  emitBookingUpdated(safeBooking);
+  emitBookingUpdated(serializeBookingResponse(finalBooking));
+
+  return { booking: finalBooking, pricing, accessToken, guest, hotel };
+}
+
+// POST /api/public/bookings -> Ethiopian regulatory compliant public booking
+exports.createPublicBooking = catchAsync(async (req, res) => {
+  const { booking, pricing, accessToken } = await createReservationCore(req, {
+    pendingPaymentHold: false,
+  });
+  const safeBooking = serializeBookingResponse(booking, { includeAccessToken: true });
 
   res.status(201).json({
     success: true,
     data: {
       ...safeBooking,
+      bookingReference: booking.confirmationCode,
+      accessToken,
+      magicLinks: buildBookingMagicLinks(booking),
+      pricingBreakdown: pricing,
+    },
+  });
+});
+
+// POST /api/public/bookings/initiate & POST /api/bookings/initiate ->
+// Upserts Guest, creates 20-min PENDING_PAYMENT booking hold, and starts Chapa online checkout
+exports.initiatePublicBooking = catchAsync(async (req, res) => {
+  const { booking, pricing, accessToken } = await createReservationCore(req, {
+    pendingPaymentHold: true,
+  });
+
+  const method = booking.paymentGatewayMethod || 'CHAPA';
+  const onlineMethods = ['CHAPA', 'TELEBIRR', 'CBE_BIRR', 'CHAPA_USD', 'INTERNATIONAL_CARD'];
+  let paymentInit = null;
+  let paymentInitError = null;
+
+  if (onlineMethods.includes(method)) {
+    try {
+      paymentInit = await chapaService.initializePayment({
+        orderId: booking.id,
+        orderType: 'HOTEL_BOOKING',
+        customerEmail: booking.guest?.email,
+        customerName: booking.guest?.fullName,
+        returnOrigin: req.headers.origin || undefined,
+      });
+    } catch (err) {
+      paymentInitError = err.message || 'Payment gateway unavailable';
+    }
+  }
+
+  const safeBooking = serializeBookingResponse(booking, { includeAccessToken: true });
+  const magicLinks = buildBookingMagicLinks(booking);
+
+  res.status(201).json({
+    success: true,
+    data: {
+      ...safeBooking,
+      bookingReference: booking.confirmationCode,
+      accessToken,
+      expiresAt: booking.expiresAt,
+      checkoutUrl: paymentInit?.checkoutUrl || null,
+      txRef: paymentInit?.txRef || null,
+      paymentMode: paymentInit ? 'ONLINE_GATEWAY' : 'DEFERRED_TRANSFER',
+      paymentInitError,
+      magicLinks,
       pricingBreakdown: pricing,
     },
   });
@@ -996,6 +1202,345 @@ exports.exportComplianceRegister = catchAsync(async (req, res) => {
       actualCheckIn: booking.actualCheckIn,
       fsNumber: booking.fsNumber,
       occupyingGuests: decryptedOccupants,
+    },
+  });
+});
+
+// =========================================================================
+// NO-SIGNUP PUBLIC RESERVATION PORTAL, PDF TICKET & OTP LOOKUP
+// =========================================================================
+
+async function loadVerifiedPublicBooking(refParam, tokenParam) {
+  await expireStalePendingBookings();
+  const ref = String(refParam || '').trim().toUpperCase();
+  const providedToken = String(tokenParam || '').trim();
+  if (!ref || !providedToken) {
+    throw new ApiError(403, 'A valid booking reference and magic access token are required');
+  }
+
+  const booking = await prisma.booking.findUnique({
+    where: { confirmationCode: ref },
+    include: {
+      ...bookingStandardInclude,
+      hotel: {
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          contactPhone: true,
+          contactEmail: true,
+          tinNumber: true,
+          vatRegistrationNumber: true,
+          logoUrl: true,
+        },
+      },
+      payments: { orderBy: { createdAt: 'desc' }, take: 3 },
+    },
+  });
+
+  if (!booking) {
+    throw new ApiError(404, 'Booking reference not found');
+  }
+
+  if (!verifyAccessTokenMatch(booking.accessToken, providedToken)) {
+    throw new ApiError(403, 'Invalid or unauthorized booking access token');
+  }
+
+  return booking;
+}
+
+// GET /api/bookings/public/:ref?token=... (& optional tx_ref=...)
+exports.getPublicBookingByToken = catchAsync(async (req, res) => {
+  const token = req.query.token || req.headers['x-booking-token'];
+  let booking = await loadVerifiedPublicBooking(req.params.ref, token);
+
+  const txRefParam = req.query.tx_ref ? String(req.query.tx_ref).trim() : null;
+  if (booking.status === 'PENDING_PAYMENT' && txRefParam) {
+    try {
+      const txRecord = await prisma.paymentTransaction.findFirst({
+        where: { txRef: txRefParam, orderId: booking.id, orderType: 'HOTEL_BOOKING' },
+      });
+      if (txRecord && txRecord.status !== 'PAID') {
+        await chapaService.verifyAndFinalizePayment(txRefParam);
+        booking = await loadVerifiedPublicBooking(req.params.ref, token);
+      }
+    } catch {
+      // Non-fatal while payment webhook / gateway verification completes
+    }
+  }
+
+  if (booking.status === 'CONFIRMED' && !booking.receiptDispatchedAt) {
+    dispatchPostPaymentDelivery(booking.id).catch(() => {});
+  }
+
+  const latestTransaction = await prisma.paymentTransaction.findFirst({
+    where: { orderId: booking.id, orderType: 'HOTEL_BOOKING' },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      txRef: true,
+      amount: true,
+      currency: true,
+      status: true,
+      chapaReference: true,
+      paymentMethod: true,
+      verifiedAt: true,
+      createdAt: true,
+    },
+  });
+
+  const safe = serializeBookingResponse(booking, { includeAccessToken: true });
+  res.json({
+    success: true,
+    data: {
+      ...safe,
+      bookingReference: booking.confirmationCode,
+      hotel: booking.hotel,
+      magicLinks: buildBookingMagicLinks(booking),
+      latestTransaction: latestTransaction
+        ? { ...latestTransaction, amount: Number(latestTransaction.amount) }
+        : null,
+    },
+  });
+});
+
+// GET /api/bookings/public/:ref/pdf?token=...
+exports.downloadPublicBookingPdf = catchAsync(async (req, res) => {
+  const token = req.query.token || req.headers['x-booking-token'];
+  const booking = await loadVerifiedPublicBooking(req.params.ref, token);
+  const { confirmationUrl } = buildBookingMagicLinks(booking);
+  const pdfBuffer = await generateBookingTicketPdf({
+    booking,
+    verificationUrl: confirmationUrl,
+  });
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="ticket-${booking.confirmationCode}.pdf"`
+  );
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(pdfBuffer);
+});
+
+// PATCH /api/bookings/public/:ref?token=... -> guest pre-check-in note/special request update
+exports.updatePublicBookingPreferences = catchAsync(async (req, res) => {
+  const token = req.query.token || req.headers['x-booking-token'] || req.body?.token;
+  const booking = await loadVerifiedPublicBooking(req.params.ref, token);
+
+  const schema = z.object({
+    specialRequests: z.string().trim().max(500).optional().nullable(),
+  });
+  const parsed = schema.parse(req.body);
+
+  const updated = await prisma.booking.update({
+    where: { id: booking.id },
+    data: {
+      ...(parsed.specialRequests !== undefined ? { specialRequests: parsed.specialRequests } : {}),
+    },
+    include: bookingStandardInclude,
+  });
+
+  emitBookingUpdated(serializeBookingResponse(updated));
+
+  res.json({
+    success: true,
+    data: serializeBookingResponse(updated, { includeAccessToken: true }),
+  });
+});
+
+// POST /api/bookings/public/:ref/pre-checkin?token=... -> manual or pre-filled Ethiopian KYC pre-registration
+exports.submitPublicPreCheckIn = catchAsync(async (req, res) => {
+  const token = req.query.token || req.headers['x-booking-token'] || req.body?.token;
+  const booking = await loadVerifiedPublicBooking(req.params.ref, token);
+
+  const preCheckInSchema = z.object({
+    fullName: z.string().trim().min(2, 'Full legal name matching official ID is required'),
+    idType: z
+      .enum(['FAYDA_NATIONAL_ID', 'FAYDA_ID', 'KEBELE_ID', 'PASSPORT', 'RESIDENCE_PERMIT'])
+      .transform((v) => (v === 'FAYDA_ID' ? 'FAYDA_NATIONAL_ID' : v)),
+    idNumber: z.string().trim().min(3, 'ID number is required'),
+    idExpiryDate: z.string().optional().nullable(),
+    phoneNumber: z.string().trim().min(7, 'Phone number is required'),
+    email: z.string().trim().email('Valid email is required').optional().nullable(),
+    nationality: z.string().trim().optional(),
+    permanentAddress: z.string().trim().optional().nullable(),
+  });
+
+  const parsed = preCheckInSchema.parse(req.body);
+  const now = new Date();
+  const expiryDate = parsed.idExpiryDate
+    ? new Date(parsed.idExpiryDate)
+    : new Date(now.getTime() + 5 * 365 * 86400000);
+  const idEnc = encryptPii(parsed.idNumber);
+  const idMask = maskPii(parsed.idNumber, 4);
+  const cleanPhone = normalizePhoneE164(parsed.phoneNumber);
+
+  if (booking.guestId) {
+    await prisma.guest.update({
+      where: { id: booking.guestId },
+      data: {
+        fullName: parsed.fullName,
+        phone: cleanPhone || booking.guest?.phone,
+        email: parsed.email ? parsed.email.toLowerCase() : booking.guest?.email,
+        idType: parsed.idType,
+        idNumberEncrypted: idEnc,
+        idNumberMasked: idMask,
+        idExpiryDate: expiryDate,
+        address: parsed.permanentAddress || booking.guest?.address,
+      },
+    });
+  }
+
+  const existingPrimary =
+    booking.occupyingGuests.find((o) => o.isPrimaryOccupant) || booking.occupyingGuests[0];
+
+  if (existingPrimary) {
+    await prisma.occupyingGuest.update({
+      where: { id: existingPrimary.id },
+      data: {
+        fullName: parsed.fullName,
+        nationality: parsed.nationality || booking.guest?.nationality || 'Ethiopian',
+        phoneNumber: cleanPhone,
+        email: parsed.email ? parsed.email.toLowerCase() : booking.guest?.email,
+        idType: parsed.idType,
+        idNumberEncrypted: idEnc,
+        idNumberMasked: idMask,
+        idExpiryDate: expiryDate,
+        permanentAddress: parsed.permanentAddress || existingPrimary.permanentAddress,
+      },
+    });
+  } else {
+    await prisma.occupyingGuest.create({
+      data: {
+        hotelId: booking.hotelId,
+        bookingId: booking.id,
+        isPrimaryOccupant: true,
+        fullName: parsed.fullName,
+        nationality: parsed.nationality || booking.guest?.nationality || 'Ethiopian',
+        guestType: booking.guestType || 'DOMESTIC',
+        phoneNumber: cleanPhone,
+        email: parsed.email ? parsed.email.toLowerCase() : booking.guest?.email,
+        idType: parsed.idType,
+        idNumberEncrypted: idEnc,
+        idNumberMasked: idMask,
+        idExpiryDate: expiryDate,
+        permanentAddress: parsed.permanentAddress || null,
+      },
+    });
+  }
+
+  const refreshed = await loadVerifiedPublicBooking(req.params.ref, token);
+  emitBookingUpdated(serializeBookingResponse(refreshed));
+
+  res.json({
+    success: true,
+    data: serializeBookingResponse(refreshed, { includeAccessToken: true }),
+  });
+});
+
+function matchGuestContact(guest, contactRaw) {
+  const cleaned = String(contactRaw || '').trim();
+  if (!cleaned || !guest) return false;
+  if (cleaned.includes('@')) {
+    return (guest.email || '').toLowerCase() === cleaned.toLowerCase();
+  }
+  const normalizedInput = normalizePhoneE164(cleaned);
+  const normalizedStored = normalizePhoneE164(guest.phone);
+  return Boolean(normalizedInput && normalizedStored && normalizedInput === normalizedStored);
+}
+
+// POST /api/bookings/public/lookup/request-otp
+exports.requestPublicLookupOtp = catchAsync(async (req, res) => {
+  const schema = z.object({
+    bookingReference: z.string().trim().min(4, 'Booking reference is required'),
+    contact: z.string().trim().min(4, 'Phone number or email is required'),
+  });
+  const { bookingReference, contact } = schema.parse(req.body);
+  const ref = bookingReference.toUpperCase();
+
+  const booking = await prisma.booking.findUnique({
+    where: { confirmationCode: ref },
+    include: { guest: true, hotel: true },
+  });
+
+  if (!booking || !matchGuestContact(booking.guest, contact)) {
+    throw new ApiError(404, 'No reservation matched that booking reference and phone/email.');
+  }
+
+  const otpCode = String(crypto.randomInt(100000, 999999));
+  const otpHash = crypto.createHash('sha256').update(`${booking.id}:${otpCode}`).digest('hex');
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+  await prisma.booking.update({
+    where: { id: booking.id },
+    data: {
+      lookupOtpHash: otpHash,
+      lookupOtpExpiresAt: expiresAt,
+    },
+  });
+
+  await sendBookingLookupOtp({ booking, otpCode, channelTarget: contact });
+
+  const isDevFallback =
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.AFROMESSAGE_API_KEY &&
+    !process.env.SMTP_HOST;
+
+  res.json({
+    success: true,
+    message: 'A 6-digit verification code has been sent to your registered phone and email.',
+    data: {
+      bookingReference: booking.confirmationCode,
+      expiresAt,
+      ...(isDevFallback ? { devOtpPreview: otpCode } : {}),
+    },
+  });
+});
+
+// POST /api/bookings/public/lookup/verify-otp
+exports.verifyPublicLookupOtp = catchAsync(async (req, res) => {
+  const schema = z.object({
+    bookingReference: z.string().trim().min(4),
+    contact: z.string().trim().min(4),
+    otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code'),
+  });
+  const { bookingReference, contact, otp } = schema.parse(req.body);
+  const ref = bookingReference.toUpperCase();
+
+  const booking = await prisma.booking.findUnique({
+    where: { confirmationCode: ref },
+    include: { guest: true },
+  });
+
+  if (!booking || !matchGuestContact(booking.guest, contact)) {
+    throw new ApiError(404, 'No matching reservation found.');
+  }
+
+  if (!booking.lookupOtpHash || !booking.lookupOtpExpiresAt || booking.lookupOtpExpiresAt < new Date()) {
+    throw new ApiError(400, 'Verification code has expired. Please request a new code.');
+  }
+
+  const candidateHash = crypto.createHash('sha256').update(`${booking.id}:${otp}`).digest('hex');
+  if (!verifyAccessTokenMatch(booking.lookupOtpHash, candidateHash)) {
+    throw new ApiError(401, 'Invalid verification code. Please check and try again.');
+  }
+
+  const accessToken = booking.accessToken || generateAccessToken();
+  const updated = await prisma.booking.update({
+    where: { id: booking.id },
+    data: {
+      accessToken,
+      lookupOtpHash: null,
+      lookupOtpExpiresAt: null,
+    },
+  });
+
+  res.json({
+    success: true,
+    data: {
+      bookingReference: updated.confirmationCode,
+      accessToken: updated.accessToken,
+      magicLinks: buildBookingMagicLinks(updated),
     },
   });
 });

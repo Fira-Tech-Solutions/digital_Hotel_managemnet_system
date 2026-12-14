@@ -15,6 +15,8 @@ import GalleryPage from './pages/GalleryPage';
 import ContactPage from './pages/ContactPage';
 import AboutPage from './pages/AboutPage';
 import BookingPage from './pages/BookingPage';
+import BookingConfirmationPage from './pages/BookingConfirmationPage';
+import BookingLookupPage from './pages/BookingLookupPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -44,6 +46,9 @@ export default function App() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/booking" element={<BookingPage />} />
+              <Route path="/booking/confirmation" element={<BookingConfirmationPage />} />
+              <Route path="/booking/manage" element={<BookingConfirmationPage />} />
+              <Route path="/booking/lookup" element={<BookingLookupPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </main>

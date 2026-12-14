@@ -193,7 +193,7 @@ function emitRoomStatusChanged(room) {
 // ---------- Booking events ----------
 
 function emitBookingUpdated(booking) {
-  const io = getIO();
+  if (!io) return;
   io.to('frontdesk').emit('booking:updated', booking);
   io.to('management').emit('booking:updated', booking);
   // Broadcast PII-free availability refresh trigger to public Portfolio visitors
@@ -236,7 +236,7 @@ function emitHotelUpdated(hotel) {
 }
 
 function emitRoomsUpdated(payload = {}) {
-  const io = getIO();
+  if (!io) return;
   io.emit('rooms:updated', {
     ...payload,
     timestamp: new Date().toISOString(),

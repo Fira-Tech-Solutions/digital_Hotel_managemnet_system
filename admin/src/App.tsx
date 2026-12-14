@@ -32,7 +32,6 @@ import { StaffScreen } from './components/StaffScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { AuthModal } from './components/AuthModal';
 import { LoginPage } from './components/LoginPage';
-import { StationLogin } from './components/StationLogin';
 import { ExecutiveCommandCenter } from './components/ExecutiveCommandCenter';
 import { FrontDeskScreen } from './components/FrontDeskScreen';
 import { HousekeepingScreen } from './components/HousekeepingScreen';
@@ -42,7 +41,6 @@ import { NotificationDrawer } from './components/NotificationDrawer';
 import { DepartmentsScreen } from './components/DepartmentsScreen';
 import { StationsScreen } from './components/StationsScreen';
 import { BookingsScreen } from './components/BookingsScreen';
-import { GuestsScreen } from './components/GuestsScreen';
 import { FamilyPlansScreen } from './components/FamilyPlansScreen';
 import { RolesScreen } from './components/RolesScreen';
 import { HrPayrollScreen } from './components/HrPayrollScreen';
@@ -291,6 +289,65 @@ function formatTimeAgo(date: Date): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
+function mapServiceRequestToNotification(req: any, timeOverride?: string): NotificationItem {
+  const guestName = req?.guest
+    ? `${req.guest.firstName || ''} ${req.guest.lastName || ''}`.trim()
+    : 'Guest';
+  const rawDesc = String(req?.description || '').trim();
+  const subjectMatch = rawDesc.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+  const fallbackSubject = subjectMatch ? subjectMatch[1].trim() : 'Website Inquiry';
+  const fallbackMessage = subjectMatch ? subjectMatch[2].trim() : rawDesc;
+
+  const inquiry = req?.contactInquiry || (req?.guest?.email
+    ? {
+        name: guestName || 'Website Visitor',
+        email: req.guest.email,
+        phone: req.guest.phone || null,
+        subject: fallbackSubject,
+        message: fallbackMessage,
+        source: 'WEBSITE',
+        repliedAt: null,
+        repliedBy: null,
+      }
+    : null);
+
+  const isContact = Boolean(inquiry && inquiry.email);
+  const serviceLabel = String(req?.serviceType || 'CONCIERGE').replace(/_/g, ' ');
+
+  return {
+    id: `n-sr-${req?.id || Date.now()}`,
+    serviceRequestId: req?.id,
+    title: isContact
+      ? `${inquiry.subject || 'Contact Message'} • ${inquiry.name}`
+      : `New ${serviceLabel}`,
+    description: isContact
+      ? inquiry.message || fallbackMessage
+      : `${guestName}: ${rawDesc.slice(0, 120)}`,
+    time:
+      timeOverride ||
+      (req?.createdAt ? formatTimeAgo(new Date(req.createdAt)) : 'Just now'),
+    type: isContact ? 'contact' : 'system',
+    source: isContact ? 'portfolio' : 'system',
+    isRead: req?.status === 'COMPLETED',
+    ...(isContact
+      ? {
+          contactInquiry: {
+            name: inquiry.name || guestName || 'Website Visitor',
+            email: inquiry.email,
+            phone: inquiry.phone || req?.guest?.phone || null,
+            subject: inquiry.subject || fallbackSubject,
+            message: inquiry.message || fallbackMessage,
+            source: inquiry.source || 'WEBSITE',
+            serviceType: req?.serviceType,
+            status: req?.status || 'PENDING',
+            repliedAt: inquiry.repliedAt || null,
+            repliedBy: inquiry.repliedBy || null,
+          },
+        }
+      : {}),
+  };
+}
+
 function parseOperatingHours(raw?: string | null): HotelProfileConfig['operatingHours'] {
   if (!raw) return DEFAULT_OPERATING_HOURS;
   try {
@@ -316,7 +373,6 @@ function AppInner() {
   const [activeScreen, setActiveScreen] = useState<ScreenType>('live-orders');
   const [collapsedSidebar, setCollapsedSidebar] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
-  const [loginMode, setLoginMode] = useState<'email' | 'station'>('email');
 
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
 
@@ -364,6 +420,7 @@ function AppInner() {
         rolesRes,
         locationsRes,
         familyPlansRes,
+        serviceRequestsRes,
       ] = await Promise.allSettled([
         apiRequest<any[]>('/api/admin/orders'),
         apiRequest<any[]>('/api/admin/menu/categories'),
@@ -380,6 +437,7 @@ function AppInner() {
         apiRequest<any[]>('/api/admin/auth/roles').catch(() => []),
         apiRequest<any[]>('/api/admin/tables/locations').catch(() => []),
         apiRequest<any[]>('/api/admin/family-plans').catch(() => []),
+        apiRequest<any[]>('/api/admin/service-requests?status=PENDING,ACCEPTED,IN_PROGRESS').catch(() => []),
       ]);
 
       if (ordersRes.status === 'fulfilled') {
@@ -524,6 +582,21 @@ function AppInner() {
       if (familyPlansRes.status === 'fulfilled') {
         setFamilyPlans(familyPlansRes.value || []);
       }
+      if (serviceRequestsRes.status === 'fulfilled' && Array.isArray(serviceRequestsRes.value)) {
+        const contactItems = serviceRequestsRes.value
+          .filter((sr: any) => sr?.contactInquiry?.email || sr?.guest?.email)
+          .slice(0, 20)
+          .map((sr: any) => mapServiceRequestToNotification(sr));
+        if (contactItems.length > 0) {
+          setNotifications((prev) => {
+            const existingIds = new Set(prev.map((n) => n.serviceRequestId).filter(Boolean));
+            const additions = contactItems.filter(
+              (item) => item.serviceRequestId && !existingIds.has(item.serviceRequestId)
+            );
+            return additions.length > 0 ? [...prev, ...additions] : prev;
+          });
+        }
+      }
     } catch {
       // handled per request
     }
@@ -610,6 +683,7 @@ function AppInner() {
           description: `${order.locationName || order.table?.number || 'Guest'} placed a paid order`,
           time: 'Just now',
           type: 'order' as const,
+          source: 'orders' as const,
           isRead: false,
           orderId: order.id,
         },
@@ -654,6 +728,7 @@ function AppInner() {
           description: `${mapped.roomType} • ${mapped.status}`,
           time: 'Just now',
           type: 'system' as const,
+          source: 'system' as const,
           isRead: false,
         },
         ...prev,
@@ -662,20 +737,28 @@ function AppInner() {
     };
 
     const handleServiceInquiry = (req: any) => {
-      const guestName = req?.guest
-        ? `${req.guest.firstName || ''} ${req.guest.lastName || ''}`.trim()
-        : 'Guest';
-      setNotifications((prev) => [
-        {
-          id: `n-sr-${Date.now()}`,
-          title: `New ${String(req?.serviceType || 'CONCIERGE').replace(/_/g, ' ')}`,
-          description: `${guestName}: ${String(req?.description || '').slice(0, 60)}`,
-          time: 'Just now',
-          type: 'system' as const,
-          isRead: false,
-        },
-        ...prev,
-      ]);
+      const nextNotif = mapServiceRequestToNotification(req, 'Just now');
+      setNotifications((prev) => {
+        if (nextNotif.serviceRequestId && prev.some((n) => n.serviceRequestId === nextNotif.serviceRequestId)) {
+          return prev;
+        }
+        return [nextNotif, ...prev];
+      });
+      if (soundEnabled) playKitchenChime();
+    };
+
+    const handleServiceInquiryUpdated = (req: any) => {
+      if (!req?.id) return;
+      setNotifications((prev) =>
+        prev.map((n) => {
+          if (n.serviceRequestId !== req.id) return n;
+          const updatedNotif = mapServiceRequestToNotification(req, n.time);
+          return {
+            ...updatedNotif,
+            isRead: n.isRead || req.status === 'COMPLETED',
+          };
+        })
+      );
     };
 
     const handleRoomsUpdated = async () => {
@@ -722,6 +805,7 @@ function AppInner() {
     socket.on('tables:urls-updated', handleTableUrlsUpdate);
     socket.on('booking:updated', handleBookingUpdated);
     socket.on('service_request:new', handleServiceInquiry);
+    socket.on('service_request:updated', handleServiceInquiryUpdated);
     socket.on('rooms:updated', handleRoomsUpdated);
 
     return () => {
@@ -731,6 +815,7 @@ function AppInner() {
       socket.off('tables:urls-updated', handleTableUrlsUpdate);
       socket.off('booking:updated', handleBookingUpdated);
       socket.off('service_request:new', handleServiceInquiry);
+      socket.off('service_request:updated', handleServiceInquiryUpdated);
       socket.off('rooms:updated', handleRoomsUpdated);
     };
   }, [soundEnabled, refreshMenuData, refreshTableQrUrls]);
@@ -773,6 +858,7 @@ function AppInner() {
               description: `${targetOrder.tableNumber} is ready for pickup.`,
               time: 'Just now',
               type: 'kitchen',
+              source: 'kitchen',
               isRead: false,
               orderId,
             },
@@ -1401,30 +1487,7 @@ function AppInner() {
   }
 
   if (!isAuthenticated) {
-    if (loginMode === 'station') {
-      return (
-        <div>
-          <StationLogin onLogin={() => {}} />
-          <button
-            onClick={() => setLoginMode('email')}
-            className="fixed bottom-4 right-4 z-50 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-400 hover:text-white hover:bg-slate-700 transition-all"
-          >
-            Use Email Login
-          </button>
-        </div>
-      );
-    }
-    return (
-      <div>
-        <LoginPage />
-        <button
-          onClick={() => setLoginMode('station')}
-          className="fixed bottom-4 right-4 z-50 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-400 hover:bg-amber-500/20 transition-all"
-        >
-          Station Login (PIN)
-        </button>
-      </div>
-    );
+    return <LoginPage />;
   }
 
   return (
@@ -1603,12 +1666,6 @@ function AppInner() {
               rooms={rooms}
               onUpdateBookingStatus={handleUpdateBookingStatus}
               onAddBooking={handleAddBooking}
-            />
-          )}
-
-          {activeScreen === 'guests' && (
-            <GuestsScreen
-              guests={guests}
               onAddGuest={handleAddGuest}
               onEditGuest={handleEditGuest}
             />
@@ -1648,6 +1705,7 @@ function AppInner() {
         isOpen={isNotificationsOpen}
         onClose={() => setIsNotificationsOpen(false)}
         notifications={notifications}
+        hotelName={hotelProfile.hotelName || 'Hotel Admin'}
         onMarkAsRead={(id) => {
           setNotifications((prev) =>
             prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
@@ -1659,6 +1717,48 @@ function AppInner() {
         onClearAll={() => setNotifications([])}
         onSelectOrder={() => {
           setActiveScreen('live-orders');
+        }}
+        onReplyInquiryEmail={async (notification, payload) => {
+          if (!notification.serviceRequestId) {
+            throw new Error('Missing inquiry reference ID');
+          }
+          const res = await apiRequest<{
+            deliveredVia: 'smtp' | 'dev_preview';
+            recipientEmail: string;
+            subject: string;
+            serviceRequest: any;
+          }>(`/api/admin/service-requests/${notification.serviceRequestId}/reply-email`, {
+            method: 'POST',
+            body: {
+              subject: payload.subject,
+              message: payload.message,
+              recipientEmail: notification.contactInquiry?.email,
+            },
+          });
+          setNotifications((prev) =>
+            prev.map((n) =>
+              n.id === notification.id
+                ? {
+                    ...n,
+                    isRead: true,
+                    contactInquiry: n.contactInquiry
+                      ? {
+                          ...n.contactInquiry,
+                          status: res.serviceRequest?.status || 'COMPLETED',
+                          repliedAt:
+                            res.serviceRequest?.contactInquiry?.repliedAt ||
+                            new Date().toISOString(),
+                          repliedBy:
+                            res.serviceRequest?.contactInquiry?.repliedBy ||
+                            currentUser?.name ||
+                            'Admin',
+                        }
+                      : undefined,
+                  }
+                : n
+            )
+          );
+          return res;
         }}
       />
     </div>

@@ -19,7 +19,7 @@ export default function WellnessPage() {
         eyebrow="Wellness"
         title="Restore. Rebalance. Renew."
         subtitle="A sanctuary dedicated to your wellbeing, offering world-class treatments and facilities."
-        image="https://images.unsplash.com/photo-1544161515-4ab6ce6db85b?w=1200&q=80"
+        image="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1200&q=80"
       />
 
       <section className="py-24 sm:py-32 px-6">

@@ -181,13 +181,48 @@ export interface PublicBookingPayload {
   paymentGatewayMethod?: BookingGatewayMethod;
   privacyPolicyAccepted: true;
   termsAccepted: true;
+  idType?: 'FAYDA_ID' | 'FAYDA_NATIONAL_ID' | 'KEBELE_ID' | 'PASSPORT' | 'RESIDENCE_PERMIT';
+  idNumber?: string;
+  faydaSessionId?: string;
   specialRequests?: string;
+}
+
+export interface FaydaStatus {
+  enabled: boolean;
+  liveFlag: boolean;
+  configured: boolean;
+  provider: string;
+  comingSoonTitle: string;
+  comingSoonMessage: string;
+}
+
+export interface FaydaVerifiedProfile {
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  dateOfBirth: string;
+  gender: 'MALE' | 'FEMALE' | 'OTHER' | null;
+  phoneNumber: string;
+  email: string;
+  address: string;
+  nationality: string;
+  idType: 'FAYDA_NATIONAL_ID';
+  faydaNumberMasked?: string | null;
+  faydaSubTokenMasked?: string | null;
+  kycVerified: true;
+  kycProvider: 'VERIFAYDA';
+  verifiedAt: string;
 }
 
 export interface PublicBookingConfirmation {
   id: string;
   confirmationCode: string;
+  bookingReference?: string;
+  accessToken?: string | null;
   status: string;
+  expiresAt?: string | null;
+  confirmedAt?: string | null;
+  receiptDispatchedAt?: string | null;
   checkInDate: string;
   checkOutDate: string;
   nights: number;
@@ -212,11 +247,22 @@ export interface PublicBookingConfirmation {
   paymentGatewayMethod?: string | null;
   paymentGatewayRef?: string | null;
   fsNumber?: string | null;
+  specialRequests?: string | null;
   cancellationPolicySnapshot?: string | null;
   privacyPolicyAcceptedAt?: string | null;
   termsAcceptedAt?: string | null;
+  hotel?: {
+    id: string;
+    name: string;
+    address?: string | null;
+    city?: string | null;
+    country?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    logoUrl?: string | null;
+  } | null;
   roomType: { id: string; name: string; basePrice: number | string; usdBasePrice?: number | string | null };
-  room?: { id: string; number: string } | null;
+  room?: { id: string; number: string; floor?: number | null } | null;
   guest: {
     id: string;
     firstName: string;
@@ -226,7 +272,46 @@ export interface PublicBookingConfirmation {
     phone?: string | null;
     nationality?: string | null;
     guestType?: GuestResidencyType;
+    idType?: string | null;
+    idNumberMasked?: string | null;
+    faydaSubTokenMasked?: string | null;
+    kycVerified?: boolean;
+    kycProvider?: string | null;
+    verifiedAt?: string | null;
   };
+  occupyingGuests?: Array<{
+    id: string;
+    fullName: string;
+    idType: string;
+    idNumberMasked: string;
+    kycVerified?: boolean;
+    kycProvider?: string | null;
+    verifiedAt?: string | null;
+  }>;
+  latestTransaction?: {
+    txRef: string;
+    amount: number;
+    currency: string;
+    status: string;
+    chapaReference?: string | null;
+    paymentMethod?: string | null;
+    verifiedAt?: string | null;
+    createdAt: string;
+  } | null;
+  magicLinks?: {
+    confirmationUrl: string;
+    manageUrl: string;
+  };
+}
+
+export interface InitiateBookingResponse extends PublicBookingConfirmation {
+  bookingReference: string;
+  accessToken: string;
+  checkoutUrl: string | null;
+  txRef: string | null;
+  paymentMode: 'ONLINE_GATEWAY' | 'DEFERRED_TRANSFER';
+  paymentInitError?: string | null;
+  pricingBreakdown: BookingPricingQuote;
 }
 
 export interface PublicInquiryPayload {
@@ -238,6 +323,7 @@ export interface PublicInquiryPayload {
   subject?: string;
   message: string;
   serviceType?: 'CONCIERGE' | 'SPA' | 'TRANSPORT' | 'ROOM_SERVICE' | 'HOUSEKEEPING' | 'OTHER';
+  source?: string;
 }
 
 export function getPublicHotel() {
@@ -283,6 +369,70 @@ export function createPublicBooking(payload: PublicBookingPayload) {
   });
 }
 
+export function initiatePublicBooking(payload: PublicBookingPayload) {
+  return request<{ success: boolean; data: InitiateBookingResponse }>('/api/bookings/initiate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getPublicBookingByToken(ref: string, token: string, txRef?: string | null) {
+  const params = new URLSearchParams({ token });
+  if (txRef) params.set('tx_ref', txRef);
+  return request<{ success: boolean; data: PublicBookingConfirmation }>(
+    `/api/bookings/public/${encodeURIComponent(ref)}?${params.toString()}`
+  );
+}
+
+export function getPublicBookingPdfUrl(ref: string, token: string): string {
+  const params = new URLSearchParams({ token });
+  return `${BASE_URL}/api/bookings/public/${encodeURIComponent(ref)}/pdf?${params.toString()}`;
+}
+
+export function updatePublicBookingPreferences(
+  ref: string,
+  token: string,
+  payload: { specialRequests?: string | null }
+) {
+  const params = new URLSearchParams({ token });
+  return request<{ success: boolean; data: PublicBookingConfirmation }>(
+    `/api/bookings/public/${encodeURIComponent(ref)}?${params.toString()}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function requestBookingLookupOtp(payload: { bookingReference: string; contact: string }) {
+  return request<{
+    success: boolean;
+    message: string;
+    data: { bookingReference: string; expiresAt: string; devOtpPreview?: string };
+  }>('/api/bookings/public/lookup/request-otp', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyBookingLookupOtp(payload: {
+  bookingReference: string;
+  contact: string;
+  otp: string;
+}) {
+  return request<{
+    success: boolean;
+    data: {
+      bookingReference: string;
+      accessToken: string;
+      magicLinks: { confirmationUrl: string; manageUrl: string };
+    };
+  }>('/api/bookings/public/lookup/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export function initializeBookingPayment(payload: {
   orderId: string;
   customerEmail?: string;
@@ -313,7 +463,69 @@ export function getBookingPaymentStatus(txRef: string) {
       paymentMethod?: string | null;
       order?: PublicBookingConfirmation | null;
     };
-  }>(`/api/payments/status/${encodeURIComponent(txRef)}`);
+  }>(`/api/payments/verify/${encodeURIComponent(txRef)}`);
+}
+
+export function verifyPaymentByTxRef(txRef: string) {
+  return getBookingPaymentStatus(txRef);
+}
+
+export function getFaydaStatus() {
+  return request<{ success: boolean; data: FaydaStatus }>('/api/auth/fayda/status');
+}
+
+export function authorizeFayda(payload: {
+  targetType: 'CHECKOUT' | 'PRE_CHECKIN' | 'FRONT_DESK' | 'EMPLOYEE';
+  returnUrl?: string;
+  bookingId?: string;
+}) {
+  return request<{
+    success: boolean;
+    data: {
+      live: boolean;
+      sessionId?: string;
+      authorizationUrl?: string;
+      comingSoonMessage?: string;
+    };
+  }>('/api/auth/fayda/authorize', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getFaydaSession(sessionId: string) {
+  return request<{
+    success: boolean;
+    data: {
+      sessionId: string;
+      targetType: string;
+      status: string;
+      profile: FaydaVerifiedProfile | null;
+    };
+  }>(`/api/auth/fayda/session/${encodeURIComponent(sessionId)}`);
+}
+
+export function submitPublicPreCheckIn(
+  ref: string,
+  token: string,
+  payload: {
+    fullName: string;
+    idType: 'FAYDA_ID' | 'FAYDA_NATIONAL_ID' | 'KEBELE_ID' | 'PASSPORT' | 'RESIDENCE_PERMIT';
+    idNumber: string;
+    idExpiryDate?: string;
+    phoneNumber: string;
+    email?: string;
+    permanentAddress?: string;
+  }
+) {
+  const params = new URLSearchParams({ token });
+  return request<{ success: boolean; data: PublicBookingConfirmation }>(
+    `/api/bookings/public/${encodeURIComponent(ref)}/pre-checkin?${params.toString()}`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
 }
 
 export function createPublicInquiry(payload: PublicInquiryPayload) {

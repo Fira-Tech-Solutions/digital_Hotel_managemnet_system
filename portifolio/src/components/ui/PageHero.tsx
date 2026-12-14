@@ -1,4 +1,6 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
+
+const LOCAL_HERO_FALLBACK = '/hero_frames/ezgif-frame-001.jpg';
 
 interface PageHeroProps {
   eyebrow?: string;
@@ -9,15 +11,30 @@ interface PageHeroProps {
 }
 
 export function PageHero({ eyebrow, title, subtitle, image, children }: PageHeroProps) {
+  const [imgSrc, setImgSrc] = useState(image || '');
+
+  useEffect(() => {
+    setImgSrc(image || '');
+  }, [image]);
+
   return (
     <section className="relative h-[60vh] min-h-[400px] flex items-end overflow-hidden">
-      {image && (
+      {imgSrc && (
         <div className="absolute inset-0">
-          <img src={image} alt={title} className="w-full h-full object-cover" />
+          <img
+            src={imgSrc}
+            alt={title}
+            onError={() => {
+              if (imgSrc !== LOCAL_HERO_FALLBACK) {
+                setImgSrc(LOCAL_HERO_FALLBACK);
+              }
+            }}
+            className="w-full h-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/60 to-primary/20" />
         </div>
       )}
-      {!image && (
+      {!imgSrc && (
         <div className="absolute inset-0 bg-gradient-to-b from-surface to-primary" />
       )}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-16 sm:pb-20">

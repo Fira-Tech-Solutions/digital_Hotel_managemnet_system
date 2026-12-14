@@ -85,10 +85,12 @@ enum RoomStatus {
 
 enum BookingStatus {
   PENDING
+  PENDING_PAYMENT
   CONFIRMED
   CHECKED_IN
   CHECKED_OUT
   CANCELLED
+  EXPIRED
   NO_SHOW
 }
 
@@ -597,6 +599,22 @@ model Guest {
   preferences         String?            // JSON string for flexible preferences
   notes               String?            // internal notes about the guest
   isVip               Boolean            @default(false)
+  totalStays          Int                @default(0)
+
+  // VeriFayda 2.0 (eSignet OIDC) Digital Identity Claims
+  /// @encrypted(AES-256-GCM) VeriFayda sub / FAN token encrypted at rest
+  faydaSubTokenEncrypted String?
+  faydaSubTokenMasked    String?
+  faydaSubHash           String?
+  verifiedFullName       String?
+  verifiedDob            DateTime?
+  verifiedGender         String?
+  verifiedPhoneMasked    String?
+  verifiedAddress        String?
+  kycVerified            Boolean            @default(false)
+  kycProvider            String?
+  verifiedAt             DateTime?
+
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 
@@ -607,6 +625,8 @@ model Guest {
 
   @@index([hotelId])
   @@index([hotelId, email])
+  @@index([hotelId, phone])
+  @@index([hotelId, faydaSubHash])
   @@index([phone])
 }
 
@@ -678,6 +698,12 @@ model Booking {
 
   specialRequests            String?
   confirmationCode           String             @unique @default(uuid())
+  accessToken                String?            @unique
+  expiresAt                  DateTime?
+  confirmedAt                DateTime?
+  receiptDispatchedAt        DateTime?
+  lookupOtpHash              String?
+  lookupOtpExpiresAt         DateTime?
   notes                      String?            // internal notes
   createdAt                  DateTime           @default(now())
   updatedAt                  DateTime           @updatedAt
@@ -693,6 +719,8 @@ model Booking {
   @@index([roomId])
   @@index([checkInDate, checkOutDate])
   @@index([confirmationCode])
+  @@index([accessToken])
+  @@index([status, expiresAt])
   @@index([companyTin])
 }
 
@@ -743,12 +771,29 @@ model OccupyingGuest {
   checkInTimestamp       DateTime?
   checkedInByStaffId     String?
 
+  // VeriFayda 2.0 (eSignet OIDC) Verified Digital KYC Claims
+  /// @encrypted(AES-256-GCM) VeriFayda sub / FAN token encrypted at rest
+  faydaSubTokenEncrypted String?
+  faydaSubTokenMasked    String?
+  faydaSubHash           String?
+  verifiedFullName       String?
+  verifiedDob            DateTime?
+  verifiedGender         String?
+  /// @encrypted(AES-256-GCM)
+  verifiedPhoneEncrypted String?
+  verifiedPhoneMasked    String?
+  verifiedAddress        String?
+  kycVerified            Boolean            @default(false)
+  kycProvider            String?
+  verifiedAt             DateTime?
+
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
 
   @@index([hotelId])
   @@index([bookingId])
   @@index([guestType])
+  @@index([faydaSubHash])
 }
 
 // -----------------------------
@@ -1148,6 +1193,15 @@ model Employee {
   bankName              String?
   bankAccountNumber     String?
 
+  // VeriFayda 2.0 KYC Verification
+  /// @encrypted(AES-256-GCM)
+  faydaSubTokenEncrypted String?
+  faydaSubTokenMasked    String?
+  faydaSubHash           String?
+  kycVerified            Boolean         @default(false)
+  kycProvider            String?
+  verifiedAt             DateTime?
+
   // Employment Terms
   department            Department       @relation(fields: [departmentId], references: [id])
   departmentId          String
@@ -1398,4 +1452,29 @@ model DisciplinaryRecord {
 
   @@index([hotelId])
   @@index([employeeId])
+}
+
+// -----------------------------
+// VeriFayda 2.0 (eSignet OIDC) Verification Sessions
+// -----------------------------
+
+model OidcVerificationSession {
+  id                       String   @id @default(uuid())
+  state                    String   @unique
+  nonce                    String
+  codeVerifier             String
+  targetType               String   @default("CHECKOUT") // CHECKOUT | PRE_CHECKIN | FRONT_DESK | EMPLOYEE
+  bookingId                String?
+  employeeId               String?
+  returnUrl                String
+  status                   String   @default("PENDING") // PENDING | VERIFIED | CONSUMED | FAILED
+  /// @encrypted(AES-256-GCM)
+  verifiedPayloadEncrypted String?
+  errorMessage             String?
+  expiresAt                DateTime
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@index([state, status])
+  @@index([expiresAt])
 }

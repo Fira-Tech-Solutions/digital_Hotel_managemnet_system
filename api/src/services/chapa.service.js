@@ -5,6 +5,10 @@ const { getChapaConfig } = require('../config/chapa');
 const { roundCurrency } = require('../utils/pricing');
 const { emitNewOrder, emitOrderUpdate, emitBookingUpdated } = require('../sockets');
 const { logAudit } = require('../utils/audit');
+const {
+  resolvePortfolioBaseUrl,
+  dispatchPostPaymentDelivery,
+} = require('./bookingNotificationService');
 
 const ORDER_TYPE_PREFIX = {
   HOTEL_BOOKING: 'HTL',
@@ -173,14 +177,22 @@ async function initializePayment({
       booking.guest?.fullName ||
       `${booking.guest?.firstName || 'Hotel'} ${booking.guest?.lastName || 'Guest'}`.trim();
     defaultEmail = booking.guest?.email || defaultEmail;
-    returnPath = '/booking';
+    if (booking.confirmationCode && booking.accessToken) {
+      returnPath = `/booking/confirmation?ref=${encodeURIComponent(booking.confirmationCode)}&token=${encodeURIComponent(booking.accessToken)}`;
+    } else {
+      returnPath = '/booking';
+    }
   }
 
   const txRef = generateTxRef(orderType);
 
-  const frontendBase = resolveFrontendBase(config, returnOrigin);
+  const frontendBase =
+    orderType === 'HOTEL_BOOKING' && !returnOrigin
+      ? resolvePortfolioBaseUrl()
+      : resolveFrontendBase(config, returnOrigin);
   const callbackUrl = `${config.appBaseUrl}/api/payments/webhook/chapa`;
-  const returnUrl = `${frontendBase}${returnPath}?tx_ref=${encodeURIComponent(txRef)}`;
+  const sep = returnPath.includes('?') ? '&' : '?';
+  const returnUrl = `${frontendBase}${returnPath}${sep}tx_ref=${encodeURIComponent(txRef)}`;
 
   const nameParts = String(customerName || defaultName).trim().split(/\s+/);
   const firstName = nameParts[0] || 'Guest';
@@ -531,17 +543,30 @@ async function verifyAndFinalizePayment(txRef) {
           const existingBooking = await db.booking.findUnique({ where: { id: tx.orderId } });
           const generatedFsNumber =
             existingBooking?.fsNumber || `FS-${Date.now().toString().slice(-8)}`;
+          const paidAtNow = new Date();
+          const shouldConfirm = ['PENDING', 'PENDING_PAYMENT', 'EXPIRED'].includes(
+            existingBooking?.status
+          );
           updatedOrder = await db.booking.update({
             where: { id: tx.orderId },
             data: {
               paymentStatus: 'COMPLETED',
               paymentGatewayRef: updatedTx.chapaReference || updatedTx.txRef,
               fsNumber: generatedFsNumber,
-              paidAt: new Date(),
-              status: existingBooking?.status === 'PENDING' ? 'CONFIRMED' : existingBooking?.status,
+              paidAt: paidAtNow,
+              confirmedAt: shouldConfirm ? existingBooking?.confirmedAt || paidAtNow : existingBooking?.confirmedAt,
+              expiresAt: null,
+              status: shouldConfirm ? 'CONFIRMED' : existingBooking?.status,
             },
             include: bookingInclude,
           });
+
+          if (updatedOrder.guestId) {
+            await db.guest.update({
+              where: { id: updatedOrder.guestId },
+              data: { totalStays: { increment: 1 } },
+            });
+          }
 
           await db.payment.create({
             data: {
@@ -590,6 +615,10 @@ async function verifyAndFinalizePayment(txRef) {
         });
       } else if (tx.orderType === 'HOTEL_BOOKING') {
         emitBookingUpdated(result.order);
+        dispatchPostPaymentDelivery(result.order.id).catch((err) => {
+          // eslint-disable-next-line no-console
+          console.error('[Chapa] Post-payment ticket/receipt delivery error:', err?.message || err);
+        });
         logAudit({
           hotelId: result.order.hotelId,
           staffId: null,

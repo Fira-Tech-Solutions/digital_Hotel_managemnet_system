@@ -88,12 +88,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       subtitle: 'Monitor station connectivity and manage device assignments',
     },
     'bookings': {
-      title: 'Bookings & Reservations',
-      subtitle: 'Manage reservations, check-ins, and guest bookings',
-    },
-    'guests': {
-      title: 'Guest Directory',
-      subtitle: 'Manage guest profiles and view booking history',
+      title: 'Bookings & Guests',
+      subtitle: 'Manage reservations, check-ins, guest directory, and stay history',
     },
     'family-plans': {
       title: 'Family Plan Packages',
