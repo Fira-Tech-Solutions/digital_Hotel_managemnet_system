@@ -200,7 +200,7 @@ DB_CREATED=false
 if [[ "$DB_EXISTS" != "1" ]]; then
   docker exec "$CONTAINER_NAME" psql -U "$PG_USER" -d postgres -c "CREATE DATABASE \"${TARGET_DB}\";" >/dev/null
   DB_CREATED=true
-  (cd "$ROOT_DIR/api" && npx prisma migrate deploy >/dev/null)
+  (cd "$ROOT_DIR/api" && npx prisma migrate deploy >/dev/null && npx prisma db push --skip-generate --accept-data-loss >/dev/null)
 fi
 
 ACTIVE_BRANCH="$(git -C "$ROOT_DIR" branch --show-current)"
