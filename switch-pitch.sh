@@ -17,6 +17,7 @@ Usage:
 Examples:
   ./switch-pitch.sh main
   ./switch-pitch.sh melka-adama
+  ./switch-pitch.sh dembel-view
   ./switch-pitch.sh robi-hotel --new
 EOF
 }

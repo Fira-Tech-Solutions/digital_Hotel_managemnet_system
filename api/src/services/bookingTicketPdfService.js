@@ -1,9 +1,5 @@
-const fs = require('fs');
-const path = require('path');
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
-
-const LOGO_PATH = path.join(__dirname, '../assets/logo.png');
 
 function formatMoney(amount, currency = 'ETB') {
   const num = Number(amount || 0);
@@ -37,48 +33,57 @@ async function generateBookingTicketPdf({ booking, verificationUrl }) {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    const hotelName = booking.hotel?.name || 'Melka Adama Hotel';
+    const hotelName = booking.hotel?.name || 'Dembel View International Hotel';
     const currency = booking.currency || 'ETB';
     const guestName =
       booking.guest?.fullName ||
       `${booking.guest?.firstName || ''} ${booking.guest?.lastName || ''}`.trim() ||
       'Guest';
 
-    // Header Banner (Melka Adama Deep Botanical Charcoal & Sunrise Gold)
-    doc.rect(0, 0, doc.page.width, 114).fill('#1F2912');
-    doc.rect(0, 111, doc.page.width, 3).fill('#E59A1C');
+    // Header Banner (Dembel View Midnight Navy & Terracotta Copper)
+    doc.rect(0, 0, doc.page.width, 114).fill('#162436');
+    doc.rect(0, 111, doc.page.width, 3).fill('#C26D1F');
 
-    // Melka Adama emblem badge in PDF banner (fallback to compact vector crest if missing)
-    if (fs.existsSync(LOGO_PATH)) {
-      doc.roundedRect(44, 28, 48, 48, 8).fillAndStroke('#FFFFFF', '#E59A1C');
-      doc.image(LOGO_PATH, 47, 31, { fit: [42, 42], align: 'center', valign: 'center' });
-    } else {
-      doc.circle(68, 54, 20).fill('#3D4F24').strokeColor('#E59A1C').lineWidth(1.5).stroke();
-      doc.circle(68, 49, 6.5).fill('#E59A1C');
-      doc.polygon([54, 62], [62, 50], [68, 57], [75, 48], [82, 62]).fill('#5D7430');
-    }
-
-    doc.fillColor('#E59A1C').font('Helvetica-Bold').fontSize(19).text(hotelName.toUpperCase(), 100, 26);
+    // Dembel View geometric architectural skyline & balcony arch emblem badge
+    doc.roundedRect(44, 28, 48, 48, 8).fillAndStroke('#FFFFFF', '#C26D1F');
+    // Left & right architectural wings
+    doc.polygon([52, 66], [52, 48], [60, 44], [60, 66]).fill('#274060');
+    doc.polygon([84, 66], [84, 48], [76, 44], [76, 66]).fill('#274060');
+    // Central skyline tower
+    doc.polygon([60, 66], [60, 38], [68, 34], [76, 38], [76, 66]).fill('#162436');
+    // Balcony arch & keystone
     doc
-      .fillColor('#F6CE55')
+      .moveTo(64, 66)
+      .lineTo(64, 53)
+      .bezierCurveTo(64, 49, 72, 49, 72, 53)
+      .lineTo(72, 66)
+      .lineWidth(2)
+      .strokeColor('#C26D1F')
+      .stroke();
+    doc.circle(68, 42, 1.8).fill('#E89B4B');
+    doc.moveTo(50, 66).lineTo(86, 66).lineWidth(1.5).strokeColor('#C26D1F').stroke();
+
+    doc.fillColor('#E89B4B').font('Helvetica-Bold').fontSize(16.5).text(hotelName.toUpperCase(), 102, 26, { width: 445 });
+    doc
+      .fillColor('#C26D1F')
       .font('Helvetica-Bold')
       .fontSize(8.5)
-      .text('AWARD-WINNING 3-STAR HOSPITALITY  •  GATEWAY OF ADAMA', 100, 48);
+      .text('MODERN COMFORT & EVENT HOSTING  •  WENJI MAZORIA, ADAMA', 102, 48);
     doc
-      .fillColor('#FAF9F5')
+      .fillColor('#F4F6F9')
       .font('Helvetica')
       .fontSize(8.5)
       .text(
         booking.hotel?.address ||
-          'In front of Aba Gadaa Conference Center, Mojo–Adama Road, Adama, Oromia, Ethiopia',
-        100,
+          'Wenji Mazoria, Kebele 09, Adama, Oromia, Ethiopia',
+        102,
         62
       )
       .text(
-        `Tel: ${booking.hotel?.contactPhone || '+251 96 992 9292 / +251 22 212 2426'}   •   Email: ${
-          booking.hotel?.contactEmail || 'melkaadama2@gmail.com'
+        `Tel: ${booking.hotel?.contactPhone || '+251 93 030 3712 / +251 22 111 0505'}   •   Email: ${
+          booking.hotel?.contactEmail || 'dembelviewinthotel@gmail.com'
         }`,
-        100,
+        102,
         75
       );
     if (booking.hotel?.tinNumber || booking.hotel?.vatRegistrationNumber) {
@@ -86,7 +91,7 @@ async function generateBookingTicketPdf({ booking, verificationUrl }) {
         `Hotel TIN: ${booking.hotel?.tinNumber || 'N/A'}   •   VAT Reg: ${
           booking.hotel?.vatRegistrationNumber || 'N/A'
         }`,
-        100,
+        102,
         88
       );
     }

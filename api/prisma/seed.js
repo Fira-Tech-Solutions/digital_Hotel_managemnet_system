@@ -9,7 +9,7 @@ async function main() {
   const hotelName =
     envHotelName && envHotelName.trim().toLowerCase() !== 'adama hotel'
       ? envHotelName.trim()
-      : 'Melka Adama Hotel';
+      : 'Dembel View International Hotel';
   const ownerEmail = process.env.SEED_OWNER_EMAIL || 'admin@adama-hotel.com';
   const ownerPassword = process.env.SEED_OWNER_PASSWORD || 'Admin123!';
 
@@ -23,18 +23,18 @@ async function main() {
     { day: 'Sunday', openTime: '07:00', closeTime: '22:30', kitchenCutoff: '22:00', isOpen: true },
   ]);
 
-  const melkaHotelData = {
+  const dembelHotelData = {
     name: hotelName,
-    slug: 'melka-adama-hotel',
+    slug: 'dembel-view-international-hotel',
     description:
-      'Award-Winning 3-Star Hospitality at the Gateway of Adama (Oromia Tourism Commission 3-Star Award Winner). Located in front of Aba Gadaa Conference Center along Mojo–Adama Road, Melka Adama Hotel offers 56 spacious rooms & suites, authentic Ethiopian & international dining, a Health Club & Spa, and multi-purpose conference & wedding halls.',
-    contactEmail: 'melkaadama2@gmail.com',
-    contactPhone: '+251 96 992 9292 / +251 22 212 2426',
-    address: 'In front of Aba Gadaa Conference Center, Mojo–Adama Road, Adama, Oromia, Ethiopia',
+      'Modern comfort and seamless event hosting at Wenji Mazoria, Kebele 09, Adama (~1.5 km from Galma Abba Gadaa). Dembel View International Hotel features 55 balcony rooms & suites, a dedicated conference room & full-package event hosting, on-site restaurant, bar & lounge, and 24-hour business & guest essentials.',
+    contactEmail: 'dembelviewinthotel@gmail.com',
+    contactPhone: '+251 93 030 3712 / +251 22 111 0505',
+    address: 'Wenji Mazoria, Kebele 09, Adama, Oromia, Ethiopia',
     operatingHours: defaultOperatingHours,
     languages: ['en', 'am', 'om'],
     defaultCancellationPolicy:
-      'Check-in: 14:00 | Check-out: 11:00 | 24-Hour Front Desk | Minimum check-in age: 18. Free cancellation up to 48 hours prior to check-in (14:00 EAT). Late cancellations or no-shows incur a 1-night room charge plus 10% service charge and applicable 15% VAT.',
+      'Check-in: 14:00 | Check-out: 11:00 | 24-Hour Front Desk | Minimum check-in age: 18+. Free cancellation up to 48 hours prior to check-in (14:00 EAT). Late cancellations or no-shows incur a 1-night room charge plus 10% service charge and applicable 15% VAT.',
   };
 
   console.log('='.repeat(60));
@@ -45,19 +45,19 @@ async function main() {
   // 1. Hotel + Theme
   // ─────────────────────────────────────────────
   let hotel = (await prisma.hotel.findFirst({
-    where: { OR: [{ name: hotelName }, { slug: melkaHotelData.slug }] },
+    where: { OR: [{ name: hotelName }, { slug: dembelHotelData.slug }] },
   })) || (await prisma.hotel.findFirst());
 
   if (!hotel) {
     hotel = await prisma.hotel.create({
       data: {
-        ...melkaHotelData,
+        ...dembelHotelData,
         theme: {
           create: {
             templateId: 'classic-grid',
-            primaryColor: '#3D4F24',
-            secondaryColor: '#E59A1C',
-            backgroundColor: '#FAF9F5',
+            primaryColor: '#162436',
+            secondaryColor: '#C26D1F',
+            backgroundColor: '#F4F6F9',
             fontFamily: 'Plus Jakarta Sans',
           },
         },
@@ -67,45 +67,44 @@ async function main() {
   } else {
     hotel = await prisma.hotel.update({
       where: { id: hotel.id },
-      data: melkaHotelData,
+      data: dembelHotelData,
     });
     await prisma.hotelTheme.upsert({
       where: { hotelId: hotel.id },
       update: {
-        primaryColor: '#3D4F24',
-        secondaryColor: '#E59A1C',
-        backgroundColor: '#FAF9F5',
+        primaryColor: '#162436',
+        secondaryColor: '#C26D1F',
+        backgroundColor: '#F4F6F9',
         fontFamily: 'Plus Jakarta Sans',
       },
       create: {
         hotelId: hotel.id,
         templateId: 'classic-grid',
-        primaryColor: '#3D4F24',
-        secondaryColor: '#E59A1C',
-        backgroundColor: '#FAF9F5',
+        primaryColor: '#162436',
+        secondaryColor: '#C26D1F',
+        backgroundColor: '#F4F6F9',
         fontFamily: 'Plus Jakarta Sans',
       },
     });
-    console.log(`  [~] Hotel updated to Melka Adama Hotel: ${hotel.name} (${hotel.id})`);
+    console.log(`  [~] Hotel updated to Dembel View International Hotel: ${hotel.name} (${hotel.id})`);
   }
 
   // ─────────────────────────────────────────────
   // 2. Departments
   // ─────────────────────────────────────────────
   const departmentDefs = [
-    { name: 'Front Office', code: 'FRONT_OFFICE', description: '24-hour front desk, check-in/out, parking & luggage storage' },
-    { name: 'Housekeeping', code: 'HOUSEKEEPING', description: 'Daily room housekeeping, landscaped garden upkeep & turndown' },
-    { name: 'Food & Beverage', code: 'FOOD_AND_BEVERAGE', description: 'Restaurant, bar & lounge, breakfast & banquet service' },
-    { name: 'Restaurant', code: 'RESTAURANT', description: 'Authentic Ethiopian & international dine-in, breakfast & room service' },
-    { name: 'Bar & Lounge', code: 'BAR', description: 'Beverage service, Ethiopian coffee & lounge' },
-    { name: 'Kitchen', code: 'KITCHEN', description: 'Ethiopian & international culinary preparation' },
-    { name: 'Health Club & Spa', code: 'SPA', description: 'Fitness center/gym, steam, sauna, and massage packages' },
-    { name: 'Maintenance', code: 'MAINTENANCE', description: 'Facility repairs, elevator & equipment upkeep' },
-    { name: 'Security', code: 'SECURITY', description: '24-hour property security, secure parking & access control' },
-    { name: 'Laundry', code: 'LAUNDRY', description: 'Guest laundry service, uniform pressing, dry cleaning' },
-    { name: 'Events & Conferences', code: 'EVENTS', description: 'Multi-purpose conference, meeting & wedding halls opposite Aba Gadaa Conference Center' },
+    { name: 'Front Office', code: 'FRONT_OFFICE', description: '24-hour front desk, check-in/out, free private parking & luggage storage' },
+    { name: 'Housekeeping', code: 'HOUSEKEEPING', description: 'Daily room housekeeping, balcony & public corridor upkeep' },
+    { name: 'Food & Beverage', code: 'FOOD_AND_BEVERAGE', description: 'Restaurant, bar & lounge, breakfast & full-package event catering' },
+    { name: 'Restaurant', code: 'RESTAURANT', description: 'Ethiopian breakfast, international cuisine & room service' },
+    { name: 'Bar & Lounge', code: 'BAR', description: 'Evening bar & lounge, Ethiopian coffee & beverages' },
+    { name: 'Kitchen', code: 'KITCHEN', description: 'Ethiopian & international culinary preparation and catering' },
+    { name: 'Maintenance', code: 'MAINTENANCE', description: 'Facility repairs, elevator & conference AV upkeep' },
+    { name: 'Security', code: 'SECURITY', description: '24-hour property security, private on-site parking & access control' },
+    { name: 'Laundry', code: 'LAUNDRY', description: 'Guest laundry service, garment pressing, dry cleaning' },
+    { name: 'Events & Conferences', code: 'EVENTS', description: 'Dedicated meeting & conference room hosting daily workshops, seminars, and full-package event & catering deliveries' },
     { name: 'Finance & Admin', code: 'FINANCE_ADMIN', description: 'Finance, accounting, HR, and administration' },
-    { name: 'Management', code: 'MANAGEMENT', description: 'Hotel administration, finance, HR' },
+    { name: 'Management', code: 'MANAGEMENT', description: 'Hotel administration, finance, HR & business center oversight' },
   ];
 
   const departments = {};
@@ -142,7 +141,7 @@ async function main() {
     { name: 'FINANCE_MANAGER', description: 'Manages payments, invoices, financial reports, payroll, and accounting.', isSystem: false },
     { name: 'HR_MANAGER', description: 'Manages Ethiopian HRM directory, shifts, attendance, leaves, and payroll drafts.', isSystem: false },
     { name: 'DEPARTMENT_HEAD', description: 'Department supervisor with shift roster, attendance approval, and leave review access.', isSystem: false },
-    { name: 'SPA_MANAGER', description: 'Manages spa services, treatments, and wellness bookings.', isSystem: false },
+    { name: 'EVENTS_MANAGER', description: 'Manages conference room bookings, seminars, and full-package event catering deliveries.', isSystem: false },
     { name: 'GUEST', description: 'Guest-level access for ordering, service requests, and viewing the menu.', isSystem: false },
   ];
 
@@ -309,7 +308,7 @@ async function main() {
       'hr.read', 'hr.update', 'hr.approve',
       'users.read',
     ],
-    SPA_MANAGER: [
+    EVENTS_MANAGER: [
       'guests.read',
       'service_requests.read', 'service_requests.assign', 'service_requests.complete',
       'departments.read',
@@ -446,10 +445,10 @@ async function main() {
   const stationDefs = [
     { name: 'Front Desk (24h)', code: 'FRONTDESK-01', departmentCode: 'FRONT_OFFICE', status: 'ONLINE', deviceIdentifier: 'iPad-FrontDesk-01' },
     { name: 'Main Kitchen', code: 'KITCHEN-01', departmentCode: 'KITCHEN', status: 'ONLINE', deviceIdentifier: 'Tablet-Kitchen-01' },
-    { name: 'Main Bar & Lounge', code: 'BAR-01', departmentCode: 'BAR', status: 'ONLINE', deviceIdentifier: 'Tablet-Bar-01' },
+    { name: 'Bar & Lounge', code: 'BAR-01', departmentCode: 'BAR', status: 'ONLINE', deviceIdentifier: 'Tablet-Bar-01' },
     { name: 'Restaurant Floor', code: 'RESTAURANT-01', departmentCode: 'RESTAURANT', status: 'ONLINE', deviceIdentifier: 'Tablet-Restaurant-01' },
     { name: 'Housekeeping Hub', code: 'HOUSEKEEPING-01', departmentCode: 'HOUSEKEEPING', status: 'ONLINE', deviceIdentifier: 'Phone-HK-01' },
-    { name: 'Health Club & Spa', code: 'SPA-01', departmentCode: 'SPA', status: 'ONLINE', deviceIdentifier: 'iPad-Spa-01' },
+    { name: 'Conference & Events Desk', code: 'EVENTS-01', departmentCode: 'EVENTS', status: 'ONLINE', deviceIdentifier: 'iPad-Events-01' },
   ];
 
   const stations = {};
@@ -481,10 +480,16 @@ async function main() {
   }
 
   // ─────────────────────────────────────────────
-  // 8. Room Types (Melka Adama 56-Room Tiers)
+  // 8. Room Types (Dembel View 55-Room Tiers)
   // ─────────────────────────────────────────────
-  // Deactivate any legacy placeholder room types from earlier seeds
-  const legacyRoomTypeNames = ['Deluxe Room', 'Junior Suite', 'Presidential Suite'];
+  const legacyRoomTypeNames = [
+    'Deluxe Room',
+    'Junior Suite',
+    'Presidential Suite',
+    'Standard Single/Double Room',
+    'Deluxe Mountain-View Room',
+    'Executive Suite',
+  ];
   await prisma.roomType.updateMany({
     where: { hotelId: hotel.id, name: { in: legacyRoomTypeNames } },
     data: { isActive: false },
@@ -492,22 +497,21 @@ async function main() {
 
   const roomTypeDefs = [
     {
-      name: 'Standard Single/Double Room',
+      name: 'Standard Single Room',
       description:
-        'Comfortable, well-appointed room with crisp bedding, mountain or Adama city views, high-speed Wi-Fi, satellite TV, work desk, and daily housekeeping.',
-      basePrice: 3800.0,
-      usdBasePrice: 45.0,
-      maxCapacity: 2,
-      bedType: 'Queen or Twin',
-      sizeSqm: 28,
+        'Clean, quiet single room designed for business travelers and workshop delegates, featuring a dedicated work desk, flat-screen satellite TV, high-speed Wi-Fi, en-suite bathroom, and daily housekeeping.',
+      basePrice: 1800.0,
+      usdBasePrice: 25.0,
+      maxCapacity: 1,
+      bedType: 'Single / Queen',
+      sizeSqm: 22,
       amenities: [
         'wifi',
         'satellite_tv',
-        'mountain_and_city_views',
-        'daily_housekeeping',
         'work_desk',
+        'ensuite_bathroom',
+        'daily_housekeeping',
         'hot_shower',
-        'safe',
       ],
       images: [
         'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200&q=80',
@@ -516,25 +520,23 @@ async function main() {
       sortOrder: 0,
     },
     {
-      name: 'Deluxe Mountain-View Room',
+      name: 'Standard Double Room with Balcony',
       description:
-        'Spacious upper-floor room overlooking Adama and the surrounding Rift Valley ridges, featuring a plush King bed, coffee & tea maker, high-speed Wi-Fi, satellite TV, and daily housekeeping.',
-      basePrice: 5500.0,
-      usdBasePrice: 65.0,
+        'Bright double room opening onto a private balcony overlooking Adama, furnished with a comfortable seating area, dedicated work desk, flat-screen satellite TV, high-speed Wi-Fi, and daily housekeeping.',
+      basePrice: 2400.0,
+      usdBasePrice: 35.0,
       maxCapacity: 2,
-      bedType: 'King',
-      sizeSqm: 36,
+      bedType: 'Double / Queen',
+      sizeSqm: 30,
       amenities: [
+        'private_balcony',
+        'city_view',
+        'seating_area',
+        'work_desk',
         'wifi',
         'satellite_tv',
-        'mountain_views',
         'daily_housekeeping',
-        'air_conditioning',
-        'minibar',
-        'coffee_machine',
-        'work_desk',
-        'rain_shower',
-        'safe',
+        'hot_shower',
       ],
       images: [
         'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200&q=80',
@@ -543,26 +545,23 @@ async function main() {
       sortOrder: 1,
     },
     {
-      name: 'Executive Suite',
+      name: 'Deluxe Double Room with Mini-Bar',
       description:
-        'Expansive fifth-floor suite with a separate living lounge, panoramic mountain & city views, dining area, high-speed Wi-Fi, satellite TV, and 24-hour room service—ideal for executives, delegates, and families.',
-      basePrice: 9500.0,
-      usdBasePrice: 110.0,
-      maxCapacity: 4,
-      bedType: 'King + Living Lounge',
-      sizeSqm: 62,
+        'Spacious corner accommodation featuring a private balcony, in-room mini-bar, dedicated seating lounge, hair dryer, work desk, flat-screen satellite TV, high-speed Wi-Fi, and 24-hour room service.',
+      basePrice: 3200.0,
+      usdBasePrice: 45.0,
+      maxCapacity: 3,
+      bedType: 'King',
+      sizeSqm: 40,
       amenities: [
+        'private_balcony',
+        'minibar',
+        'seating_area',
+        'hair_dryer',
+        'work_desk',
         'wifi',
         'satellite_tv',
-        'panoramic_mountain_views',
         'daily_housekeeping',
-        'air_conditioning',
-        'sofa',
-        'dining_area',
-        'minibar',
-        'coffee_machine',
-        'work_desk',
-        'rain_shower',
         'safe',
       ],
       images: [
@@ -594,27 +593,27 @@ async function main() {
   }
 
   // ─────────────────────────────────────────────
-  // 9. Rooms (Exact 56-Room Inventory)
-  //    28 Standard (101–114, 201–214)
-  //    20 Deluxe Mountain-View (301–310, 401–410)
-  //     8 Executive Suite (501–508)
+  // 9. Rooms (Exact 55-Room Inventory)
+  //    25 Standard Single Room (101–112, 201–213)
+  //    20 Standard Double Room with Balcony (301–310, 401–410)
+  //    10 Deluxe Double Room with Mini-Bar (501–510)
   // ─────────────────────────────────────────────
   const roomDefs = [];
-  for (let i = 1; i <= 14; i++) {
+  for (let i = 1; i <= 12; i++) {
     const num = `1${String(i).padStart(2, '0')}`;
     roomDefs.push({
       number: num,
       floor: 1,
-      typeName: 'Standard Single/Double Room',
+      typeName: 'Standard Single Room',
       status: i === 3 ? 'OCCUPIED' : 'READY',
     });
   }
-  for (let i = 1; i <= 14; i++) {
+  for (let i = 1; i <= 13; i++) {
     const num = `2${String(i).padStart(2, '0')}`;
     roomDefs.push({
       number: num,
       floor: 2,
-      typeName: 'Standard Single/Double Room',
+      typeName: 'Standard Single Room',
       status: i === 2 ? 'DIRTY' : 'READY',
     });
   }
@@ -623,7 +622,7 @@ async function main() {
     roomDefs.push({
       number: num,
       floor: 3,
-      typeName: 'Deluxe Mountain-View Room',
+      typeName: 'Standard Double Room with Balcony',
       status: i === 4 ? 'OCCUPIED' : 'READY',
     });
   }
@@ -632,19 +631,25 @@ async function main() {
     roomDefs.push({
       number: num,
       floor: 4,
-      typeName: 'Deluxe Mountain-View Room',
+      typeName: 'Standard Double Room with Balcony',
       status: 'READY',
     });
   }
-  for (let i = 1; i <= 8; i++) {
+  for (let i = 1; i <= 10; i++) {
     const num = `5${String(i).padStart(2, '0')}`;
     roomDefs.push({
       number: num,
       floor: 5,
-      typeName: 'Executive Suite',
+      typeName: 'Deluxe Double Room with Mini-Bar',
       status: 'READY',
     });
   }
+
+  // Deactivate any rooms outside the 55-room inventory
+  await prisma.room.updateMany({
+    where: { hotelId: hotel.id, number: { notIn: roomDefs.map((r) => r.number) } },
+    data: { isActive: false },
+  });
 
   for (const def of roomDefs) {
     const targetTypeId = roomTypes[def.typeName].id;
@@ -673,14 +678,13 @@ async function main() {
       });
     }
   }
-  console.log(`  [+] Rooms ensured: ${roomDefs.length} total (28 Standard, 20 Deluxe Mountain-View, 8 Executive Suites)`);
+  console.log(`  [+] Rooms ensured: ${roomDefs.length} total (25 Standard Single, 20 Standard Double w/ Balcony, 10 Deluxe Double w/ Mini-Bar)`);
 
   // ─────────────────────────────────────────────
-  // 10. Verified Locations (Rooms + Dining + Events + Health Club & Spa)
+  // 10. Verified Locations (55 Rooms + Dining + Conference & Events + Business Center)
   // ─────────────────────────────────────────────
-  // Deactivate any unverified Pool Area location from earlier seeds
   await prisma.location.updateMany({
-    where: { hotelId: hotel.id, OR: [{ type: 'POOL' }, { name: 'Pool Area' }] },
+    where: { hotelId: hotel.id, OR: [{ type: 'POOL' }, { type: 'SPA' }, { name: 'Pool Area' }] },
     data: { isActive: false, status: 'inactive' },
   });
 
@@ -690,7 +694,7 @@ async function main() {
       type: 'ROOM',
       floor: r.floor,
       roomNumber: r.number,
-      capacity: r.typeName === 'Executive Suite' ? 4 : 2,
+      capacity: r.typeName === 'Standard Single Room' ? 1 : r.typeName === 'Deluxe Double Room with Mini-Bar' ? 3 : 2,
       area: `Floor ${r.floor}`,
     })),
     { name: 'Restaurant Table 1', type: 'RESTAURANT_TABLE', area: 'Main Restaurant', floor: 1, capacity: 4 },
@@ -701,13 +705,11 @@ async function main() {
     { name: 'Bar & Lounge Table 1', type: 'BAR_TABLE', area: 'Bar & Lounge', floor: 1, capacity: 2 },
     { name: 'Bar & Lounge Table 2', type: 'BAR_TABLE', area: 'Bar & Lounge', floor: 1, capacity: 2 },
     { name: 'Bar & Lounge Table 3', type: 'BAR_TABLE', area: 'Bar & Lounge', floor: 1, capacity: 4 },
-    { name: 'Garden Terrace Table 1', type: 'TERRACE', area: 'Landscaped Garden', floor: 1, capacity: 6 },
-    { name: 'Garden Terrace Table 2', type: 'TERRACE', area: 'Landscaped Garden', floor: 1, capacity: 6 },
-    { name: 'Aba Gadaa View Conference Hall', type: 'CONFERENCE_HALL', area: 'Conference Wing', floor: 2, capacity: 220 },
-    { name: 'Melka Wedding & Banquet Hall', type: 'EVENT_AREA', area: 'Banquet Hall', floor: 1, capacity: 350 },
-    { name: 'Oromia Executive Meeting Room', type: 'CONFERENCE_HALL', area: 'Conference Wing', floor: 2, capacity: 45 },
-    { name: 'Health Club & Spa Reception', type: 'SPA', area: 'Wellness Wing', floor: 1, capacity: 20 },
-    { name: 'Main Lobby', type: 'LOBBY', area: '24-Hour Front Desk', floor: 1, capacity: 50 },
+    { name: 'Dembel View Conference Hall', type: 'CONFERENCE_HALL', area: 'Conference Wing', floor: 2, capacity: 180 },
+    { name: 'Wenji Seminar & Workshop Room', type: 'CONFERENCE_HALL', area: 'Conference Wing', floor: 2, capacity: 60 },
+    { name: 'Adama Banquet & Event Hall', type: 'EVENT_AREA', area: 'Events Wing', floor: 1, capacity: 250 },
+    { name: 'Business Center & Lounge', type: 'LOBBY', area: 'Ground Floor', floor: 1, capacity: 20 },
+    { name: 'Main Lobby', type: 'LOBBY', area: '24-Hour Front Desk', floor: 1, capacity: 40 },
   ];
 
   const locationCount = { ROOM: 0, TABLE: 0, OTHER: 0 };
@@ -793,13 +795,14 @@ async function main() {
   }
 
   // ─────────────────────────────────────────────
-  // 12. Menu Categories & Items (Authentic Ethiopian & International Dining in ETB)
+  // 12. Menu Categories & Items (Ethiopian Breakfast, Lunch/Dinner, Coffee/Tea & Lounge Beverages in ETB)
   // ─────────────────────────────────────────────
   const categoryDefs = [
-    { name: 'Starters', sortOrder: 0 },
-    { name: 'Mains', sortOrder: 1 },
-    { name: 'Desserts', sortOrder: 2 },
-    { name: 'Drinks', sortOrder: 3 },
+    { name: 'Breakfast', sortOrder: 0 },
+    { name: 'Starters', sortOrder: 1 },
+    { name: 'Mains', sortOrder: 2 },
+    { name: 'Coffee, Tea & Desserts', sortOrder: 3 },
+    { name: 'Lounge Beverages', sortOrder: 4 },
   ];
 
   const categories = {};
@@ -812,6 +815,11 @@ async function main() {
         data: { hotelId: hotel.id, ...def },
       });
       console.log(`  [+] Menu Category created: ${cat.name}`);
+    } else {
+      cat = await prisma.category.update({
+        where: { id: cat.id },
+        data: { sortOrder: def.sortOrder },
+      });
     }
     categories[def.name] = cat;
   }
@@ -819,12 +827,78 @@ async function main() {
   const kitchenDept = departments['KITCHEN'];
   const barDept = departments['BAR'];
 
+  const upsertMenuItem = async (categoryName, item) => {
+    const categoryId = categories[categoryName].id;
+    const existing = await prisma.menuItem.findFirst({
+      where: { categoryId, name: item.name },
+    });
+    if (!existing) {
+      await prisma.menuItem.create({
+        data: {
+          categoryId,
+          name: item.name,
+          description: item.description,
+          price: item.price,
+          isAvailable: true,
+          isChefSpecial: item.isChefSpecial || false,
+          dietaryTags: item.dietaryTags || [],
+          sortOrder: item.sortOrder,
+          departmentId: item.departmentId,
+          customizationGroups: item.customizationGroups || undefined,
+        },
+      });
+      console.log(`  [+] Menu Item: ${item.name} (ETB ${item.price})`);
+    } else if (Number(existing.price) < 50) {
+      await prisma.menuItem.update({
+        where: { id: existing.id },
+        data: { price: item.price, description: item.description },
+      });
+    }
+  };
+
+  // --- Ethiopian & Continental Breakfast ---
+  const breakfastData = [
+    {
+      name: 'Chechebsa with Spiced Butter & Honey',
+      description: 'Warm pan-toasted flatbread tossed in berbere and niter kibbeh, drizzled with highland honey.',
+      price: 280.0,
+      dietaryTags: ['VEGETARIAN'],
+      sortOrder: 0,
+      departmentId: kitchenDept.id,
+    },
+    {
+      name: 'Ful Medames Special',
+      description: 'Slow-simmered fava beans garnished with fresh tomatoes, onions, chili, olive oil, and warm bread.',
+      price: 260.0,
+      dietaryTags: ['VEGETARIAN'],
+      sortOrder: 1,
+      departmentId: kitchenDept.id,
+    },
+    {
+      name: 'Injera Firfir',
+      description: 'Shredded teff injera simmered in rich berbere sauce with spiced butter and fresh green chili.',
+      price: 320.0,
+      dietaryTags: ['SPICY'],
+      sortOrder: 2,
+      departmentId: kitchenDept.id,
+    },
+    {
+      name: 'Dembel View Continental Breakfast',
+      description: 'Two farm-fresh eggs to order, grilled tomato, toasted bread, seasonal Adama fruit platter, and Ethiopian coffee.',
+      price: 420.0,
+      dietaryTags: ['VEGETARIAN'],
+      sortOrder: 3,
+      departmentId: kitchenDept.id,
+    },
+  ];
+  for (const item of breakfastData) await upsertMenuItem('Breakfast', item);
+
   // --- Starters ---
   const startersData = [
     {
       name: 'Sambusa Trio',
       description: 'Crisp golden pastry parcels filled with spiced lentils, served with fresh herb chutney.',
-      price: 280.0,
+      price: 250.0,
       dietaryTags: ['VEGETARIAN'],
       sortOrder: 0,
       departmentId: kitchenDept.id,
@@ -854,56 +928,30 @@ async function main() {
       departmentId: kitchenDept.id,
     },
     {
-      name: 'Gomen Starter',
-      description: 'Collard greens sautéed with garlic and ginger, served with warm injera.',
+      name: 'Gomen & Ayib Starter',
+      description: 'Collard greens sautéed with garlic and ginger, paired with fresh cottage cheese and warm injera.',
       price: 240.0,
       dietaryTags: ['VEGETARIAN', 'GLUTEN_FREE'],
       sortOrder: 2,
       departmentId: kitchenDept.id,
     },
     {
-      name: 'Melka Continental Breakfast',
-      description: 'Farm-fresh eggs, roasted tomatoes, seasonal Adama fruit platter, toasted bread & Ethiopian coffee.',
-      price: 450.0,
-      dietaryTags: ['VEGETARIAN'],
+      name: 'Dembel Club Sandwich & Fries',
+      description: 'Triple-decker grilled chicken, egg, crisp lettuce, and tomato on toasted bread with spiced fries.',
+      price: 490.0,
+      dietaryTags: [],
       sortOrder: 3,
       departmentId: kitchenDept.id,
     },
   ];
+  for (const item of startersData) await upsertMenuItem('Starters', item);
 
-  for (const item of startersData) {
-    const existing = await prisma.menuItem.findFirst({
-      where: { categoryId: categories['Starters'].id, name: item.name },
-    });
-    if (!existing) {
-      await prisma.menuItem.create({
-        data: {
-          categoryId: categories['Starters'].id,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          isAvailable: true,
-          dietaryTags: item.dietaryTags || [],
-          sortOrder: item.sortOrder,
-          departmentId: item.departmentId,
-          customizationGroups: item.customizationGroups || undefined,
-        },
-      });
-      console.log(`  [+] Menu Item: ${item.name} (ETB ${item.price})`);
-    } else if (Number(existing.price) < 50) {
-      await prisma.menuItem.update({
-        where: { id: existing.id },
-        data: { price: item.price, description: item.description },
-      });
-    }
-  }
-
-  // --- Mains ---
+  // --- Lunch & Dinner (Mains) ---
   const mainsData = [
     {
       name: 'Doro Wat',
       description: 'Slow-simmered Ethiopian chicken stew in rich berbere sauce with teff injera and boiled egg.',
-      price: 680.0,
+      price: 650.0,
       isChefSpecial: true,
       dietaryTags: ['SPICY'],
       sortOrder: 0,
@@ -926,9 +974,9 @@ async function main() {
       },
     },
     {
-      name: 'Adama Special Tibs',
+      name: 'Adama Special Beef Tibs',
       description: 'Sautéed prime beef cubes with rosemary, green chili, and caramelized onions, served with injera.',
-      price: 750.0,
+      price: 720.0,
       isChefSpecial: true,
       dietaryTags: ['SPICY'],
       sortOrder: 1,
@@ -952,130 +1000,86 @@ async function main() {
     {
       name: 'Beyaynetu Platter',
       description: 'Colorful fasting assortment of lentils, shiro, gomen, and beets served over fresh teff injera.',
-      price: 490.0,
+      price: 460.0,
       isChefSpecial: false,
       dietaryTags: ['VEGETARIAN', 'VEGAN', 'GLUTEN_FREE'],
       sortOrder: 2,
       departmentId: kitchenDept.id,
     },
     {
-      name: 'Grilled Nile Tilapia',
+      name: 'Grilled Rift Valley Tilapia',
       description: 'Fresh Rift Valley tilapia grilled with lemon & herbs, served with steamed rice and seasonal vegetables.',
-      price: 690.0,
+      price: 660.0,
       isChefSpecial: true,
       dietaryTags: ['GLUTEN_FREE'],
       sortOrder: 3,
       departmentId: kitchenDept.id,
     },
     {
-      name: 'Melka Club Sandwich & Fries',
-      description: 'Triple-decker grilled chicken, egg, crisp lettuce, and tomato on toasted bread with spiced fries.',
-      price: 540.0,
+      name: 'Herb-Grilled Chicken & Rice',
+      description: 'Tender marinated chicken breast grilled to order, served with herb rice, sautéed greens, and jus.',
+      price: 580.0,
       isChefSpecial: false,
-      dietaryTags: [],
+      dietaryTags: ['GLUTEN_FREE'],
       sortOrder: 4,
       departmentId: kitchenDept.id,
     },
   ];
+  for (const item of mainsData) await upsertMenuItem('Mains', item);
 
-  for (const item of mainsData) {
-    const existing = await prisma.menuItem.findFirst({
-      where: { categoryId: categories['Mains'].id, name: item.name },
-    });
-    if (!existing) {
-      await prisma.menuItem.create({
-        data: {
-          categoryId: categories['Mains'].id,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          isAvailable: true,
-          isChefSpecial: item.isChefSpecial || false,
-          dietaryTags: item.dietaryTags || [],
-          sortOrder: item.sortOrder,
-          departmentId: item.departmentId,
-          customizationGroups: item.customizationGroups || undefined,
-        },
-      });
-      console.log(`  [+] Menu Item: ${item.name} (ETB ${item.price})`);
-    } else if (Number(existing.price) < 50) {
-      await prisma.menuItem.update({
-        where: { id: existing.id },
-        data: { price: item.price, description: item.description },
-      });
-    }
-  }
-
-  // --- Desserts ---
-  const dessertsData = [
+  // --- Coffee, Tea & Desserts ---
+  const coffeeDessertData = [
+    {
+      name: 'Ethiopian Coffee Ceremony (Buna)',
+      description: 'Freshly roasted and traditionally brewed Ethiopian Arabica coffee served hot with popcorn.',
+      price: 140.0,
+      dietaryTags: ['VEGAN', 'GLUTEN_FREE'],
+      sortOrder: 0,
+      departmentId: barDept.id,
+    },
+    {
+      name: 'Spiced Ethiopian Tea & Macchiato',
+      description: 'Aromatic Ethiopian spiced black tea or double-shot espresso layered with steamed milk.',
+      price: 110.0,
+      dietaryTags: ['VEGETARIAN'],
+      sortOrder: 1,
+      departmentId: barDept.id,
+    },
     {
       name: 'Honey Almond Cake',
       description: 'Warm semolina sponge glazed with Ethiopian highland honey and toasted almonds.',
-      price: 290.0,
+      price: 270.0,
       dietaryTags: ['VEGETARIAN'],
-      sortOrder: 0,
+      sortOrder: 2,
       departmentId: kitchenDept.id,
     },
     {
       name: 'Dabo Kolo Yogurt Parfait',
       description: 'Creamy yogurt layered with crunchy roasted dabo kolo, local honey, and fresh Rift Valley fruit.',
-      price: 260.0,
+      price: 250.0,
       dietaryTags: ['VEGETARIAN'],
-      sortOrder: 1,
+      sortOrder: 3,
       departmentId: kitchenDept.id,
     },
   ];
+  for (const item of coffeeDessertData) await upsertMenuItem('Coffee, Tea & Desserts', item);
 
-  for (const item of dessertsData) {
-    const existing = await prisma.menuItem.findFirst({
-      where: { categoryId: categories['Desserts'].id, name: item.name },
-    });
-    if (!existing) {
-      await prisma.menuItem.create({
-        data: {
-          categoryId: categories['Desserts'].id,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          isAvailable: true,
-          dietaryTags: item.dietaryTags || [],
-          sortOrder: item.sortOrder,
-          departmentId: item.departmentId,
-        },
-      });
-      console.log(`  [+] Menu Item: ${item.name} (ETB ${item.price})`);
-    } else if (Number(existing.price) < 50) {
-      await prisma.menuItem.update({
-        where: { id: existing.id },
-        data: { price: item.price, description: item.description },
-      });
-    }
-  }
-
-  // --- Drinks ---
+  // --- Lounge Beverages ---
   const drinksData = [
-    {
-      name: 'Ethiopian Coffee Ceremony',
-      description: 'Freshly roasted and traditionally brewed Ethiopian Arabica coffee served hot.',
-      price: 150.0,
-      dietaryTags: ['VEGAN', 'GLUTEN_FREE'],
-      sortOrder: 0,
-      departmentId: barDept.id,
-    },
     {
       name: 'Honey Wine (Tej)',
       description: 'Traditional Ethiopian golden honey wine served chilled in a classic berele.',
-      price: 320.0,
+      price: 300.0,
       dietaryTags: ['VEGAN'],
-      sortOrder: 1,
+      sortOrder: 0,
       departmentId: barDept.id,
     },
     {
       name: 'Fresh Rift Valley Juice',
       description: 'Freshly pressed seasonal mango, papaya, and avocado spritz.',
-      price: 220.0,
+      price: 200.0,
       dietaryTags: ['VEGAN', 'GLUTEN_FREE'],
-      sortOrder: 2,
+      sortOrder: 1,
       departmentId: barDept.id,
     },
     {
@@ -1083,44 +1087,27 @@ async function main() {
       description: 'Crisp Ethiopian lager served chilled from our Bar & Lounge (330ml).',
       price: 180.0,
       dietaryTags: ['VEGAN'],
+      sortOrder: 2,
+      departmentId: barDept.id,
+    },
+    {
+      name: 'Ambo Sparkling Mineral Water',
+      description: 'Naturally carbonated Ethiopian mineral water served chilled with fresh lime (500ml).',
+      price: 90.0,
+      dietaryTags: ['VEGAN', 'GLUTEN_FREE'],
       sortOrder: 3,
       departmentId: barDept.id,
     },
   ];
-
-  for (const item of drinksData) {
-    const existing = await prisma.menuItem.findFirst({
-      where: { categoryId: categories['Drinks'].id, name: item.name },
-    });
-    if (!existing) {
-      await prisma.menuItem.create({
-        data: {
-          categoryId: categories['Drinks'].id,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          isAvailable: true,
-          dietaryTags: item.dietaryTags || [],
-          sortOrder: item.sortOrder,
-          departmentId: item.departmentId,
-        },
-      });
-      console.log(`  [+] Menu Item: ${item.name} (ETB ${item.price})`);
-    } else if (Number(existing.price) < 50) {
-      await prisma.menuItem.update({
-        where: { id: existing.id },
-        data: { price: item.price, description: item.description },
-      });
-    }
-  }
+  for (const item of drinksData) await upsertMenuItem('Lounge Beverages', item);
 
   // Ensure any legacy USD-priced menu items in the DB are converted to realistic ETB rates
   const legacyPriceUpdates = [
-    { name: 'Tibs', price: 750.0 },
-    { name: 'Grilled Tilapia', price: 690.0 },
-    { name: 'Tehina Cake', price: 290.0 },
-    { name: 'Dabo Kolo Parfait', price: 260.0 },
-    { name: 'Tropical Fruit Juice', price: 220.0 },
+    { name: 'Tibs', price: 720.0 },
+    { name: 'Grilled Tilapia', price: 660.0 },
+    { name: 'Tehina Cake', price: 270.0 },
+    { name: 'Dabo Kolo Parfait', price: 250.0 },
+    { name: 'Tropical Fruit Juice', price: 200.0 },
   ];
   for (const leg of legacyPriceUpdates) {
     await prisma.menuItem.updateMany({
@@ -1136,11 +1123,11 @@ async function main() {
     { number: '1', zone: 'MAIN DINING', floor: 1, capacity: 4, locationType: 'RESTAURANT_TABLE' },
     { number: '2', zone: 'MAIN DINING', floor: 1, capacity: 4, locationType: 'RESTAURANT_TABLE' },
     { number: '3', zone: 'MAIN DINING', floor: 1, capacity: 2, locationType: 'RESTAURANT_TABLE' },
-    { number: '4', zone: 'GARDEN TERRACE', floor: 1, capacity: 6, locationType: 'TERRACE' },
-    { number: '5', zone: 'GARDEN TERRACE', floor: 1, capacity: 8, locationType: 'TERRACE' },
+    { number: '4', zone: 'MAIN DINING', floor: 1, capacity: 6, locationType: 'RESTAURANT_TABLE' },
+    { number: '5', zone: 'MAIN DINING', floor: 1, capacity: 8, locationType: 'RESTAURANT_TABLE' },
     { number: '6', zone: 'BAR & LOUNGE', floor: 1, capacity: 2, locationType: 'BAR_TABLE' },
-    { number: '7', zone: 'LOUNGE', floor: 1, capacity: 6, locationType: 'RESTAURANT_TABLE' },
-    { number: '8', zone: 'LOUNGE', floor: 1, capacity: 8, locationType: 'RESTAURANT_TABLE' },
+    { number: '7', zone: 'BAR & LOUNGE', floor: 1, capacity: 6, locationType: 'BAR_TABLE' },
+    { number: '8', zone: 'CONFERENCE LOUNGE', floor: 2, capacity: 8, locationType: 'RESTAURANT_TABLE' },
   ];
   for (const def of tableSeedDefs) {
     let table = await prisma.table.findFirst({
@@ -1176,19 +1163,19 @@ async function main() {
   // ─────────────────────────────────────────────
   const familyPlanDefs = [
     {
-      code: 'FAM-ADAMA-10',
+      code: 'FAM-DEMBEL-10',
       familyName: 'Berhanu Family',
-      packageName: 'Weekend Family Stay (3 Days)',
+      packageName: 'Weekend Balcony Stay (3 Days)',
       stayDays: 3,
       discountPercent: 10,
       contactPhone: '+251-91-200-0001',
       contactEmail: 'alem.berhanu@email.com',
-      notes: '10% family dining & room-service discount at Melka Adama Hotel during 3-day stay',
+      notes: '10% family dining & room-service discount at Dembel View International Hotel during 3-day stay',
     },
     {
-      code: 'FAM-GOLD-15',
+      code: 'FAM-CORP-15',
       familyName: 'Girma Family',
-      packageName: 'Extended Gateway Package (7 Days)',
+      packageName: 'Extended Adama Business & Family Stay (7 Days)',
       stayDays: 7,
       discountPercent: 15,
       contactPhone: '+251-92-300-0002',

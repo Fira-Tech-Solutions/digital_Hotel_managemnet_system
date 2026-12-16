@@ -58,20 +58,20 @@ interface ServiceInquiry {
 type ViewMode = 'arrivals' | 'departures' | 'rooms' | 'inquiries';
 
 const ROOM_STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string; icon: React.ElementType }> = {
-  READY: { label: 'Vacant', color: 'text-[#5D7430]', bgColor: 'bg-emerald-500/10 border-emerald-500/30', icon: DoorOpen },
-  OCCUPIED: { label: 'Occupied', color: 'text-[#C27B0E]', bgColor: 'bg-[#E59A1C]/15 border-[#E59A1C]/35', icon: DoorClosed },
+  READY: { label: 'Vacant', color: 'text-[#274060]', bgColor: 'bg-emerald-500/10 border-emerald-500/30', icon: DoorOpen },
+  OCCUPIED: { label: 'Occupied', color: 'text-[#C26D1F]', bgColor: 'bg-[#C26D1F]/15 border-[#C26D1F]/35', icon: DoorClosed },
   DIRTY: { label: 'Dirty', color: 'text-red-600', bgColor: 'bg-red-500/10 border-red-500/30', icon: AlertTriangle },
   CLEANING: { label: 'Cleaning', color: 'text-blue-700', bgColor: 'bg-blue-500/10 border-blue-500/30', icon: RefreshCw },
-  INSPECTED: { label: 'Inspected', color: 'text-[#5D7430]', bgColor: 'bg-emerald-500/10 border-emerald-500/30', icon: CheckCircle },
+  INSPECTED: { label: 'Inspected', color: 'text-[#274060]', bgColor: 'bg-emerald-500/10 border-emerald-500/30', icon: CheckCircle },
   MAINTENANCE: { label: 'Maintenance', color: 'text-orange-400', bgColor: 'bg-orange-500/10 border-orange-500/30', icon: AlertTriangle },
-  OUT_OF_ORDER: { label: 'Out of Order', color: 'text-[#5A634A]', bgColor: 'bg-slate-500/10 border-slate-500/30', icon: XCircle },
+  OUT_OF_ORDER: { label: 'Out of Order', color: 'text-[#475569]', bgColor: 'bg-slate-500/10 border-slate-500/30', icon: XCircle },
 };
 
 const BOOKING_STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
-  PENDING: { label: 'Pending', color: 'text-[#3D4F24]', bgColor: 'bg-slate-500/15 border-slate-500/30' },
+  PENDING: { label: 'Pending', color: 'text-[#162436]', bgColor: 'bg-slate-500/15 border-slate-500/30' },
   CONFIRMED: { label: 'Confirmed', color: 'text-blue-700', bgColor: 'bg-blue-500/15 border-blue-500/30' },
-  CHECKED_IN: { label: 'Checked In', color: 'text-[#5D7430]', bgColor: 'bg-emerald-500/15 border-emerald-500/30' },
-  CHECKED_OUT: { label: 'Checked Out', color: 'text-[#5A634A]', bgColor: 'bg-slate-500/15 border-slate-500/30' },
+  CHECKED_IN: { label: 'Checked In', color: 'text-[#274060]', bgColor: 'bg-emerald-500/15 border-emerald-500/30' },
+  CHECKED_OUT: { label: 'Checked Out', color: 'text-[#475569]', bgColor: 'bg-slate-500/15 border-slate-500/30' },
   CANCELLED: { label: 'Cancelled', color: 'text-red-600', bgColor: 'bg-red-500/15 border-red-500/30' },
 };
 
@@ -254,40 +254,40 @@ export const FrontDeskScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F4F5F2] text-[#1F2912]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F4F6F9] text-[#0F172A]">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-[#E2E5DE]">
+      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-[#DCE2EA]">
         <div>
-          <h1 className="text-sm font-bold text-[#1F2912]">{getGreeting()}, {user?.name?.split(' ')[0] || 'Agent'}</h1>
-          <p className="text-[11px] text-[#5A634A] mt-0.5 tabular-nums">{formatDate(currentTime)} {formatTime(currentTime)}</p>
+          <h1 className="text-sm font-bold text-[#0F172A]">{getGreeting()}, {user?.name?.split(' ')[0] || 'Agent'}</h1>
+          <p className="text-[11px] text-[#475569] mt-0.5 tabular-nums">{formatDate(currentTime)} {formatTime(currentTime)}</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="text-xs font-semibold text-[#5D7430]">Front Desk Active</span>
+            <span className="text-xs font-semibold text-[#274060]">Front Desk Active</span>
           </div>
           <button
             onClick={handleRefresh}
-            className={`p-2 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/20 hover:bg-[#3D4F24]/10 transition-all ${isRefreshing ? 'animate-spin' : ''}`}
+            className={`p-2 rounded-lg bg-[#F4F6F9] border border-[#162436]/20 hover:bg-[#162436]/10 transition-all ${isRefreshing ? 'animate-spin' : ''}`}
           >
-            <RefreshCw className="w-4 h-4 text-[#5A634A]" />
+            <RefreshCw className="w-4 h-4 text-[#475569]" />
           </button>
         </div>
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 px-4 py-3 bg-[#F4F5F2] border-b border-[#3D4F24]/15">
-        <div className="p-3 rounded-xl bg-white border border-[#3D4F24]/15">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A634A]">Rooms</span>
-          <div className="text-xl font-extrabold text-[#1F2912] font-mono mt-1">{roomStats.total}</div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 px-4 py-3 bg-[#F4F6F9] border-b border-[#162436]/15">
+        <div className="p-3 rounded-xl bg-white border border-[#162436]/15">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">Rooms</span>
+          <div className="text-xl font-extrabold text-[#0F172A] font-mono mt-1">{roomStats.total}</div>
         </div>
         <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#5D7430]">Available</span>
-          <div className="text-xl font-extrabold text-[#5D7430] font-mono mt-1">{roomStats.ready}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#274060]">Available</span>
+          <div className="text-xl font-extrabold text-[#274060] font-mono mt-1">{roomStats.ready}</div>
         </div>
-        <div className="p-3 rounded-xl bg-amber-500/5 border border-[#E59A1C]/35">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#C27B0E]">Occupied</span>
-          <div className="text-xl font-extrabold text-[#C27B0E] font-mono mt-1">{roomStats.occupied}</div>
+        <div className="p-3 rounded-xl bg-amber-500/5 border border-[#C26D1F]/35">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#C26D1F]">Occupied</span>
+          <div className="text-xl font-extrabold text-[#C26D1F] font-mono mt-1">{roomStats.occupied}</div>
         </div>
         <div className="p-3 rounded-xl bg-red-500/5 border border-red-500/20">
           <span className="text-[10px] font-bold uppercase tracking-wider text-red-600">Dirty</span>
@@ -296,25 +296,25 @@ export const FrontDeskScreen: React.FC = () => {
         <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20">
           <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">Today</span>
           <div className="flex items-center gap-3 mt-1">
-            <span className="text-sm font-bold text-[#5D7430] font-mono">{todayArrivals.length} in</span>
+            <span className="text-sm font-bold text-[#274060] font-mono">{todayArrivals.length} in</span>
             <span className="text-sm font-bold text-blue-700 font-mono">{todayDepartures.length} out</span>
           </div>
         </div>
       </div>
 
       {/* View Mode Tabs + Search */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#F4F5F2]">
+      <div className="flex items-center justify-between px-4 py-3 bg-[#F4F6F9]">
         <div className="flex items-center gap-1 bg-white rounded-lg p-1">
           {[
-            { mode: 'arrivals' as ViewMode, label: 'Arrivals', icon: ArrowUpRight, count: todayArrivals.length, color: 'text-[#5D7430]' },
+            { mode: 'arrivals' as ViewMode, label: 'Arrivals', icon: ArrowUpRight, count: todayArrivals.length, color: 'text-[#274060]' },
             { mode: 'departures' as ViewMode, label: 'Departures', icon: ArrowDownRight, count: todayDepartures.length, color: 'text-blue-700' },
-            { mode: 'rooms' as ViewMode, label: 'All Rooms', icon: BedDouble, count: rooms.length, color: 'text-[#3D4F24]' },
+            { mode: 'rooms' as ViewMode, label: 'All Rooms', icon: BedDouble, count: rooms.length, color: 'text-[#162436]' },
             {
               mode: 'inquiries' as ViewMode,
               label: 'Inquiries',
               icon: MessageSquare,
               count: inquiries.filter((i) => i.status === 'PENDING').length,
-              color: 'text-[#C27B0E]',
+              color: 'text-[#C26D1F]',
             },
           ].map(({ mode, label, icon: Icon, count, color }) => (
             <button
@@ -322,25 +322,25 @@ export const FrontDeskScreen: React.FC = () => {
               onClick={() => setViewMode(mode)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === mode
-                  ? 'bg-[#3D4F24] text-white shadow'
-                  : 'text-[#5A634A] hover:text-[#1F2912]'
+                  ? 'bg-[#162436] text-white shadow'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${viewMode === mode ? color : ''}`} />
               {label}
-              <span className={`text-[10px] font-mono ${viewMode === mode ? color : 'text-[#5A634A]'}`}>{count}</span>
+              <span className={`text-[10px] font-mono ${viewMode === mode ? color : 'text-[#475569]'}`}>{count}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#3D4F24]/15 text-xs">
-          <Search className="w-3.5 h-3.5 text-[#5A634A]" />
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#162436]/15 text-xs">
+          <Search className="w-3.5 h-3.5 text-[#475569]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Guest or room..."
-            className="bg-transparent text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none text-xs w-32"
+            className="bg-transparent text-[#0F172A] placeholder-[#475569]/60 focus:outline-none text-xs w-32"
           />
         </div>
       </div>
@@ -359,13 +359,13 @@ export const FrontDeskScreen: React.FC = () => {
                   className={`p-3 rounded-xl border ${config.bgColor} transition-all hover:scale-[1.02] cursor-pointer`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-lg font-extrabold text-[#1F2912] font-mono">{room.number}</span>
+                    <span className="text-lg font-extrabold text-[#0F172A] font-mono">{room.number}</span>
                     <Icon className={`w-4 h-4 ${config.color}`} />
                   </div>
-                  <span className="text-[10px] font-semibold text-[#5A634A] block">{room.roomType.name}</span>
+                  <span className="text-[10px] font-semibold text-[#475569] block">{room.roomType.name}</span>
                   <span className={`text-[10px] font-bold ${config.color}`}>{config.label}</span>
                   {room.floor && (
-                    <span className="text-[9px] text-[#5A634A] block mt-1">F{room.floor}</span>
+                    <span className="text-[9px] text-[#475569] block mt-1">F{room.floor}</span>
                   )}
                 </div>
               );
@@ -376,8 +376,8 @@ export const FrontDeskScreen: React.FC = () => {
           <div className="space-y-2.5">
             {inquiries.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <MessageSquare className="w-10 h-10 text-[#5A634A] mb-2" />
-                <p className="text-sm text-[#5A634A]">No guest inquiries or service requests yet</p>
+                <MessageSquare className="w-10 h-10 text-[#475569] mb-2" />
+                <p className="text-sm text-[#475569]">No guest inquiries or service requests yet</p>
               </div>
             ) : (
               inquiries
@@ -405,49 +405,49 @@ export const FrontDeskScreen: React.FC = () => {
                   return (
                     <div
                       key={inq.id}
-                      className="flex flex-wrap items-start justify-between gap-4 p-4 rounded-xl bg-white border border-[#3D4F24]/15"
+                      className="flex flex-wrap items-start justify-between gap-4 p-4 rounded-xl bg-white border border-[#162436]/15"
                     >
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded bg-[#E59A1C]/15 text-[#C27B0E] border border-amber-500/25 text-[10px] font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded bg-[#C26D1F]/15 text-[#C26D1F] border border-amber-500/25 text-[10px] font-bold uppercase">
                             {inq.serviceType.replace(/_/g, ' ')}
                           </span>
                           {subject && (
-                            <span className="px-2 py-0.5 rounded bg-[#F4F5F2] text-[#1F2912] text-[10px] font-medium">
+                            <span className="px-2 py-0.5 rounded bg-[#F4F6F9] text-[#0F172A] text-[10px] font-medium">
                               {subject}
                             </span>
                           )}
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4F5F2] text-[#3D4F24] font-semibold">
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4F6F9] text-[#162436] font-semibold">
                             {inq.status}
                           </span>
-                          <span className="text-[11px] text-[#5A634A] font-mono">
+                          <span className="text-[11px] text-[#475569] font-mono">
                             {new Date(inq.createdAt).toLocaleString()}
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                          <span className="inline-flex items-center gap-1.5 text-[#1F2912] font-semibold">
-                            <User className="w-3.5 h-3.5 text-[#C27B0E]" />
+                          <span className="inline-flex items-center gap-1.5 text-[#0F172A] font-semibold">
+                            <User className="w-3.5 h-3.5 text-[#C26D1F]" />
                             {guestName}
                           </span>
                           {guestEmail && (
-                            <span className="inline-flex items-center gap-1.5 text-[#C27B0E] font-mono">
-                              <Mail className="w-3.5 h-3.5 text-[#C27B0E]" />
+                            <span className="inline-flex items-center gap-1.5 text-[#C26D1F] font-mono">
+                              <Mail className="w-3.5 h-3.5 text-[#C26D1F]" />
                               {guestEmail}
                             </span>
                           )}
                           {guestPhone && (
                             <a
                               href={`tel:${guestPhone}`}
-                              className="inline-flex items-center gap-1.5 text-[#3D4F24] hover:text-[#C27B0E] font-mono"
+                              className="inline-flex items-center gap-1.5 text-[#162436] hover:text-[#C26D1F] font-mono"
                             >
-                              <Phone className="w-3.5 h-3.5 text-[#C27B0E]" />
+                              <Phone className="w-3.5 h-3.5 text-[#C26D1F]" />
                               {guestPhone}
                             </a>
                           )}
                         </div>
 
-                        <p className="text-xs text-[#3D4F24] leading-relaxed whitespace-pre-line">
+                        <p className="text-xs text-[#162436] leading-relaxed whitespace-pre-line">
                           {messageBody}
                         </p>
                       </div>
@@ -458,16 +458,16 @@ export const FrontDeskScreen: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openEmailReplyModal(inq)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-[#0F172A] text-xs font-bold cursor-pointer"
                             >
                               <Send className="w-3.5 h-3.5" />
                               <span>Reply Email</span>
                             </button>
                             <a
                               href={`mailto:${encodeURIComponent(guestEmail)}?subject=${encodeURIComponent(`Re: ${subject || 'Your Inquiry'}`)}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 border border-[#3D4F24]/20 text-[#1F2912] text-xs font-semibold"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F6F9] hover:bg-[#162436]/10 border border-[#162436]/20 text-[#0F172A] text-xs font-semibold"
                             >
-                              <ExternalLink className="w-3.5 h-3.5 text-[#C27B0E]" />
+                              <ExternalLink className="w-3.5 h-3.5 text-[#C26D1F]" />
                               <span>Mail App</span>
                             </a>
                           </>
@@ -476,7 +476,7 @@ export const FrontDeskScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleInquiryStatusUpdate(inq.id, 'ACCEPTED')}
-                            className="px-3 py-1.5 rounded-lg bg-[#E59A1C]/15 border border-[#E59A1C]/35 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24] text-[#C27B0E] text-xs font-bold cursor-pointer transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-[#C26D1F]/15 border border-[#C26D1F]/35 hover:bg-[#162436] hover:text-white hover:border-[#162436] text-[#C26D1F] text-xs font-bold cursor-pointer transition-colors"
                           >
                             Accept
                           </button>
@@ -511,11 +511,11 @@ export const FrontDeskScreen: React.FC = () => {
             {filteredBookings.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 {viewMode === 'arrivals' ? (
-                  <CalendarCheck className="w-10 h-10 text-[#5A634A] mb-2" />
+                  <CalendarCheck className="w-10 h-10 text-[#475569] mb-2" />
                 ) : (
-                  <DoorClosed className="w-10 h-10 text-[#5A634A] mb-2" />
+                  <DoorClosed className="w-10 h-10 text-[#475569] mb-2" />
                 )}
-                <p className="text-sm text-[#5A634A]">
+                <p className="text-sm text-[#475569]">
                   {viewMode === 'arrivals' ? 'No arrivals expected today' : 'No departures expected today'}
                 </p>
               </div>
@@ -525,23 +525,23 @@ export const FrontDeskScreen: React.FC = () => {
                 return (
                   <div
                     key={booking.id}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-white border border-[#3D4F24]/15 hover:border-[#3D4F24]/20 transition-all"
+                    className="flex items-center gap-4 p-4 rounded-xl bg-white border border-[#162436]/15 hover:border-[#162436]/20 transition-all"
                   >
                     {/* Guest Info */}
-                    <div className="w-10 h-10 rounded-full bg-[#F4F5F2] flex items-center justify-center flex-shrink-0">
-                      <Users className="w-4 h-4 text-[#5A634A]" />
+                    <div className="w-10 h-10 rounded-full bg-[#F4F6F9] flex items-center justify-center flex-shrink-0">
+                      <Users className="w-4 h-4 text-[#475569]" />
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-[#1F2912] truncate">
+                        <span className="font-bold text-sm text-[#0F172A] truncate">
                           {booking.guest.fullName || `${booking.guest.firstName} ${booking.guest.lastName}`}
                         </span>
                         <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${statusConfig.bgColor} ${statusConfig.color}`}>
                           {statusConfig.label}
                         </span>
                         {booking.currency && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#E59A1C]/15 text-[#C27B0E] border border-[#E59A1C]/35">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#C26D1F]/15 text-[#C26D1F] border border-[#C26D1F]/35">
                             {booking.currency} | {booking.guestType?.replace(/_/g, ' ') || 'DOMESTIC'}
                           </span>
                         )}
@@ -551,7 +551,7 @@ export const FrontDeskScreen: React.FC = () => {
                           </span>
                         )}
                         {booking.occupyingGuests && booking.occupyingGuests[0] && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F4F5F2] text-[#3D4F24] border border-[#3D4F24]/20">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F4F6F9] text-[#162436] border border-[#162436]/20">
                             KYC ID: {booking.occupyingGuests[0].idNumberMasked}
                           </span>
                         )}
@@ -561,7 +561,7 @@ export const FrontDeskScreen: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-[11px] text-[#5A634A] flex-wrap">
+                      <div className="flex items-center gap-3 mt-1 text-[11px] text-[#475569] flex-wrap">
                         {booking.room?.number && (
                           <span className="flex items-center gap-1">
                             <BedDouble className="w-3 h-3" />
@@ -578,12 +578,12 @@ export const FrontDeskScreen: React.FC = () => {
                             {booking.guest.phone}
                           </span>
                         )}
-                        <span className="font-mono text-[#3D4F24]">
+                        <span className="font-mono text-[#162436]">
                           {booking.currency || 'ETB'} {Number(booking.netPayableAmount || booking.totalPayable || booking.totalPrice).toLocaleString()}
                         </span>
                       </div>
                       {booking.specialRequests && (
-                        <p className="text-[10px] text-[#C27B0E] mt-1 truncate">
+                        <p className="text-[10px] text-[#C26D1F] mt-1 truncate">
                           Note: {booking.specialRequests}
                         </p>
                       )}
@@ -594,7 +594,7 @@ export const FrontDeskScreen: React.FC = () => {
                       {viewMode === 'arrivals' && booking.status === 'PENDING' && (
                         <button
                           onClick={() => handleBookingStatusUpdate(booking.id, 'CONFIRMED')}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-blue-700 text-xs font-semibold cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] hover:bg-[#162436]/10 text-blue-700 text-xs font-semibold cursor-pointer"
                         >
                           Confirm
                         </button>
@@ -656,14 +656,14 @@ export const FrontDeskScreen: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#151921] border border-[#3D4F24]/20 rounded-2xl p-6 text-[#1F2912] shadow-2xl space-y-4"
+            className="w-full max-w-lg bg-[#151921] border border-[#162436]/20 rounded-2xl p-6 text-[#0F172A] shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#3D4F24]/15">
+            <div className="flex items-center justify-between pb-3 border-b border-[#162436]/15">
               <div>
-                <h3 className="text-base font-bold text-[#1F2912]">Reply via Email</h3>
-                <p className="text-xs text-[#5A634A] mt-0.5">
+                <h3 className="text-base font-bold text-[#0F172A]">Reply via Email</h3>
+                <p className="text-xs text-[#475569] mt-0.5">
                   To:{' '}
-                  <span className="text-[#C27B0E] font-mono">
+                  <span className="text-[#C26D1F] font-mono">
                     {replyTarget.contactInquiry?.email || replyTarget.guest?.email}
                   </span>
                 </p>
@@ -671,7 +671,7 @@ export const FrontDeskScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setReplyTarget(null)}
-                className="text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
+                className="text-[#475569] hover:text-[#0F172A] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -679,38 +679,38 @@ export const FrontDeskScreen: React.FC = () => {
 
             <form onSubmit={handleSendInquiryReply} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Subject</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Subject</label>
                 <input
                   type="text"
                   required
                   value={replySubject}
                   onChange={(e) => setReplySubject(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Message</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Message</label>
                 <textarea
                   rows={5}
                   required
                   value={replyMessage}
                   onChange={(e) => setReplyMessage(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#162436] resize-none"
                 />
               </div>
               {replyError && <p className="text-xs text-red-600">{replyError}</p>}
-              <div className="pt-2 flex justify-end gap-2 border-t border-[#3D4F24]/15">
+              <div className="pt-2 flex justify-end gap-2 border-t border-[#162436]/15">
                 <button
                   type="button"
                   onClick={() => setReplyTarget(null)}
-                  className="px-4 py-2 text-xs text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
+                  className="px-4 py-2 text-xs text-[#475569] hover:text-[#0F172A] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={replySending}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white disabled:opacity-60 text-[#1F2912] font-bold text-xs rounded-xl cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#C26D1F] hover:bg-[#162436] hover:text-white disabled:opacity-60 text-[#0F172A] font-bold text-xs rounded-xl cursor-pointer"
                 >
                   {replySending ? (
                     <>

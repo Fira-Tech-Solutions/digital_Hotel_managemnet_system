@@ -86,12 +86,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       id="main-sidebar"
-      className={`relative flex flex-col h-screen bg-[#1F2912] border-r border-[#3D4F24]/50 transition-all duration-300 select-none z-30 ${
+      className={`relative flex flex-col h-screen bg-[#162436] border-r border-[#162436]/50 transition-all duration-300 select-none z-30 ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Header Logo */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-[#3D4F24]/50 min-h-[76px]">
+      <div className="flex items-center justify-between px-4 py-4 border-b border-[#162436]/50 min-h-[76px]">
         {collapsed ? (
           <div className="mx-auto">
             <HotelLogo variant="icon" size="sm" />
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <React.Fragment key={item.id}>
               {showEnterpriseHeader && !collapsed && (
                 <div className="pt-4 pb-1.5 px-3">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#F6CE55]/65">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#E89B4B]/65">
                     Enterprise &amp; HR
                   </span>
                 </div>
@@ -126,17 +126,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title={collapsed ? item.label : undefined}
                 className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-colors duration-200 group relative cursor-pointer ${
                   isActive
-                    ? 'bg-[#3D4F24] text-white border border-[#5D7430] shadow-sm font-semibold'
-                    : 'text-[#FFFFFF]/75 hover:text-[#FFFFFF] hover:bg-[#3D4F24]/50'
+                    ? 'bg-[#162436] text-white border border-[#274060] shadow-sm font-semibold'
+                    : 'text-[#FFFFFF]/75 hover:text-[#FFFFFF] hover:bg-[#162436]/50'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#E59A1C] rounded-r-full" />
+                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#C26D1F] rounded-r-full" />
                 )}
 
                 <Icon
                   className={`w-5 h-5 flex-shrink-0 transition-colors ${
-                    isActive ? 'text-[#F6CE55]' : 'text-[#FFFFFF]/65 group-hover:text-white'
+                    isActive ? 'text-[#E89B4B]' : 'text-[#FFFFFF]/65 group-hover:text-white'
                   }`}
                 />
 
@@ -148,8 +148,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span
                     className={`flex items-center justify-center text-xs font-bold rounded-full transition-all ${
                       collapsed
-                        ? 'absolute top-1 right-1 w-4 h-4 bg-[#E59A1C] text-[#1F2912] text-[10px]'
-                        : 'px-2 py-0.5 bg-[#E59A1C] text-[#1F2912] text-[11px]'
+                        ? 'absolute top-1 right-1 w-4 h-4 bg-[#C26D1F] text-white text-[10px]'
+                        : 'px-2 py-0.5 bg-[#C26D1F] text-white text-[11px]'
                     }`}
                   >
                     {item.badge}
@@ -162,14 +162,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Footer controls */}
-      <div className="p-3 border-t border-[#3D4F24]/50 flex items-center justify-between gap-2">
+      <div className="p-3 border-t border-[#162436]/50 flex items-center justify-between gap-2">
         <button
           id="btn-sidebar-auth"
           onClick={isLoggedIn ? logout : onOpenAuth}
           className={`flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors cursor-pointer ${
             isLoggedIn
-              ? 'text-[#FFFFFF]/75 hover:text-red-300 hover:bg-[#3D4F24]/50'
-              : 'bg-[#E59A1C] text-[#1F2912] font-semibold hover:bg-[#3D4F24] hover:text-white'
+              ? 'text-[#FFFFFF]/75 hover:text-red-300 hover:bg-[#162436]/50'
+              : 'bg-[#C26D1F] text-white font-semibold hover:bg-[#162436] hover:text-white'
           }`}
           title={isLoggedIn ? 'Sign Out' : 'Authenticate'}
         >
@@ -189,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           id="btn-sidebar-toggle"
           onClick={onToggleCollapse}
-          className="p-2 text-[#FFFFFF]/70 hover:text-white hover:bg-[#3D4F24]/60 rounded-xl transition-colors ml-auto cursor-pointer"
+          className="p-2 text-[#FFFFFF]/70 hover:text-white hover:bg-[#162436]/60 rounded-xl transition-colors ml-auto cursor-pointer"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}

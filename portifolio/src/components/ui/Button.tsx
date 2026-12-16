@@ -17,12 +17,12 @@ const base =
 
 const variants = {
   primary:
-    'bg-[#3D4F24] text-white hover:bg-[#5D7430] active:bg-[#1F2912] shadow-sm shadow-[#3D4F24]/20',
+    'bg-[#162436] text-white hover:bg-[#274060] active:bg-[#0F172A] shadow-sm shadow-[#162436]/20',
   gold:
-    'bg-[#E59A1C] text-[#1F2912] hover:bg-[#3D4F24] hover:text-white active:bg-[#1F2912] shadow-sm shadow-[#3D4F24]/20',
+    'bg-[#C26D1F] text-white hover:bg-[#162436] hover:text-white active:bg-[#0F172A] shadow-sm shadow-[#162436]/20',
   secondary:
-    'border border-[#3D4F24]/30 text-[#3D4F24] bg-white hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24]',
-  ghost: 'text-[#3D4F24]/80 hover:text-[#3D4F24] underline-offset-4 hover:underline',
+    'border border-[#162436]/30 text-[#162436] bg-white hover:bg-[#162436] hover:text-white hover:border-[#162436]',
+  ghost: 'text-[#162436]/80 hover:text-[#162436] underline-offset-4 hover:underline',
 };
 
 const sizes = {

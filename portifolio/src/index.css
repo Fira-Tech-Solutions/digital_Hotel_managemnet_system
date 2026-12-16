@@ -1,29 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Lora", Georgia, serif;
-  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-display: "Lora", Georgia, serif;
+  --font-serif: "Merriweather", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-display: "Merriweather", Georgia, serif;
 
-  /* Melka Adama Hotel Unified Brand Tokens */
-  --color-brand-primary: #3D4F24;
-  --color-brand-secondary: #5D7430;
-  --color-brand-gold: #E59A1C;
-  --color-brand-gold-light: #F6CE55;
-  --color-surface-cream: #F4F5F2;
-  --color-surface-dark: #1F2912;
+  /* Dembel View International Hotel Unified Brand Tokens */
+  --color-brand-primary: #162436;
+  --color-brand-secondary: #274060;
+  --color-brand-accent: #C26D1F;
+  --color-brand-accent-light: #E89B4B;
+  --color-surface-main: #FFFFFF;
+  --color-surface-subtle: #F4F6F9;
+  --color-ink-primary: #0F172A;
+  --color-ink-muted: #475569;
+  --color-border: #DCE2EA;
 
-  /* Architectural surface aliases */
+  /* Compatibility surface aliases */
+  --color-brand-gold: #C26D1F;
+  --color-brand-gold-light: #E89B4B;
+  --color-surface-cream: #F4F6F9;
+  --color-surface-dark: #162436;
   --color-primary: #FFFFFF;
-  --color-ivory: #1F2912;
-  --color-gold: #E59A1C;
-  --color-gold-light: #F6CE55;
-  --color-gold-dark: #C27B0E;
-  --color-forest: #3D4F24;
-  --color-sage: #5D7430;
-  --color-muted: #5A634A;
+  --color-ivory: #0F172A;
+  --color-gold: #C26D1F;
+  --color-gold-light: #E89B4B;
+  --color-gold-dark: #A55916;
+  --color-forest: #162436;
+  --color-sage: #274060;
+  --color-muted: #475569;
   --color-surface: #FFFFFF;
-  --color-surface-light: #F4F5F2;
+  --color-surface-light: #F4F6F9;
 }
 
 html {
@@ -31,23 +38,23 @@ html {
 }
 
 body {
-  background-color: #FFFFFF;
-  color: var(--color-surface-dark);
+  background-color: var(--color-surface-main);
+  color: var(--color-ink-primary);
   font-family: var(--font-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(61, 79, 36, 0.16);
-  color: #1F2912;
+  background: rgba(22, 36, 54, 0.16);
+  color: #0F172A;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 7px; }
-::-webkit-scrollbar-track { background: #F4F5F2; }
-::-webkit-scrollbar-thumb { background: rgba(61, 79, 36, 0.28); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(61, 79, 36, 0.55); }
+::-webkit-scrollbar-track { background: #F4F6F9; }
+::-webkit-scrollbar-thumb { background: rgba(22, 36, 54, 0.28); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(22, 36, 54, 0.55); }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {

@@ -18,9 +18,8 @@ export default function GalleryPage() {
         list.push(item);
       }
     }
-    // Include verified ambiance photos (Health Club & Spa / Events / Property)
     for (const item of galleryImages) {
-      if (['Health Club & Spa', 'Events', 'Property'].includes(item.category) && !seen.has(item.src)) {
+      if (['Events', 'Property', 'Rooms', 'Dining'].includes(item.category) && !seen.has(item.src)) {
         seen.add(item.src);
         list.push(item);
       }
@@ -76,11 +75,11 @@ export default function GalleryPage() {
   }, [lightbox, showPrev, showNext]);
 
   return (
-    <div className="bg-[#FFFFFF] text-[#1F2912]">
+    <div className="bg-[#FFFFFF] text-[#0F172A]">
       <PageHero
         eyebrow="Gallery"
         title="Visual Journey"
-        subtitle={`Glimpses of ${hotel?.name || 'Melka Adama Hotel'} — rooms, dining, Health Club & Spa, and conference halls.`}
+        subtitle={`Glimpses of ${hotel?.name || 'Dembel View International Hotel'} — balcony rooms, restaurant & bar lounge, and conference halls.`}
         image={combinedGallery[0]?.src || 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&q=80'}
       />
       <section className="py-20 sm:py-28 px-6">
@@ -96,8 +95,8 @@ export default function GalleryPage() {
                 }}
                 className={`px-5 py-2 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 border cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-[#3D4F24] text-[#FFFFFF] border-[#3D4F24] shadow-sm'
-                    : 'bg-white border-[#3D4F24]/20 text-[#3D4F24] hover:border-[#3D4F24]/50'
+                    ? 'bg-[#162436] text-[#FFFFFF] border-[#162436] shadow-sm'
+                    : 'bg-white border-[#DCE2EA] text-[#162436] hover:border-[#274060]/50'
                 }`}
               >
                 {cat}
@@ -111,7 +110,7 @@ export default function GalleryPage() {
               <button
                 key={`${img.src}-${i}`}
                 onClick={() => setLightbox(i)}
-                className="relative rounded-2xl overflow-hidden group mb-3 sm:mb-4 break-inside-avoid cursor-pointer w-full block border border-[#3D4F24]/15 shadow-xs"
+                className="relative rounded-2xl overflow-hidden group mb-3 sm:mb-4 break-inside-avoid cursor-pointer w-full block border border-[#DCE2EA] shadow-xs"
               >
                 <img
                   src={img.src}
@@ -119,7 +118,7 @@ export default function GalleryPage() {
                   className="w-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-[#1F2912]/0 group-hover:bg-[#1F2912]/25 transition-colors duration-300" />
+                <div className="absolute inset-0 bg-[#162436]/0 group-hover:bg-[#162436]/25 transition-colors duration-300" />
               </button>
             ))}
           </div>
@@ -129,7 +128,7 @@ export default function GalleryPage() {
       {/* Lightbox */}
       {lightbox !== null && filtered[lightbox] && (
         <div
-          className="fixed inset-0 z-[200] bg-[#1F2912]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-12 animate-fadeIn select-none"
+          className="fixed inset-0 z-[200] bg-[#162436]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-12 animate-fadeIn select-none"
           onClick={() => setLightbox(null)}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -151,7 +150,7 @@ export default function GalleryPage() {
               e.stopPropagation();
               setLightbox(null);
             }}
-            className="absolute top-5 right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full border border-white/20 bg-[#1F2912]/70 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
+            className="absolute top-5 right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full border border-white/20 bg-[#162436]/75 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
             aria-label="Close lightbox"
           >
             <X className="w-5 h-5" />
@@ -164,7 +163,7 @@ export default function GalleryPage() {
                 e.stopPropagation();
                 showPrev();
               }}
-              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/20 bg-[#1F2912]/70 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
+              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/20 bg-[#162436]/75 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
               aria-label="Previous image"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -185,7 +184,7 @@ export default function GalleryPage() {
                 e.stopPropagation();
                 showNext();
               }}
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/20 bg-[#1F2912]/70 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/20 bg-[#162436]/75 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
               aria-label="Next image"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -196,7 +195,7 @@ export default function GalleryPage() {
             <p className="text-[#FFFFFF]/85 text-xs tracking-wider uppercase">
               {filtered[lightbox].alt}
             </p>
-            <p className="text-[#F6CE55] text-[11px] tracking-[0.2em] uppercase tabular-nums">
+            <p className="text-[#E89B4B] text-[11px] tracking-[0.2em] uppercase tabular-nums">
               {lightbox + 1} / {filtered.length}
             </p>
           </div>

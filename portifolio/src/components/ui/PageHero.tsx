@@ -31,7 +31,7 @@ export function PageHero({ title, subtitle, image, children }: PageHeroProps) {
             }}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#1F2912]/60 via-[#1F2912]/45 to-[#1F2912]/25" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#162436]/70 via-[#162436]/50 to-[#162436]/25" />
 
           {/* Feathered bottom blur dissolving smoothly into crisp #FFFFFF page body */}
           <div
@@ -45,11 +45,11 @@ export function PageHero({ title, subtitle, image, children }: PageHeroProps) {
         </div>
       )}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-20 sm:pb-24 pt-24">
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-white leading-tight mb-3 [text-shadow:0_2px_16px_rgba(10,16,5,0.65)]">
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-white leading-tight mb-3 [text-shadow:0_2px_16px_rgba(15,23,42,0.75)]">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-white/90 text-sm sm:text-base font-normal max-w-2xl leading-relaxed [text-shadow:0_1px_10px_rgba(10,16,5,0.65)]">
+          <p className="text-white/90 text-sm sm:text-base font-normal max-w-2xl leading-relaxed [text-shadow:0_1px_10px_rgba(15,23,42,0.75)]">
             {subtitle}
           </p>
         )}

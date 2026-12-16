@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Star, Search } from 'lucide-react';
+import { Menu, X, Building2, Search } from 'lucide-react';
 import { useHotel } from '../../context/HotelContext';
 
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Rooms', href: '/rooms' },
   { label: 'Dining', href: '/dining' },
-  { label: 'Health Club', href: '/wellness' },
   { label: 'Events', href: '/events' },
   { label: 'Services', href: '/services' },
+  { label: 'About', href: '/about' },
   { label: 'Gallery', href: '/gallery' },
   { label: 'Contact', href: '/contact' },
 ];
@@ -25,7 +25,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
-  const hotelName = hotel?.name || 'Melka Adama Hotel';
+  const hotelName = hotel?.name || 'Dembel View International Hotel';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -65,16 +65,16 @@ export function Navbar() {
         className={`text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-200 whitespace-nowrap relative py-1 ${
           active
             ? scrolled
-              ? 'text-[#3D4F24]'
-              : 'text-[#F6CE55]'
+              ? 'text-[#162436]'
+              : 'text-[#E89B4B]'
             : scrolled
-              ? 'text-[#3D4F24]/70 hover:text-[#3D4F24]'
-              : 'text-[#FFFFFF]/80 hover:text-[#FFFFFF]'
+              ? 'text-[#162436]/70 hover:text-[#162436]'
+              : 'text-[#FFFFFF]/85 hover:text-[#FFFFFF]'
         }`}
       >
         {item.label}
         {active && (
-          <span className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#E59A1C]" />
+          <span className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#C26D1F]" />
         )}
       </Link>
     );
@@ -85,8 +85,8 @@ export function Navbar() {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[#E2E5DE] shadow-sm'
-            : 'bg-gradient-to-b from-[#1F2912]/80 via-[#1F2912]/40 to-transparent backdrop-blur-[2px]'
+            ? 'bg-white/95 backdrop-blur-md border-b border-[#DCE2EA] shadow-sm'
+            : 'bg-gradient-to-b from-[#162436]/85 via-[#162436]/45 to-transparent backdrop-blur-[2px]'
         }`}
       >
         <nav
@@ -99,7 +99,7 @@ export function Navbar() {
               onClick={() => setIsOpen(true)}
               className={`lg:hidden p-2 rounded-xl transition-colors ${
                 scrolled
-                  ? 'text-[#3D4F24] hover:bg-[#3D4F24]/10'
+                  ? 'text-[#162436] hover:bg-[#162436]/10'
                   : 'text-[#FFFFFF] hover:bg-white/10'
               }`}
               aria-label="Open menu"
@@ -112,28 +112,28 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Center: Brand Logo (centered via 3-column grid) */}
+          {/* Center: Brand Logo */}
           <Link
             to="/"
             className="col-start-2 justify-self-center flex items-center justify-center gap-2.5 px-2 xl:px-4 group"
             aria-label={`${hotelName} Home`}
           >
             <img
-              src="/logo.png"
+              src="/logo.svg"
               alt={hotelName}
-              className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#E59A1C]/40 shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#C26D1F]/40 shrink-0"
             />
             <div className="flex flex-col leading-none">
               <span
-                className={`font-display text-sm sm:text-base xl:text-lg font-bold tracking-[0.06em] whitespace-nowrap transition-colors ${
-                  scrolled ? 'text-[#1F2912]' : 'text-[#FFFFFF]'
+                className={`font-display text-sm sm:text-base xl:text-lg font-bold tracking-[0.04em] whitespace-nowrap transition-colors ${
+                  scrolled ? 'text-[#0F172A]' : 'text-[#FFFFFF]'
                 }`}
               >
-                Melka Adama
+                Dembel View
               </span>
-              <span className="flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.18em] uppercase text-[#E59A1C] mt-0.5 whitespace-nowrap">
-                <Star className="w-2.5 h-2.5 fill-[#E59A1C] text-[#E59A1C]" />
-                <span>3-Star Hotel</span>
+              <span className="flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.16em] uppercase text-[#E89B4B] mt-0.5 whitespace-nowrap">
+                <Building2 className="w-2.5 h-2.5 text-[#C26D1F]" />
+                <span>International Hotel</span>
               </span>
             </div>
           </Link>
@@ -151,11 +151,11 @@ export function Navbar() {
                 aria-label="Find My Booking"
                 className={`hidden sm:inline-flex items-center gap-1.5 p-2 xl:px-2.5 xl:py-2 rounded-xl text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
                   scrolled
-                    ? 'text-[#3D4F24] hover:bg-[#3D4F24]/10'
+                    ? 'text-[#162436] hover:bg-[#162436]/10'
                     : 'text-[#FFFFFF]/85 hover:bg-white/10'
                 }`}
               >
-                <Search className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
+                <Search className="w-3.5 h-3.5 text-[#C26D1F] shrink-0" />
                 <span className="hidden 2xl:inline">Find Stay</span>
               </Link>
 
@@ -163,8 +163,8 @@ export function Navbar() {
                 to="/booking"
                 className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase transition-all duration-300 shadow-sm whitespace-nowrap ${
                   scrolled
-                    ? 'bg-[#3D4F24] text-[#FFFFFF] hover:bg-[#5D7430]'
-                    : 'bg-[#E59A1C] text-[#1F2912] hover:bg-white hover:text-[#1F2912]'
+                    ? 'bg-[#C26D1F] text-[#FFFFFF] hover:bg-[#162436]'
+                    : 'bg-[#C26D1F] text-[#FFFFFF] hover:bg-white hover:text-[#162436]'
                 }`}
               >
                 Book Stay
@@ -181,26 +181,26 @@ export function Navbar() {
         }`}
       >
         <div
-          className={`absolute inset-0 bg-[#1F2912]/70 backdrop-blur-sm transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-[#162436]/75 backdrop-blur-sm transition-opacity duration-300 ${
             isOpen ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={() => setIsOpen(false)}
         />
 
         <div
-          className={`absolute inset-y-0 left-0 w-[84%] max-w-sm bg-[#FFFFFF] border-r border-[#3D4F24]/15 flex flex-col shadow-2xl transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-0 left-0 w-[84%] max-w-sm bg-[#FFFFFF] border-r border-[#DCE2EA] flex flex-col shadow-2xl transition-transform duration-300 ease-out ${
             isOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="flex items-center justify-between px-6 h-16 bg-[#1F2912] text-[#FFFFFF]">
+          <div className="flex items-center justify-between px-6 h-16 bg-[#162436] text-[#FFFFFF]">
             <div className="flex items-center gap-2.5">
               <img
-                src="/logo.png"
+                src="/logo.svg"
                 alt={hotelName}
-                className="w-9 h-9 rounded-xl bg-white p-0.5 object-contain border border-[#E59A1C]/30"
+                className="w-9 h-9 rounded-xl bg-white p-0.5 object-contain border border-[#C26D1F]/40"
               />
-              <span className="font-display text-lg font-semibold text-[#F6CE55]">
-                Melka Adama
+              <span className="font-display text-lg font-semibold text-[#E89B4B]">
+                Dembel View
               </span>
             </div>
             <button
@@ -221,27 +221,27 @@ export function Navbar() {
                   to={item.href}
                   className={`flex items-center justify-between py-3 px-3 rounded-xl font-display text-lg font-medium transition-colors ${
                     active
-                      ? 'bg-[#3D4F24]/10 text-[#3D4F24] font-semibold'
-                      : 'text-[#1F2912]/75 hover:bg-[#3D4F24]/5 hover:text-[#1F2912]'
+                      ? 'bg-[#162436]/8 text-[#162436] font-semibold'
+                      : 'text-[#0F172A]/75 hover:bg-[#F4F6F9] hover:text-[#0F172A]'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {active && <span className="w-2 h-2 rounded-full bg-[#E59A1C]" />}
+                  {active && <span className="w-2 h-2 rounded-full bg-[#C26D1F]" />}
                 </Link>
               );
             })}
             <Link
               to="/booking/lookup"
-              className="flex items-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold text-[#5D7430] hover:bg-[#3D4F24]/5"
+              className="flex items-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold text-[#274060] hover:bg-[#F4F6F9]"
             >
               <Search className="w-4 h-4" /> Find My Booking (OTP)
             </Link>
           </div>
 
-          <div className="p-6 border-t border-[#3D4F24]/15 bg-white">
+          <div className="p-6 border-t border-[#DCE2EA] bg-white">
             <Link
               to="/booking"
-              className="block w-full text-center px-6 py-3.5 rounded-xl bg-[#3D4F24] text-[#FFFFFF] text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#5D7430] transition-colors"
+              className="block w-full text-center px-6 py-3.5 rounded-xl bg-[#C26D1F] text-[#FFFFFF] text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#162436] transition-colors"
             >
               Check Availability &amp; Book
             </Link>

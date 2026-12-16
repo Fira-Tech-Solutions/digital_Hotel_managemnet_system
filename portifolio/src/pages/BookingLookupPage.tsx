@@ -78,8 +78,8 @@ export default function BookingLookupPage() {
       />
 
       <section className="py-16 sm:py-24 px-6">
-        <div className="max-w-lg mx-auto rounded-2xl bg-white border border-[#3D4F24]/15 shadow-sm p-8 sm:p-10 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-[#3D4F24]/15">
+        <div className="max-w-lg mx-auto rounded-2xl bg-white border border-[#162436]/15 shadow-sm p-8 sm:p-10 space-y-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-[#162436]/15">
             <div className="w-10 h-10 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold">
               {step === 'REQUEST' ? <Search className="w-5 h-5" /> : <KeyRound className="w-5 h-5" />}
             </div>
@@ -121,7 +121,7 @@ export default function BookingLookupPage() {
                   value={bookingReference}
                   onChange={(e) => setBookingReference(e.target.value)}
                   placeholder="e.g. HTL-2026-84921"
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-3 text-sm font-mono uppercase text-ivory focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm font-mono uppercase text-ivory focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
@@ -135,7 +135,7 @@ export default function BookingLookupPage() {
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="+251911000000 or guest@example.com"
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-ivory focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
@@ -164,7 +164,7 @@ export default function BookingLookupPage() {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="123456"
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-3.5 text-center font-mono text-2xl tracking-[0.35em] text-gold tabular-nums focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3.5 text-center font-mono text-2xl tracking-[0.35em] text-gold tabular-nums focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
@@ -176,7 +176,7 @@ export default function BookingLookupPage() {
                     setOtp('');
                     setError(null);
                   }}
-                  className="px-4 py-3 border border-[#3D4F24]/25 text-xs uppercase tracking-wider text-ivory/60 hover:text-ivory cursor-pointer"
+                  className="px-4 py-3 border border-[#162436]/25 text-xs uppercase tracking-wider text-ivory/60 hover:text-ivory cursor-pointer"
                 >
                   Back
                 </button>
@@ -194,7 +194,7 @@ export default function BookingLookupPage() {
             </form>
           )}
 
-          <div className="pt-4 border-t border-[#3D4F24]/15 flex items-center justify-between text-xs text-ivory/45">
+          <div className="pt-4 border-t border-[#162436]/15 flex items-center justify-between text-xs text-ivory/45">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-gold" />
               Proclamation No. 1321/2024 Protected

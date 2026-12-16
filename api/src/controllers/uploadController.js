@@ -20,7 +20,7 @@ exports.getStorageStatus = (req, res) => {
       folder:
         process.env.CLOUDINARY_FOLDER ||
         process.env.CLOUDINARY_UPLOAD_FOLDER ||
-        'hms/melka-adama',
+        'hms/dembel-view',
     },
   });
 };

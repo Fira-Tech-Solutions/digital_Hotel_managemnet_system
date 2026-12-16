@@ -13,7 +13,7 @@ const DINING_VENUE_IMAGES: Record<string, string> = {
 export default function DiningPage() {
   const { venues, menuAppUrl, hotel } = useHotel();
 
-  const hotelName = hotel?.name || 'Melka Adama Hotel';
+  const hotelName = hotel?.name || 'Dembel View International Hotel';
 
   const diningVenues = venues.filter((v) =>
     ['RESTAURANT_TABLE', 'BAR_TABLE', 'TERRACE'].includes(v.type)
@@ -24,11 +24,11 @@ export default function DiningPage() {
   ).slice(0, 4);
 
   return (
-    <div className="bg-white text-[#1F2912]">
+    <div className="bg-white text-[#0F172A]">
       <PageHero
         eyebrow="Restaurant, Bar & Lounge"
-        title="Authentic Ethiopian & International Dining"
-        subtitle={`Explore the live kitchen & bar menu of ${hotelName}, enjoy fresh morning breakfast service, or scan your table/room QR code to order directly.`}
+        title="Ethiopian & International Dining"
+        subtitle={`Explore the live kitchen & bar menu of ${hotelName}, enjoy fresh Ethiopian & continental breakfast, evening bar & lounge drinks, or scan your table/room QR code to order directly.`}
         image="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80"
       >
         <div className="flex flex-wrap items-center gap-3 mt-7">
@@ -36,7 +36,7 @@ export default function DiningPage() {
             href={menuAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#E59A1C] text-[#1F2912] text-xs font-bold tracking-[0.14em] uppercase hover:bg-white transition-colors shadow-md"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C26D1F] text-white text-xs font-bold tracking-[0.14em] uppercase hover:bg-white hover:text-[#162436] transition-colors shadow-md"
           >
             <UtensilsCrossed className="w-3.5 h-3.5" />
             <span>Explore Menu &amp; Order</span>
@@ -47,18 +47,18 @@ export default function DiningPage() {
 
       {/* Dining Spaces from DB */}
       {highlightedSpaces.length > 0 && (
-        <section className="py-16 sm:py-24 px-6 bg-white border-t border-[#3D4F24]/10">
+        <section className="py-16 sm:py-24 px-6 bg-white border-t border-[#DCE2EA]">
           <div className="max-w-7xl mx-auto">
             <SectionHeader
               eyebrow="Dining & Lounge"
-              title="Restaurant, Bar & Garden Terrace"
-              subtitle="Live dining spaces synced with our property QR system."
+              title="Main Restaurant & Evening Bar Lounge"
+              subtitle="Live dining spaces synced with our property QR ordering system."
             />
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {highlightedSpaces.map((space) => (
                 <div
                   key={space.id}
-                  className="rounded-2xl bg-[#F4F5F2] border border-[#3D4F24]/15 overflow-hidden flex flex-col justify-between shadow-xs"
+                  className="rounded-2xl bg-[#F4F6F9] border border-[#DCE2EA] overflow-hidden flex flex-col justify-between shadow-xs"
                 >
                   <div>
                     <div className="relative aspect-[4/3] overflow-hidden">
@@ -73,16 +73,16 @@ export default function DiningPage() {
                       />
                     </div>
                     <div className="p-5">
-                      <span className="text-[10px] text-[#E59A1C] font-semibold tracking-[0.2em] uppercase">
+                      <span className="text-[10px] text-[#C26D1F] font-semibold tracking-[0.2em] uppercase">
                         {space.type.replace(/_/g, ' ')}
                       </span>
-                      <h3 className="font-display text-lg text-[#1F2912] font-semibold mt-1 mb-2">
+                      <h3 className="font-display text-lg text-[#0F172A] font-semibold mt-1 mb-2">
                         {space.area || space.name}
                       </h3>
-                      <div className="flex flex-wrap gap-3 text-[#5A634A] text-xs">
+                      <div className="flex flex-wrap gap-3 text-[#475569] text-xs tabular-nums">
                         {space.floor != null && (
                           <span className="flex items-center gap-1">
-                            <MapPin className="w-3 h-3 text-[#E59A1C]" /> Floor {space.floor}
+                            <MapPin className="w-3 h-3 text-[#C26D1F]" /> Floor {space.floor}
                           </span>
                         )}
                         {space.capacity != null && <span>Up to {space.capacity} guests</span>}
@@ -96,21 +96,21 @@ export default function DiningPage() {
         </section>
       )}
 
-      {/* Room Service & Stay CTA */}
-      <section className="py-16 px-6 bg-[#F4F5F2] text-center border-t border-[#3D4F24]/10">
+      {/* Room Service & Full-Package Event Catering CTA */}
+      <section className="py-16 px-6 bg-[#F4F6F9] text-center border-t border-[#DCE2EA]">
         <div className="max-w-2xl mx-auto">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912] mb-4">
-            Breakfast, Group Catering &amp; Room Service
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A] mb-4">
+            Breakfast, Room Service &amp; Event Catering
           </h2>
-          <p className="text-[#5A634A] text-sm leading-relaxed mb-8">
-            Staying in one of our 56 rooms or hosting a workshop opposite Aba Gadaa Conference Center? Reserve your stay or request custom banquet catering.
+          <p className="text-[#475569] text-sm leading-relaxed mb-8">
+            Staying in one of our 55 balcony rooms or organizing a daily workshop or full-package catering delivery in Adama? Reserve your stay or connect with our events &amp; kitchen team.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button variant="primary" href="/booking">
+            <Button variant="gold" href="/booking">
               Book a Room
             </Button>
-            <Button variant="secondary" href="/contact">
-              Catering &amp; Table Inquiry
+            <Button variant="secondary" href="/events">
+              Conference &amp; Catering Inquiry
             </Button>
           </div>
         </div>

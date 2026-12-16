@@ -77,11 +77,11 @@ export function ConciergeView({
       className="min-h-full pb-12 pt-4 px-4 max-w-md mx-auto md:max-w-5xl md:px-8 md:pt-8 md:pb-14 space-y-5 md:space-y-6"
     >
       <div className="pt-2">
-        <h2 className="font-serif-luxury text-3xl font-bold text-[#1F2912] tracking-tight">
+        <h2 className="font-serif-luxury text-3xl font-bold text-[#0F172A] tracking-tight">
           Table &amp; Room Service
         </h2>
-        <p className="text-xs md:text-sm text-[#5A634A] mt-1 font-sans">
-          24-hour Melka Adama hospitality for {tableNumber} | {suiteNumber}
+        <p className="text-xs md:text-sm text-[#475569] mt-1 font-sans">
+          24-hour Dembel View hospitality for {tableNumber} | {suiteNumber}
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export function ConciergeView({
       )}
 
       <div className="space-y-3">
-        <h3 className="text-[11px] font-bold tracking-wider text-[#3D4F24] uppercase font-sans">
+        <h3 className="text-[11px] font-bold tracking-wider text-[#162436] uppercase font-sans">
           Quick Assistance
         </h3>
 
@@ -104,22 +104,22 @@ export function ConciergeView({
               <button
                 key={btn.id}
                 onClick={btn.action}
-                className="w-full p-4 rounded-2xl bg-white hover:bg-[#F4F5F2] border border-[#E2E5DE] hover:border-[#3D4F24]/50 text-left flex items-center justify-between gap-3.5 transition-colors group cursor-pointer"
+                className="w-full p-4 rounded-2xl bg-white hover:bg-[#F4F6F9] border border-[#DCE2EA] hover:border-[#162436]/50 text-left flex items-center justify-between gap-3.5 transition-colors group cursor-pointer"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] flex items-center justify-center text-[#3D4F24] shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] flex items-center justify-center text-[#162436] shrink-0">
                     <Icon className="w-5 h-5 stroke-[1.8]" />
                   </div>
                   <div>
-                    <h4 className="font-serif-luxury text-base font-bold text-[#1F2912] group-hover:text-[#3D4F24] transition-colors leading-tight">
+                    <h4 className="font-serif-luxury text-base font-bold text-[#0F172A] group-hover:text-[#162436] transition-colors leading-tight">
                       {btn.title}
                     </h4>
-                    <p className="text-[11px] text-[#5A634A] mt-0.5 font-sans">
+                    <p className="text-[11px] text-[#475569] mt-0.5 font-sans">
                       {btn.desc}
                     </p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-[#F4F5F2] border border-[#E2E5DE] flex items-center justify-center text-[#3D4F24] group-hover:bg-[#3D4F24] group-hover:text-white transition-colors">
+                <div className="w-8 h-8 rounded-lg bg-[#F4F6F9] border border-[#DCE2EA] flex items-center justify-center text-[#162436] group-hover:bg-[#162436] group-hover:text-white transition-colors">
                   <Bell className="w-3.5 h-3.5" />
                 </div>
               </button>
@@ -128,10 +128,10 @@ export function ConciergeView({
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl bg-white border border-[#E2E5DE] space-y-3">
+      <div className="p-5 rounded-2xl bg-white border border-[#DCE2EA] space-y-3">
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-[#3D4F24]" />
-          <h3 className="text-[11px] font-bold tracking-wider text-[#3D4F24] uppercase font-sans">
+          <MessageSquare className="w-4 h-4 text-[#162436]" />
+          <h3 className="text-[11px] font-bold tracking-wider text-[#162436] uppercase font-sans">
             Note to Front Desk or Waiter
           </h3>
         </div>
@@ -142,35 +142,35 @@ export function ConciergeView({
             value={customNote}
             onChange={(e) => setCustomNote(e.target.value)}
             placeholder="e.g. Please bring extra berbere / chill water, or send luggage assistance..."
-            className="w-full p-3 bg-[#F4F5F2] border border-[#E2E5DE] rounded-xl text-xs text-[#1F2912] placeholder-[#5A634A]/65 focus:outline-none focus:border-[#3D4F24] resize-none font-sans"
+            className="w-full p-3 bg-[#F4F6F9] border border-[#DCE2EA] rounded-xl text-xs text-[#0F172A] placeholder-[#475569]/65 focus:outline-none focus:border-[#162436] resize-none font-sans"
           />
           <button
             type="submit"
             disabled={!customNote.trim()}
-            className="w-full py-2.5 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-40 text-[#FFFFFF] text-xs font-semibold tracking-wider uppercase transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#162436] hover:bg-[#274060] disabled:opacity-40 text-[#FFFFFF] text-xs font-semibold tracking-wider uppercase transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Send className="w-3.5 h-3.5 text-[#F6CE55]" />
+            <Send className="w-3.5 h-3.5 text-[#E89B4B]" />
             <span>Send Request</span>
           </button>
         </form>
       </div>
 
       {requests.length > 0 && (
-        <div className="p-5 rounded-2xl bg-white border border-[#3D4F24]/15 space-y-3 shadow-xs">
-          <h3 className="text-[11px] font-bold tracking-wider text-[#3D4F24] uppercase font-sans">
+        <div className="p-5 rounded-2xl bg-white border border-[#162436]/15 space-y-3 shadow-xs">
+          <h3 className="text-[11px] font-bold tracking-wider text-[#162436] uppercase font-sans">
             Recent Service Tickets
           </h3>
           <div className="space-y-2">
             {requests.slice(-3).reverse().map((req) => (
               <div
                 key={req.id}
-                className="p-3 rounded-xl bg-[#FFFFFF] border border-[#3D4F24]/15 flex items-center justify-between text-xs"
+                className="p-3 rounded-xl bg-[#FFFFFF] border border-[#162436]/15 flex items-center justify-between text-xs"
               >
                 <div>
-                  <p className="font-semibold text-[#1F2912]">{req.title}</p>
-                  <p className="text-[10px] text-[#5A634A]">{req.timestamp}</p>
+                  <p className="font-semibold text-[#0F172A]">{req.title}</p>
+                  <p className="text-[10px] text-[#475569]">{req.timestamp}</p>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#E59A1C]/15 text-[#C27B0E] text-[10px] font-bold border border-[#E59A1C]/30">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#C26D1F]/15 text-[#C26D1F] text-[10px] font-bold border border-[#C26D1F]/30">
                   {req.status === 'sent' ? 'Dispatched' : 'In Progress'}
                 </span>
               </div>

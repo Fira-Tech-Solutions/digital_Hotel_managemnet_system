@@ -33,7 +33,6 @@ export default function ContactPage() {
     setSubmittedMsg(null);
     setSubmitError(null);
     try {
-      const serviceType = subject.toLowerCase().includes('spa') ? 'SPA' : 'CONCIERGE';
       await createPublicInquiry({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
@@ -41,7 +40,7 @@ export default function ContactPage() {
         phone: phone.trim() || undefined,
         subject,
         message: message.trim(),
-        serviceType,
+        serviceType: 'CONCIERGE',
         source: 'CONTACT_PAGE',
       });
       setSubmittedMsg('Thank you! Your inquiry has been sent to our 24-hour Front Desk team.');
@@ -58,11 +57,11 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-[#F4F5F2] text-[#1F2912]">
+    <div className="bg-[#F4F6F9] text-[#0F172A]">
       <PageHero
         eyebrow="24-Hour Front Desk"
-        title="Contact Melka Adama Hotel"
-        subtitle={`Reach ${hotelName} directly — inquiries go straight to our live Front Desk & Operations team.`}
+        title="Contact Dembel View International Hotel"
+        subtitle={`Reach ${hotelName} at Wenji Mazoria, Kebele 09 — inquiries go straight to our live Front Desk & Operations team.`}
         image="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&q=80"
       />
 
@@ -72,70 +71,69 @@ export default function ContactPage() {
           <div>
             <SectionHeader eyebrow="Reach Us" title="Location & Direct Channels" align="left" />
             <div className="space-y-5 mb-8">
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <MapPin className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#DCE2EA] flex items-start gap-4">
+                <MapPin className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Address</p>
-                  <p className="text-[#5A634A] text-sm">{address}</p>
+                  <p className="text-[#0F172A] text-sm font-semibold mb-1">Address</p>
+                  <p className="text-[#475569] text-sm">{address} (~1.5 km from Galma Abba Gadaa)</p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <Phone className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#DCE2EA] flex items-start gap-4">
+                <Phone className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Phone</p>
-                  <p className="text-[#5A634A] text-sm">{phoneDisplay}</p>
+                  <p className="text-[#0F172A] text-sm font-semibold mb-1">Phone</p>
+                  <p className="text-[#475569] text-sm tabular-nums">{phoneDisplay}</p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <Mail className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#DCE2EA] flex items-start gap-4">
+                <Mail className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Email</p>
+                  <p className="text-[#0F172A] text-sm font-semibold mb-1">Email</p>
                   <a
                     href={`mailto:${emailDisplay}`}
-                    className="text-[#3D4F24] text-sm font-medium hover:text-[#5D7430] transition-colors"
+                    className="text-[#162436] text-sm font-medium hover:text-[#C26D1F] transition-colors"
                   >
                     {emailDisplay}
                   </a>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <Clock className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#DCE2EA] flex items-start gap-4">
+                <Clock className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Check-in, Check-out &amp; Dining</p>
-                  <p className="text-[#5A634A] text-sm">
+                  <p className="text-[#0F172A] text-sm font-semibold mb-1">Check-in, Check-out &amp; Dining</p>
+                  <p className="text-[#475569] text-sm tabular-nums">
                     24-Hour Front Desk | Check-in: 14:00 | Check-out: 11:00
                     {todaySchedule ? ` | Dining: ${todaySchedule.openTime} - ${todaySchedule.closeTime}` : ''}
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <ShieldCheck className="w-5 h-5 text-[#5D7430] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#DCE2EA] flex items-start gap-4">
+                <ShieldCheck className="w-5 h-5 text-[#274060] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Policies &amp; Social Channels</p>
-                  <p className="text-[#5A634A] text-xs leading-relaxed">
-                    Minimum check-in age: 18 | Facebook {staticHotel.facebook} | Instagram{' '}
-                    {staticHotel.instagram} | TikTok {staticHotel.tiktok}
+                  <p className="text-[#0F172A] text-sm font-semibold mb-1">Guest Policies &amp; Parking</p>
+                  <p className="text-[#475569] text-xs leading-relaxed">
+                    Minimum check-in age: 18+ | Free high-speed Wi-Fi | Free private on-site parking | Elevator access &amp; 24-hour luggage storage.
                   </p>
                 </div>
               </div>
             </div>
 
             {operatingHours.length > 0 && (
-              <div className="rounded-2xl bg-white border border-[#3D4F24]/15 p-6 space-y-2.5">
-                <p className="text-[11px] text-[#E59A1C] font-semibold uppercase tracking-[0.2em] mb-3">
-                  Weekly Kitchen &amp; Dining Schedule
+              <div className="rounded-2xl bg-white border border-[#DCE2EA] p-6 space-y-2.5">
+                <p className="text-[11px] text-[#C26D1F] font-semibold uppercase tracking-[0.2em] mb-3">
+                  Weekly Restaurant &amp; Lounge Schedule
                 </p>
                 {operatingHours.map((h) => (
                   <div
                     key={h.day}
-                    className="flex justify-between text-xs border-b border-[#3D4F24]/10 pb-2 last:border-0 last:pb-0"
+                    className="flex justify-between text-xs border-b border-[#DCE2EA] pb-2 last:border-0 last:pb-0"
                   >
-                    <span className="text-[#1F2912] font-medium">{h.day}</span>
-                    <span className="text-[#5A634A] font-mono">
+                    <span className="text-[#0F172A] font-medium">{h.day}</span>
+                    <span className="text-[#475569] font-mono tabular-nums">
                       {h.isOpen ? `${h.openTime} – ${h.closeTime}` : 'Closed'}
                     </span>
                   </div>
@@ -145,7 +143,7 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-sm p-6 sm:p-10 h-fit">
+          <div className="rounded-2xl bg-white border border-[#DCE2EA] shadow-sm p-6 sm:p-10 h-fit">
             <SectionHeader eyebrow="Message Desk" title="Send Us a Message" align="left" />
 
             {submittedMsg && (
@@ -169,7 +167,7 @@ export default function ContactPage() {
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#274060]"
                 />
                 <input
                   type="text"
@@ -177,7 +175,7 @@ export default function ContactPage() {
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#274060]"
                 />
               </div>
               <input
@@ -186,24 +184,24 @@ export default function ContactPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#274060]"
               />
               <input
                 type="tel"
                 placeholder="Phone Number (+251...)"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-[#0F172A] placeholder-[#475569]/60 tabular-nums focus:outline-none focus:border-[#274060]"
               />
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#274060]"
               >
                 <option value="Reservation Inquiry">Room Reservation Inquiry</option>
-                <option value="Conference & Wedding Hall">Conference, Meeting or Wedding Hall</option>
-                <option value="Health Club & Spa Booking">Health Club &amp; Spa (Gym / Sauna / Massage)</option>
-                <option value="Restaurant & Group Dining">Restaurant, Bar &amp; Group Catering</option>
+                <option value="Conference & Full-Package Event">Conference Room &amp; Full-Package Event Hosting</option>
+                <option value="Catering Delivery">Full-Package Event &amp; Catering Delivery</option>
+                <option value="Restaurant & Group Dining">Restaurant, Bar &amp; Lounge</option>
                 <option value="General Inquiry">General Inquiry</option>
                 <option value="Feedback">Guest Feedback</option>
               </select>
@@ -213,9 +211,9 @@ export default function ContactPage() {
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24] resize-none"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-3 text-sm text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#274060] resize-none"
               />
-              <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
+              <Button type="submit" variant="gold" className="w-full" disabled={submitting}>
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin mr-2" /> Sending...

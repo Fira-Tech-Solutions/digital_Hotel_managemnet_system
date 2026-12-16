@@ -115,14 +115,14 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
   return (
     <div className="space-y-6 text-xs">
       {/* Step 1: Select Period & Auto-Pulled 10% Service Charge Pool */}
-      <div className="bg-white border border-[#3D4F24]/15 rounded-xl p-5 space-y-4">
+      <div className="bg-white border border-[#162436]/15 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-bold text-[#1F2912] flex items-center gap-2">
-              <Banknote className="w-4 h-4 text-[#C27B0E]" />
+            <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
+              <Banknote className="w-4 h-4 text-[#C26D1F]" />
               Step 1 — Monthly Payroll Period &amp; 10% Service Charge Pool
             </h3>
-            <p className="text-[11px] text-[#5A634A]">
+            <p className="text-[11px] text-[#475569]">
               Auto-aggregates completed Bookings &amp; POS Dining 10% Service Charge and computes Ethiopian PAYE (Proc. 1395/2025) &amp; 7%/11% Pension (Proc. 1268/2022).
             </p>
           </div>
@@ -131,7 +131,7 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              className="bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
+              className="bg-[#F4F6F9] border border-[#162436]/20 rounded-lg px-3 py-2 text-[#0F172A]"
             >
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                 <option key={m} value={m}>
@@ -143,20 +143,20 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
               type="number"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="w-24 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
+              className="w-24 bg-[#F4F6F9] border border-[#162436]/20 rounded-lg px-3 py-2 text-[#0F172A] font-mono"
             />
             <input
               type="number"
               placeholder="Pool Override (optional)"
               value={manualOverride}
               onChange={(e) => setManualOverride(e.target.value)}
-              className="w-44 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
+              className="w-44 bg-[#F4F6F9] border border-[#162436]/20 rounded-lg px-3 py-2 text-[#0F172A] font-mono"
             />
             <button
               type="button"
               disabled={generating}
               onClick={handleGenerate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-[#0F172A] font-bold cursor-pointer"
             >
               {generating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Generate / Recalculate Payroll
@@ -166,21 +166,21 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
 
         {poolPreview && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <div className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15">
-              <span className="text-[#5A634A] text-[11px] block">POS Dining Service Charge</span>
-              <span className="text-[#1F2912] font-bold font-mono text-sm">
+            <div className="p-3 rounded-lg bg-[#F4F6F9] border border-[#162436]/15">
+              <span className="text-[#475569] text-[11px] block">POS Dining Service Charge</span>
+              <span className="text-[#0F172A] font-bold font-mono text-sm">
                 {formatETB(poolPreview.posServiceChargePool)}
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15">
-              <span className="text-[#5A634A] text-[11px] block">Room Booking Service Charge</span>
-              <span className="text-[#1F2912] font-bold font-mono text-sm">
+            <div className="p-3 rounded-lg bg-[#F4F6F9] border border-[#162436]/15">
+              <span className="text-[#475569] text-[11px] block">Room Booking Service Charge</span>
+              <span className="text-[#0F172A] font-bold font-mono text-sm">
                 {formatETB(poolPreview.bookingServiceChargePool)}
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#E59A1C]/15 border border-amber-500/25">
-              <span className="text-[#C27B0E] text-[11px] block">Total 10% Pool</span>
-              <span className="text-[#C27B0E] font-extrabold font-mono text-sm">
+            <div className="p-3 rounded-lg bg-[#C26D1F]/15 border border-amber-500/25">
+              <span className="text-[#C26D1F] text-[11px] block">Total 10% Pool</span>
+              <span className="text-[#C26D1F] font-extrabold font-mono text-sm">
                 {formatETB(poolPreview.totalServiceChargePool)}
               </span>
             </div>
@@ -188,7 +188,7 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
               <span className="text-emerald-700 text-[11px] block">
                 Eligible Staff ({poolPreview.eligibleEmployeesCount})
               </span>
-              <span className="text-[#5D7430] font-bold font-mono text-sm">
+              <span className="text-[#274060] font-bold font-mono text-sm">
                 ~{formatETB(poolPreview.perEmployeeShareEstimate)} / each
               </span>
             </div>
@@ -198,13 +198,13 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
 
       {/* Step 2 & 3: Review Payslips & Export Bank / Tax Summaries */}
       {activeRun && (
-        <div className="bg-white border border-[#3D4F24]/15 rounded-xl p-5 space-y-4">
+        <div className="bg-white border border-[#162436]/15 rounded-xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <select
                 value={activeRun.id}
                 onChange={(e) => setSelectedRunId(e.target.value)}
-                className="bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-1.5 text-[#1F2912] font-semibold"
+                className="bg-[#F4F6F9] border border-[#162436]/20 rounded-lg px-3 py-1.5 text-[#0F172A] font-semibold"
               >
                 {runs.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -212,7 +212,7 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
                   </option>
                 ))}
               </select>
-              <span className="px-2.5 py-1 rounded bg-[#F4F5F2] text-[#C27B0E] font-mono font-bold">
+              <span className="px-2.5 py-1 rounded bg-[#F4F6F9] text-[#C26D1F] font-mono font-bold">
                 Pool: {formatETB(activeRun.totalServiceChargePool)}
               </span>
             </div>
@@ -221,14 +221,14 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
               <button
                 type="button"
                 onClick={() => handleDownloadBankCsv(activeRun)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3D4F24] hover:bg-[#5D7430] text-white font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162436] hover:bg-[#274060] text-white font-semibold cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#5D7430]" /> Bank Transfer CSV
+                <Download className="w-3.5 h-3.5 text-[#274060]" /> Bank Transfer CSV
               </button>
               <button
                 type="button"
                 onClick={() => handleOpenTaxSummary(activeRun.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3D4F24] hover:bg-[#5D7430] text-white font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162436] hover:bg-[#274060] text-white font-semibold cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-blue-700" /> Tax &amp; Pension Summary
               </button>
@@ -255,7 +255,7 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#F4F5F2] text-[#5A634A] border-b border-[#3D4F24]/15">
+              <thead className="bg-[#F4F6F9] text-[#475569] border-b border-[#162436]/15">
                 <tr>
                   <th className="py-2.5 px-3">Employee</th>
                   <th className="py-2.5 px-3 text-right">Basic</th>
@@ -268,29 +268,29 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
                   <th className="py-2.5 px-3 text-right">Payslip</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#3D4F24]/10">
+              <tbody className="divide-y divide-[#162436]/10">
                 {activeRun.payslips.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F4F5F2]">
+                  <tr key={p.id} className="hover:bg-[#F4F6F9]">
                     <td className="py-2.5 px-3">
-                      <div className="font-bold text-[#1F2912]">{p.employee.fullName}</div>
-                      <div className="text-[10px] text-[#5A634A]">
+                      <div className="font-bold text-[#0F172A]">{p.employee.fullName}</div>
+                      <div className="text-[10px] text-[#475569]">
                         {p.employee.employeeCode} | {p.employee.department.name}
                       </div>
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono">{formatETB(p.basicSalary)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-[#C27B0E]">{formatETB(p.overtimePay)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-[#C26D1F]">{formatETB(p.overtimePay)}</td>
                     <td className="py-2.5 px-3 text-right font-mono text-emerald-700">{formatETB(p.serviceChargeShare)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-[#1F2912] font-semibold">{formatETB(p.grossPay)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-[#0F172A] font-semibold">{formatETB(p.grossPay)}</td>
                     <td className="py-2.5 px-3 text-right font-mono text-red-700">{formatETB(p.incomeTaxPaye)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-[#3D4F24]">
+                    <td className="py-2.5 px-3 text-right font-mono text-[#162436]">
                       {formatETB(p.employeePension7Pct)} / {formatETB(p.employerPension11Pct)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-[#C27B0E] font-bold">{formatETB(p.netPay)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-[#C26D1F] font-bold">{formatETB(p.netPay)}</td>
                     <td className="py-2.5 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => setActivePayslip(p)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#1F2912] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F4F6F9] hover:bg-[#162436]/10 text-[#0F172A] cursor-pointer"
                       >
                         <Printer className="w-3 h-3" /> View
                       </button>
@@ -306,42 +306,42 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
       {/* Printable Ethiopian Payslip Modal */}
       {activePayslip && activeRun && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#3D4F24]/20 rounded-2xl w-full max-w-lg p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#3D4F24]/15 pb-3">
+          <div className="bg-white border border-[#162436]/20 rounded-2xl w-full max-w-lg p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#162436]/15 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#1F2912]">Employee Payslip (ETB)</h3>
-                <p className="text-[11px] text-[#C27B0E] font-mono">
+                <h3 className="text-base font-bold text-[#0F172A]">Employee Payslip (ETB)</h3>
+                <p className="text-[11px] text-[#C26D1F] font-mono">
                   Period {activeRun.year}-{String(activeRun.month).padStart(2, '0')} | {formatDualDateDisplay(activeRun.periodEnd).ethiopian}
                 </p>
               </div>
-              <button onClick={() => setActivePayslip(null)} className="text-[#5A634A] hover:text-[#1F2912] cursor-pointer">
+              <button onClick={() => setActivePayslip(null)} className="text-[#475569] hover:text-[#0F172A] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#5A634A]">Employee</span>
-                <span className="font-bold text-[#1F2912]">{activePayslip.employee.fullName} ({activePayslip.employee.employeeCode})</span>
+                <span className="text-[#475569]">Employee</span>
+                <span className="font-bold text-[#0F172A]">{activePayslip.employee.fullName} ({activePayslip.employee.employeeCode})</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5A634A]">Basic Salary</span>
+                <span className="text-[#475569]">Basic Salary</span>
                 <span className="font-mono">{formatETB(activePayslip.basicSalary)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5A634A]">Overtime Pay (Statutory Tiers)</span>
+                <span className="text-[#475569]">Overtime Pay (Statutory Tiers)</span>
                 <span className="font-mono">{formatETB(activePayslip.overtimePay)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5A634A]">10% Service Charge Share</span>
+                <span className="text-[#475569]">10% Service Charge Share</span>
                 <span className="font-mono">{formatETB(activePayslip.serviceChargeShare)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5A634A]">Allowances (Taxable / Exempt)</span>
+                <span className="text-[#475569]">Allowances (Taxable / Exempt)</span>
                 <span className="font-mono">
                   {formatETB(activePayslip.taxableAllowances)} / {formatETB(activePayslip.nonTaxableAllowances)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[#3D4F24]/15 pt-2 font-bold text-[#1F2912]">
+              <div className="flex justify-between border-t border-[#162436]/15 pt-2 font-bold text-[#0F172A]">
                 <span>Gross Earnings</span>
                 <span className="font-mono">{formatETB(activePayslip.grossPay)}</span>
               </div>
@@ -353,11 +353,11 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
                 <span>Employee Pension (7% Proc. 1268/2022)</span>
                 <span className="font-mono">-{formatETB(activePayslip.employeePension7Pct)}</span>
               </div>
-              <div className="flex justify-between text-[#5A634A]">
+              <div className="flex justify-between text-[#475569]">
                 <span>Employer Pension Contribution (11%)</span>
                 <span className="font-mono">{formatETB(activePayslip.employerPension11Pct)}</span>
               </div>
-              <div className="flex justify-between border-t border-[#3D4F24]/15 pt-3 text-base font-extrabold text-[#C27B0E]">
+              <div className="flex justify-between border-t border-[#162436]/15 pt-3 text-base font-extrabold text-[#C26D1F]">
                 <span>Net Salary Payable</span>
                 <span className="font-mono">{formatETB(activePayslip.netPay)}</span>
               </div>
@@ -366,7 +366,7 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E59A1C] text-[#1F2912] font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C26D1F] text-white font-bold cursor-pointer"
               >
                 <Printer className="w-4 h-4" /> Print Payslip
               </button>
@@ -378,31 +378,31 @@ export const HrPayrollTab: React.FC<HrPayrollTabProps> = ({ runs, onRefresh }) =
       {/* Tax & Pension Declaration Modal */}
       {taxSummary && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#3D4F24]/20 rounded-2xl w-full max-w-xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#3D4F24]/15 pb-3">
-              <h3 className="text-sm font-bold text-[#1F2912]">
+          <div className="bg-white border border-[#162436]/20 rounded-2xl w-full max-w-xl p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#162436]/15 pb-3">
+              <h3 className="text-sm font-bold text-[#0F172A]">
                 Ministry of Revenues PAYE &amp; POESSA Pension Summary ({taxSummary.year}-{String(taxSummary.month).padStart(2, '0')})
               </h3>
-              <button onClick={() => setTaxSummary(null)} className="text-[#5A634A] hover:text-[#1F2912] cursor-pointer">
+              <button onClick={() => setTaxSummary(null)} className="text-[#475569] hover:text-[#0F172A] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15">
-                <span className="text-[#5A634A] block">Total Taxable Income</span>
-                <span className="font-mono font-bold text-[#1F2912]">{formatETB(taxSummary.totals.taxableIncome)}</span>
+              <div className="p-3 rounded-lg bg-[#F4F6F9] border border-[#162436]/15">
+                <span className="text-[#475569] block">Total Taxable Income</span>
+                <span className="font-mono font-bold text-[#0F172A]">{formatETB(taxSummary.totals.taxableIncome)}</span>
               </div>
-              <div className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15">
-                <span className="text-[#5A634A] block">Total PAYE Tax Payable</span>
+              <div className="p-3 rounded-lg bg-[#F4F6F9] border border-[#162436]/15">
+                <span className="text-[#475569] block">Total PAYE Tax Payable</span>
                 <span className="font-mono font-bold text-red-700">{formatETB(taxSummary.totals.incomeTaxPaye)}</span>
               </div>
-              <div className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15">
-                <span className="text-[#5A634A] block">7% + 11% Combined Pension (18%)</span>
+              <div className="p-3 rounded-lg bg-[#F4F6F9] border border-[#162436]/15">
+                <span className="text-[#475569] block">7% + 11% Combined Pension (18%)</span>
                 <span className="font-mono font-bold text-emerald-700">{formatETB(taxSummary.totals.totalPension18Pct)}</span>
               </div>
-              <div className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15">
-                <span className="text-[#5A634A] block">Total Net Payroll Disbursed</span>
-                <span className="font-mono font-bold text-[#C27B0E]">{formatETB(taxSummary.totals.netPay)}</span>
+              <div className="p-3 rounded-lg bg-[#F4F6F9] border border-[#162436]/15">
+                <span className="text-[#475569] block">Total Net Payroll Disbursed</span>
+                <span className="font-mono font-bold text-[#C26D1F]">{formatETB(taxSummary.totals.netPay)}</span>
               </div>
             </div>
           </div>
