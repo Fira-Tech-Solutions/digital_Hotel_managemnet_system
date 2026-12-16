@@ -1,30 +1,27 @@
 import React from 'react';
-import { 
-  UtensilsCrossed, 
-  LayoutDashboard, 
-  BookOpen, 
-  Palette, 
-  QrCode, 
-  Users, 
-  Settings, 
-  ChevronLeft, 
+import {
+  UtensilsCrossed,
+  LayoutDashboard,
+  BookOpen,
+  Palette,
+  QrCode,
+  Users,
+  Settings,
+  ChevronLeft,
   ChevronRight,
   LogOut,
-  Sparkles,
+  ClipboardCheck,
+  LogIn,
   Building2,
   Monitor,
   CalendarCheck,
   Shield,
-  CreditCard,
-  Wrench,
   BedDouble,
-  ClipboardList,
-  BarChart3,
   Command,
   Wine,
   Gift,
   Key,
-  Briefcase
+  Briefcase,
 } from 'lucide-react';
 import { ScreenType } from '../types';
 import { HotelLogo } from './HotelLogo';
@@ -40,26 +37,6 @@ interface SidebarProps {
   isLoggedIn: boolean;
 }
 
-// Permission mapping for each screen
-const screenPermissions: Partial<Record<ScreenType, [string, string]>> = {
-  'live-orders': ['orders', 'read'],
-  dashboard: ['reports', 'read'],
-  menu: ['menu', 'read'],
-  theme: ['settings', 'read'],
-  'front-desk': ['bookings', 'read'],
-  housekeeping: ['rooms', 'read'],
-  rooms: ['rooms', 'read'],
-  'qr-codes': ['rooms', 'read'],
-  staff: ['users', 'read'],
-  departments: ['departments', 'read'],
-  stations: ['stations', 'read'],
-  bookings: ['bookings', 'read'],
-  'family-plans': ['guests', 'read'],
-  'hr-payroll': ['hr', 'read'],
-  roles: ['roles', 'read'],
-  settings: ['settings', 'read'],
-};
-
 export const Sidebar: React.FC<SidebarProps> = ({
   activeScreen,
   onSelectScreen,
@@ -71,7 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { hasPermission, hasAnyPermission, logout } = useAuth();
 
-    const allMenuItems: {
+  const allMenuItems: {
     id: ScreenType;
     label: string;
     icon: React.ElementType;
@@ -84,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'live-orders', label: 'Kitchen & Live Orders', icon: UtensilsCrossed, badge: pendingOrdersCount, permission: ['orders', 'read'] },
     { id: 'dashboard', label: 'Dining Overview', icon: LayoutDashboard, permission: ['reports', 'read'] },
     { id: 'front-desk', label: 'Front Desk', icon: BedDouble, permission: ['bookings', 'read'] },
-    { id: 'housekeeping', label: 'Housekeeping', icon: Sparkles, permission: ['rooms', 'read'] },
+    { id: 'housekeeping', label: 'Housekeeping', icon: ClipboardCheck, permission: ['rooms', 'read'] },
     { id: 'rooms', label: 'Rooms & Suites', icon: Key, permission: ['rooms', 'read'] },
     { id: 'bar', label: 'Bar Display', icon: Wine, permission: ['orders', 'read'] },
     { id: 'menu', label: 'Menu', icon: BookOpen, permission: ['menu', 'read'] },
@@ -100,7 +77,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'settings', label: 'Settings', icon: Settings, permission: ['settings', 'read'] },
   ];
 
-  // Filter items based on permissions
   const menuItems = allMenuItems.filter((item) => {
     if (item.anyPermissions) return hasAnyPermission(item.anyPermissions);
     if (!item.permission) return true;
@@ -108,14 +84,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   });
 
   return (
-    <aside 
+    <aside
       id="main-sidebar"
-      className={`relative flex flex-col h-screen bg-[#111317] border-r border-slate-800/80 transition-all duration-300 select-none z-30 ${
+      className={`relative flex flex-col h-screen bg-[#1F2912] border-r border-[#3D4F24]/50 transition-all duration-300 select-none z-30 ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Header Logo */}
-      <div className="flex items-center justify-between px-4 py-5 border-b border-slate-800/80 min-h-[76px]">
+      <div className="flex items-center justify-between px-4 py-4 border-b border-[#3D4F24]/50 min-h-[76px]">
         {collapsed ? (
           <div className="mx-auto">
             <HotelLogo variant="icon" size="sm" />
@@ -126,18 +102,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation list */}
-      <div className="flex-1 py-6 px-3 space-y-1.5 overflow-y-auto">
+      <div className="flex-1 py-5 px-3 space-y-1 overflow-y-auto">
         {menuItems.map((item, index) => {
           const Icon = item.icon;
           const isActive = activeScreen === item.id;
-          const showEnterpriseHeader = item.section === 'enterprise' && (index === 0 || menuItems[index - 1]?.section !== 'enterprise');
+          const showEnterpriseHeader =
+            item.section === 'enterprise' &&
+            (index === 0 || menuItems[index - 1]?.section !== 'enterprise');
 
           return (
             <React.Fragment key={item.id}>
               {showEnterpriseHeader && !collapsed && (
                 <div className="pt-4 pb-1.5 px-3">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                    Enterprise
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#F6CE55]/65">
+                    Enterprise &amp; HR
                   </span>
                 </div>
               )}
@@ -146,36 +124,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 id={`nav-btn-${item.id}`}
                 onClick={() => onSelectScreen(item.id)}
                 title={collapsed ? item.label : undefined}
-                className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm transition-all duration-200 group relative ${
+                className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-colors duration-200 group relative cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-amber-500/20 to-amber-500/5 text-amber-400 border border-amber-500/30 shadow-[0_0_15px_rgba(217,119,6,0.15)] font-semibold'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                    ? 'bg-[#3D4F24] text-white border border-[#5D7430] shadow-sm font-semibold'
+                    : 'text-[#FFFFFF]/75 hover:text-[#FFFFFF] hover:bg-[#3D4F24]/50'
                 }`}
               >
-                {/* Active gold left indicator bar */}
                 {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-amber-400 rounded-r-full shadow-[0_0_8px_#f59e0b]" />
+                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#E59A1C] rounded-r-full" />
                 )}
 
-                <Icon 
-                  className={`w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110 ${
-                    isActive ? 'text-amber-400' : 'text-slate-400 group-hover:text-slate-200'
-                  }`} 
+                <Icon
+                  className={`w-5 h-5 flex-shrink-0 transition-colors ${
+                    isActive ? 'text-[#F6CE55]' : 'text-[#FFFFFF]/65 group-hover:text-white'
+                  }`}
                 />
 
                 {!collapsed && (
-                  <span className="truncate flex-1 text-left">
-                    {item.label}
-                  </span>
+                  <span className="truncate flex-1 text-left">{item.label}</span>
                 )}
 
-                {/* Badge for notifications or active count */}
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
                     className={`flex items-center justify-center text-xs font-bold rounded-full transition-all ${
-                      collapsed 
-                        ? 'absolute top-1 right-1 w-4 h-4 bg-amber-500 text-slate-950 text-[10px]' 
-                        : 'px-2 py-0.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px]'
+                      collapsed
+                        ? 'absolute top-1 right-1 w-4 h-4 bg-[#E59A1C] text-[#1F2912] text-[10px]'
+                        : 'px-2 py-0.5 bg-[#E59A1C] text-[#1F2912] text-[11px]'
                     }`}
                   >
                     {item.badge}
@@ -187,15 +161,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </div>
 
-      {/* Footer controls: Collapse button & Sign Out / Auth button */}
-      <div className="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+      {/* Footer controls */}
+      <div className="p-3 border-t border-[#3D4F24]/50 flex items-center justify-between gap-2">
         <button
           id="btn-sidebar-auth"
           onClick={isLoggedIn ? logout : onOpenAuth}
-          className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors cursor-pointer ${
             isLoggedIn
-              ? 'text-slate-400 hover:text-red-400 hover:bg-slate-800/50'
-              : 'bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20'
+              ? 'text-[#FFFFFF]/75 hover:text-red-300 hover:bg-[#3D4F24]/50'
+              : 'bg-[#E59A1C] text-[#1F2912] font-semibold hover:bg-[#3D4F24] hover:text-white'
           }`}
           title={isLoggedIn ? 'Sign Out' : 'Authenticate'}
         >
@@ -206,7 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
+              <LogIn className="w-4 h-4" />
               {!collapsed && <span>Login</span>}
             </>
           )}
@@ -215,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           id="btn-sidebar-toggle"
           onClick={onToggleCollapse}
-          className="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors ml-auto"
+          className="p-2 text-[#FFFFFF]/70 hover:text-white hover:bg-[#3D4F24]/60 rounded-xl transition-colors ml-auto cursor-pointer"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}

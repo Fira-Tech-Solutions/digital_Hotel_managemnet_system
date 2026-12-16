@@ -4,7 +4,6 @@ import {
   Loader2,
   XCircle,
   RefreshCw,
-  ArrowRight,
   Receipt,
   ChefHat,
   ArrowLeft,
@@ -100,16 +99,16 @@ export function PaymentCallbackView({
   if (!statusData && isPolling) {
     return (
       <div className="min-h-full flex flex-col items-center justify-center px-6 text-center py-12 max-w-md mx-auto space-y-4">
-        <div className="w-16 h-16 rounded-full bg-[#1c1813] border border-[#e5be52]/40 flex items-center justify-center text-[#e5be52] shadow-[0_0_25px_rgba(229,190,82,0.18)]">
+        <div className="w-16 h-16 rounded-full bg-[#3D4F24] border-2 border-[#E59A1C] flex items-center justify-center text-[#F6CE55] shadow-md">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
-        <h2 className="font-serif-luxury text-2xl font-bold text-[#f7eedc]">
+        <h2 className="font-serif-luxury text-2xl font-bold text-[#1F2912]">
           Verifying Chapa Payment
         </h2>
-        <p className="text-xs text-[#a69784] max-w-xs leading-relaxed">
-          Confirming your ETB transaction with Chapa before dispatching your order to the kitchen...
+        <p className="text-xs text-[#5A634A] max-w-xs leading-relaxed">
+          Confirming your ETB transaction with Chapa before dispatching your order to Melka Adama Kitchen/Bar...
         </p>
-        <p className="text-[11px] font-mono text-[#8c7e6b] bg-[#161310] px-3 py-1.5 rounded-lg border border-[#2b251d]">
+        <p className="text-[11px] font-mono text-[#3D4F24] bg-white px-3 py-1.5 rounded-lg border border-[#3D4F24]/15">
           {txRef}
         </p>
       </div>
@@ -124,67 +123,66 @@ export function PaymentCallbackView({
     return (
       <div
         id="adama-payment-receipt-view"
-        className="min-h-full pb-10 pt-4 px-4 max-w-md md:max-w-xl mx-auto md:pt-10 space-y-5"
+        className="min-h-full pb-12 pt-4 px-4 max-w-md md:max-w-xl mx-auto md:pt-10 space-y-5"
       >
-        <div className="p-6 rounded-2xl bg-[#161310] border border-emerald-500/35 text-center space-y-3 shadow-xl">
-          <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/15 border border-emerald-400/50 flex items-center justify-center text-emerald-400">
+        <div className="p-6 rounded-2xl bg-[#1F2912] text-[#FFFFFF] border border-[#E59A1C]/40 text-center space-y-3 shadow-lg">
+          <div className="w-14 h-14 mx-auto rounded-full bg-[#5D7430]/35 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400">
-              Payment Verified • ETB
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#F6CE55]">
+              Payment Verified (ETB)
             </p>
-            <h2 className="font-serif-luxury text-3xl font-bold text-[#f7eedc] mt-1">
+            <h2 className="font-serif-luxury text-3xl font-bold text-white mt-1 tabular-nums">
               {formatETB(statusData.amount)}
             </h2>
-            <p className="text-xs text-[#a69784] mt-1">
+            <p className="text-xs text-white/80 mt-1">
               Your order has been verified and sent directly to the kitchen.
             </p>
           </div>
         </div>
 
-        {/* Receipt Details */}
-        <div className="p-5 rounded-2xl bg-[#161310] border border-[#2b251d] space-y-4 shadow-lg">
-          <div className="flex items-center justify-between border-b border-[#241e17] pb-3">
-            <div className="flex items-center gap-2 text-[#e5be52]">
-              <Receipt className="w-4 h-4" />
+        <div className="p-5 rounded-2xl bg-white border border-[#3D4F24]/15 space-y-4 shadow-sm">
+          <div className="flex items-center justify-between border-b border-[#3D4F24]/15 pb-3">
+            <div className="flex items-center gap-2 text-[#3D4F24]">
+              <Receipt className="w-4 h-4 text-[#E59A1C]" />
               <span className="text-[11px] font-bold uppercase tracking-wider">
                 Official ETB Receipt
               </span>
             </div>
             {order?.table?.number && (
-              <span className="text-xs font-semibold text-[#d9cebe]">
-                Table {order.table.number}
+              <span className="text-xs font-semibold text-[#1F2912]">
+                {order.table.number}
               </span>
             )}
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#8e806d]">Transaction Ref</span>
-              <span className="font-mono text-[11px] text-[#e8dcc8] truncate max-w-[200px]">
+              <span className="text-[#5A634A]">Transaction Ref</span>
+              <span className="font-mono text-[11px] text-[#1F2912] truncate max-w-[200px]">
                 {statusData.txRef}
               </span>
             </div>
             {statusData.chapaReference && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#8e806d]">Chapa Reference</span>
-                <span className="font-mono text-[11px] text-[#e8dcc8]">
+                <span className="text-[#5A634A]">Chapa Reference</span>
+                <span className="font-mono text-[11px] text-[#1F2912]">
                   {statusData.chapaReference}
                 </span>
               </div>
             )}
             {statusData.paymentMethod && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#8e806d]">Payment Method</span>
-                <span className="text-[#e8dcc8] uppercase">
+                <span className="text-[#5A634A]">Payment Method</span>
+                <span className="text-[#1F2912] uppercase font-medium">
                   {statusData.paymentMethod}
                 </span>
               </div>
             )}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#8e806d]">Verified At</span>
-              <span className="text-[#e8dcc8]">
+              <span className="text-[#5A634A]">Verified At</span>
+              <span className="text-[#1F2912]">
                 {statusData.verifiedAt
                   ? new Date(statusData.verifiedAt).toLocaleString()
                   : new Date().toLocaleString()}
@@ -192,18 +190,17 @@ export function PaymentCallbackView({
             </div>
           </div>
 
-          {/* Itemized list */}
           {order?.items && order.items.length > 0 && (
-            <div className="pt-3 border-t border-[#241e17] space-y-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
+            <div className="pt-3 border-t border-[#3D4F24]/15 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#3D4F24]">
                 Items Ordered
               </p>
               {order.items.map((it) => (
                 <div key={it.id} className="flex items-center justify-between text-xs gap-2">
-                  <span className="text-[#eae0d0] truncate">
+                  <span className="text-[#1F2912] truncate">
                     {it.quantity}x {it.nameSnapshot}
                   </span>
-                  <span className="text-[#c9bba6] whitespace-nowrap">
+                  <span className="text-[#3D4F24] font-semibold whitespace-nowrap">
                     {formatETB(Number(it.priceSnapshot) * it.quantity)}
                   </span>
                 </div>
@@ -211,28 +208,27 @@ export function PaymentCallbackView({
             </div>
           )}
 
-          {/* Ethiopian Tax Breakdown */}
           {order && (
-            <div className="pt-3 border-t border-[#241e17] space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-[#a0907c]">
+            <div className="pt-3 border-t border-[#3D4F24]/15 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between text-[#5A634A]">
                 <span>Subtotal</span>
                 <span>{formatETB(order.subtotal)}</span>
               </div>
               {Number(order.discountAmount || 0) > 0 && (
-                <div className="flex items-center justify-between text-emerald-400">
+                <div className="flex items-center justify-between text-[#5D7430] font-semibold">
                   <span>Family Plan ({order.familyPlanCode || 'Discount'})</span>
                   <span>-{formatETB(order.discountAmount)}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-[#a0907c]">
+              <div className="flex items-center justify-between text-[#5A634A]">
                 <span>Service Charge (12.5%)</span>
                 <span>{formatETB(order.serviceCharge)}</span>
               </div>
-              <div className="flex items-center justify-between text-[#a0907c]">
+              <div className="flex items-center justify-between text-[#5A634A]">
                 <span>VAT (15%)</span>
                 <span>{formatETB(order.vatAmount)}</span>
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#241e17] text-sm font-bold text-[#e5be52]">
+              <div className="flex items-center justify-between pt-2 border-t border-[#3D4F24]/15 text-sm font-bold text-[#3D4F24]">
                 <span>Total Paid (ETB)</span>
                 <span>{formatETB(order.total)}</span>
               </div>
@@ -243,11 +239,10 @@ export function PaymentCallbackView({
         <button
           id="btn-track-verified-order"
           onClick={onTrackOrder}
-          className="w-full py-4 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] active:scale-[0.98] text-[#0e0d0b] font-serif-luxury font-bold text-lg tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#e5be52]/20"
+          className="w-full py-4 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-serif-luxury font-bold text-lg tracking-wide transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
         >
           <ChefHat className="w-5 h-5" />
           <span>Track Live Kitchen Order</span>
-          <ArrowRight className="w-5 h-5" />
         </button>
       </div>
     );
@@ -255,28 +250,28 @@ export function PaymentCallbackView({
 
   return (
     <div className="min-h-full flex flex-col items-center justify-center px-6 text-center py-12 max-w-md mx-auto space-y-5">
-      <div className="w-16 h-16 rounded-full bg-red-950/60 border border-red-500/40 flex items-center justify-center text-red-400">
+      <div className="w-16 h-16 rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
         {isFailed ? <XCircle className="w-8 h-8" /> : <Loader2 className="w-8 h-8 animate-spin" />}
       </div>
 
       <div className="space-y-2">
-        <h2 className="font-serif-luxury text-2xl font-bold text-[#f7eedc]">
+        <h2 className="font-serif-luxury text-2xl font-bold text-[#1F2912]">
           {isFailed ? 'Payment Not Completed' : 'Payment Still Pending'}
         </h2>
-        <p className="text-xs text-[#a69784] max-w-xs mx-auto leading-relaxed">
+        <p className="text-xs text-[#5A634A] max-w-xs mx-auto leading-relaxed">
           {error ||
             'Your order has not been sent to the kitchen because Chapa payment verification is not complete yet.'}
         </p>
-        <p className="text-[11px] font-mono text-[#8c7e6b]">Ref: {txRef}</p>
+        <p className="text-[11px] font-mono text-[#3D4F24]">Ref: {txRef}</p>
       </div>
 
       <div className="w-full space-y-2.5 pt-2">
         <button
           onClick={handleManualRefresh}
           disabled={isPolling}
-          className="w-full py-3 rounded-xl bg-[#1c1813] hover:bg-[#262019] border border-[#3a3125] text-xs font-semibold text-[#f3da8e] flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-xl bg-white hover:bg-[#FFFFFF] border border-[#3D4F24]/20 text-xs font-semibold text-[#3D4F24] flex items-center justify-center gap-2 cursor-pointer"
         >
-          <RefreshCw className={`w-4 h-4 ${isPolling ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 text-[#E59A1C] ${isPolling ? 'animate-spin' : ''}`} />
           <span>Verify Payment Status Again</span>
         </button>
 
@@ -284,7 +279,7 @@ export function PaymentCallbackView({
           <button
             onClick={handleRetry}
             disabled={isRetrying}
-            className="w-full py-3.5 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] text-[#0e0d0b] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             {isRetrying ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             <span>Retry Chapa Payment ({formatETB(statusData.amount)})</span>
@@ -293,7 +288,7 @@ export function PaymentCallbackView({
 
         <button
           onClick={onBackToCart}
-          className="w-full py-3 rounded-xl bg-transparent text-[#a0907c] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5"
+          className="w-full py-3 rounded-xl bg-transparent text-[#5A634A] hover:text-[#1F2912] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Cart</span>

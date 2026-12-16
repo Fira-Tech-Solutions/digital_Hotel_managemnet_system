@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { X, Minus, Plus, Hourglass, Wine, Sparkles, Check, QrCode, Clock, Layers } from 'lucide-react';
-import { motion } from 'motion/react';
+import { X, Minus, Plus, Hourglass, Wine, ChefHat, Check, QrCode, Clock, Layers } from 'lucide-react';
 import { Dish, CartItem, DishOption } from '../types';
 import { formatETB } from '../lib/currency';
 
@@ -175,20 +174,20 @@ export function DishDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/80 backdrop-blur-sm transition-opacity duration-300 overscroll-none touch-none">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-[#1F2912]/70 backdrop-blur-sm transition-opacity duration-300 overscroll-none touch-none">
       <div className="absolute inset-0" onClick={onClose} />
 
       <div
         id="modal-dish-detail"
-        className="relative z-10 w-full max-w-md md:max-w-3xl lg:max-w-4xl bg-[#13110e] border-t md:border border-[#31291f] rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] md:max-h-[85dvh] flex flex-col animate-in slide-in-from-bottom md:zoom-in-95 duration-300 touch-auto"
+        className="relative z-10 w-full max-w-md md:max-w-3xl lg:max-w-4xl bg-[#FFFFFF] border-t md:border border-[#3D4F24]/20 rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] md:max-h-[85dvh] flex flex-col animate-in slide-in-from-bottom md:zoom-in-95 duration-300 touch-auto"
       >
-        <div className="relative z-20 shrink-0 pt-3 pb-2 px-5 flex items-center justify-between bg-[#13110e] border-b border-[#241f18]/70">
+        <div className="relative z-20 shrink-0 pt-3 pb-2 px-5 flex items-center justify-between bg-white border-b border-[#3D4F24]/15">
           <div className="w-8" aria-hidden="true" />
-          <div className="w-12 h-1 bg-[#3a3227] rounded-full md:hidden" />
+          <div className="w-12 h-1 bg-[#3D4F24]/25 rounded-full md:hidden" />
           <button
             type="button"
             onClick={onClose}
-            className="relative z-30 w-8 h-8 rounded-full bg-[#201c16] text-[#d6c6b0] hover:text-white hover:border-[#e5be52]/60 flex items-center justify-center border border-[#3a3227] shadow-md transition-colors active:scale-95 cursor-pointer"
+            className="relative z-30 w-8 h-8 rounded-full bg-[#FFFFFF] text-[#3D4F24] hover:text-[#1F2912] hover:border-[#3D4F24]/45 flex items-center justify-center border border-[#3D4F24]/20 shadow-xs transition-colors active:scale-95 cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -197,20 +196,20 @@ export function DishDetailModal({
 
         <div className="relative z-10 overflow-y-auto md:overflow-hidden overscroll-y-contain touch-pan-y px-5 pt-3 pb-6 space-y-5 md:space-y-0 md:p-0 md:grid md:grid-cols-12 md:flex-1 md:min-h-0 flex-1">
           <div className="md:col-span-5 md:p-6 md:pr-0 md:flex md:flex-col md:justify-center">
-            <div className="relative rounded-2xl overflow-hidden bg-[#1a1714] shadow-md border border-[#2b251d] aspect-[16/11] md:aspect-[4/5] md:max-h-[420px]">
+            <div className="relative rounded-2xl overflow-hidden bg-[#1F2912] shadow-md border border-[#3D4F24]/15 aspect-[16/11] md:aspect-[4/5] md:max-h-[420px]">
               <img
                 src={dish.image}
                 alt={dish.name}
-                className="w-full h-full object-cover object-center filter brightness-95"
+                className="w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#13110e]/60 via-transparent to-black/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1F2912]/50 via-transparent to-black/15" />
 
               {dish.dietaryTags && dish.dietaryTags.length > 0 && (
                 <div className="absolute top-3 left-3 flex gap-1.5">
                   {dish.dietaryTags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-[#f5ebd9]"
+                      className="px-2.5 py-0.5 rounded-full bg-[#5D7430]/90 backdrop-blur-md text-[10px] font-semibold text-[#FFFFFF]"
                     >
                       {tag}
                     </span>
@@ -226,41 +225,41 @@ export function DishDetailModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2
                 id="dish-detail-title"
-                className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#f5ebd6] tracking-tight leading-tight"
+                className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#1F2912] tracking-tight leading-tight"
               >
                 {dish.name}
               </h2>
               {typeof dish.prepTimeMins === 'number' && dish.prepTimeMins > 0 && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1b1712] border border-[#332b21] text-[11px] font-medium text-[#e5be52]">
-                  <Clock className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#3D4F24]/10 border border-[#3D4F24]/20 text-[11px] font-semibold text-[#3D4F24]">
+                  <Clock className="w-3 h-3 text-[#E59A1C]" />
                   <span>{dish.prepTimeMins} min prep</span>
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-[13px] text-[#baa892] leading-relaxed font-sans">
+            <p className="text-xs sm:text-[13px] text-[#5A634A] leading-relaxed font-sans">
               {dish.longDescription || dish.description}
             </p>
           </div>
 
           {dish.pairing && (
-            <div className="p-3 rounded-xl bg-[#1b1712] border border-[#332b21] flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#2a2217] flex items-center justify-center text-[#e5be52] shrink-0">
+            <div className="p-3.5 rounded-xl bg-white border border-[#3D4F24]/15 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-[#3D4F24]/10 flex items-center justify-center text-[#E59A1C] shrink-0">
                 <Wine className="w-4 h-4" />
               </div>
               <div className="text-xs">
-                <p className="text-[#8e7e6b] font-medium text-[11px] uppercase tracking-wider">
-                  Sommelier Pairing Suggestion
+                <p className="text-[#5A634A] font-semibold text-[10px] uppercase tracking-wider">
+                  Recommended Beverage Pairing
                 </p>
-                <p className="text-[#e8dac7] font-medium mt-0.5">{dish.pairing}</p>
+                <p className="text-[#1F2912] font-semibold mt-0.5">{dish.pairing}</p>
               </div>
             </div>
           )}
 
           {dish.cutSizes && dish.cutSizes.length > 0 && (
             <div className="space-y-2.5 pt-1">
-              <label className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#9f8f7a] uppercase">
-                <Hourglass className="w-3.5 h-3.5 text-[#e5c365]" />
-                <span>Cut Size</span>
+              <label className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#3D4F24] uppercase">
+                <Hourglass className="w-3.5 h-3.5 text-[#E59A1C]" />
+                <span>Portion / Cut Option</span>
               </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -271,15 +270,15 @@ export function DishDetailModal({
                       key={cut.id}
                       type="button"
                       onClick={() => setSelectedCut(cut)}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-medium transition-all text-center border ${
+                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-center border cursor-pointer ${
                         isSelected
-                          ? 'bg-[#292218] border-[#e5be52] text-[#f7e096] ring-1 ring-[#e5be52]/50'
-                          : 'bg-[#181511] border-[#2c261e] text-[#b0a08c] hover:border-[#473c2f]'
+                          ? 'bg-[#3D4F24] border-[#3D4F24] text-[#FFFFFF] ring-2 ring-[#E59A1C]/50'
+                          : 'bg-white border-[#3D4F24]/15 text-[#3D4F24] hover:border-[#3D4F24]/45'
                       }`}
                     >
                       <span>{cut.name}</span>
                       {hasScannedQr && cut.extraPrice > 0 && (
-                        <span className="block text-[10px] text-[#d4af37] mt-0.5">
+                        <span className={`block text-[10px] mt-0.5 ${isSelected ? 'text-[#F6CE55]' : 'text-[#C27B0E]'}`}>
                           +{formatETB(cut.extraPrice)}
                         </span>
                       )}
@@ -292,9 +291,9 @@ export function DishDetailModal({
 
           {dish.cookingTemps && dish.cookingTemps.length > 0 && (
             <div className="space-y-2.5 pt-1">
-              <label className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#9f8f7a] uppercase">
-                <Sparkles className="w-3.5 h-3.5 text-[#e5c365]" />
-                <span>Preparation / Temperature</span>
+              <label className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#3D4F24] uppercase">
+                <ChefHat className="w-3.5 h-3.5 text-[#3D4F24]" />
+                <span>Preparation / Preference</span>
               </label>
 
               <div className="grid grid-cols-2 gap-2">
@@ -305,10 +304,10 @@ export function DishDetailModal({
                       key={temp}
                       type="button"
                       onClick={() => setSelectedTemp(temp)}
-                      className={`py-2 px-3 rounded-xl text-xs font-medium transition-all text-center border ${
+                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-center border cursor-pointer ${
                         isSelected
-                          ? 'bg-[#292218] border-[#e5be52] text-[#f7e096] ring-1 ring-[#e5be52]/50'
-                          : 'bg-[#181511] border-[#2c261e] text-[#b0a08c] hover:border-[#473c2f]'
+                          ? 'bg-[#3D4F24] border-[#3D4F24] text-[#FFFFFF] ring-2 ring-[#E59A1C]/50'
+                          : 'bg-white border-[#3D4F24]/15 text-[#3D4F24] hover:border-[#3D4F24]/45'
                       }`}
                     >
                       {temp}
@@ -323,12 +322,12 @@ export function DishDetailModal({
             const picked = selectedExtraOptions[group.groupId] || [];
             return (
               <div key={group.groupId} className="space-y-2.5 pt-1">
-                <label className="flex items-center justify-between text-xs font-semibold tracking-wider text-[#9f8f7a] uppercase">
+                <label className="flex items-center justify-between text-xs font-semibold tracking-wider text-[#3D4F24] uppercase">
                   <span className="flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-[#e5c365]" />
+                    <Layers className="w-3.5 h-3.5 text-[#E59A1C]" />
                     <span>{group.groupName}</span>
                   </span>
-                  <span className="text-[10px] font-normal text-[#80705e]">
+                  <span className="text-[10px] font-medium text-[#5A634A]">
                     {group.allowMultiple ? 'Select multiple' : group.isRequired ? 'Required' : 'Optional'}
                   </span>
                 </label>
@@ -343,15 +342,15 @@ export function DishDetailModal({
                         onClick={() =>
                           toggleExtraOption(group.groupId, opt.id, group.allowMultiple)
                         }
-                        className={`py-2 px-3 rounded-xl text-xs font-medium transition-all text-center border ${
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-center border cursor-pointer ${
                           isSelected
-                            ? 'bg-[#292218] border-[#e5be52] text-[#f7e096] ring-1 ring-[#e5be52]/50'
-                            : 'bg-[#181511] border-[#2c261e] text-[#b0a08c] hover:border-[#473c2f]'
+                            ? 'bg-[#3D4F24] border-[#3D4F24] text-[#FFFFFF] ring-2 ring-[#E59A1C]/50'
+                            : 'bg-white border-[#3D4F24]/15 text-[#3D4F24] hover:border-[#3D4F24]/45'
                         }`}
                       >
                         <span>{opt.label}</span>
                         {hasScannedQr && opt.priceDelta > 0 && (
-                          <span className="block text-[10px] text-[#d4af37] mt-0.5">
+                          <span className={`block text-[10px] mt-0.5 ${isSelected ? 'text-[#F6CE55]' : 'text-[#C27B0E]'}`}>
                             +{formatETB(opt.priceDelta)}
                           </span>
                         )}
@@ -365,55 +364,53 @@ export function DishDetailModal({
 
           {hasScannedQr && (
             <div className="space-y-1.5 pt-1">
-              <label className="text-[11px] font-medium tracking-wider text-[#8a7a67] uppercase">
-                Chef Notes & Allergies (Optional)
+              <label className="text-[11px] font-semibold tracking-wider text-[#3D4F24] uppercase">
+                Kitchen Notes &amp; Allergies (Optional)
               </label>
               <input
                 type="text"
                 value={specialInstructions}
                 onChange={(e) => setSpecialInstructions(e.target.value)}
-                placeholder="e.g. sauce on the side, no chives..."
-                className="w-full px-3.5 py-2.5 bg-[#171411] border border-[#2d261e] rounded-xl text-xs text-[#eae2d5] placeholder-[#6e6354] focus:outline-none focus:border-[#d4af37]/60"
+                placeholder="e.g. mild spice, no onions..."
+                className="w-full px-3.5 py-2.5 bg-[#F4F5F2] border border-[#E2E5DE] rounded-xl text-xs text-[#1F2912] placeholder-[#5A634A]/65 focus:outline-none focus:border-[#3D4F24]"
               />
             </div>
           )}
           </div>
         </div>
 
-        <div className="p-4 md:px-6 bg-[#100e0c] border-t border-[#262018] flex items-center gap-3">
+        <div className="p-4 md:px-6 bg-white border-t border-[#E2E5DE] flex items-center gap-3">
           {hasScannedQr ? (
             <>
-              <div className="flex items-center bg-[#1b1713] border border-[#31291f] rounded-xl px-2 py-1 h-12">
+              <div className="flex items-center bg-[#F4F5F2] border border-[#E2E5DE] rounded-xl px-2 py-1 h-12">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
-                  className="w-8 h-full flex items-center justify-center text-[#b8a791] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="w-8 h-full flex items-center justify-center text-[#3D4F24] hover:text-[#1F2912] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-8 text-center text-sm font-semibold text-[#f0e7d8]">
+                <span className="w-8 text-center text-sm font-bold text-[#1F2912] tabular-nums">
                   {quantity}
                 </span>
                 <button
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="w-8 h-full flex items-center justify-center text-[#b8a791] hover:text-white transition-colors"
+                  className="w-8 h-full flex items-center justify-center text-[#3D4F24] hover:text-[#1F2912] transition-colors cursor-pointer"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <motion.button
+              <button
                 id="btn-confirm-add-cart"
                 onClick={handleAdd}
                 disabled={justAdded}
-                animate={justAdded ? { scale: [1, 1.03, 1] } : { scale: 1 }}
-                transition={{ duration: 0.28 }}
-                className={`flex-1 h-12 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg font-sans tracking-wide ${
+                className={`flex-1 h-12 rounded-xl font-bold text-sm transition-colors duration-200 flex items-center justify-center gap-2 font-sans tracking-wide cursor-pointer tabular-nums ${
                   justAdded
-                    ? 'bg-emerald-500 text-[#09120d] shadow-emerald-500/25'
-                    : 'bg-[#e5be52] hover:bg-[#f3cc5e] active:scale-[0.98] text-[#0e0d0b] shadow-[#e5be52]/20'
+                    ? 'bg-[#5D7430] text-white'
+                    : 'bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912]'
                 }`}
               >
                 {justAdded ? (
@@ -428,7 +425,7 @@ export function DishDetailModal({
                     <span className="font-bold">{formatETB(totalPrice)}</span>
                   </>
                 )}
-              </motion.button>
+              </button>
             </>
           ) : (
             <button
@@ -437,10 +434,10 @@ export function DishDetailModal({
                 onClose();
                 onRequestScanQr();
               }}
-              className="w-full h-12 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] active:scale-[0.98] text-[#0e0d0b] font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#e5be52]/20"
+              className="w-full h-12 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <QrCode className="w-4 h-4" />
-              <span>Scan Table / Room QR to View Price & Order</span>
+              <span>Scan Table / Room QR to View Price &amp; Order</span>
             </button>
           )}
         </div>

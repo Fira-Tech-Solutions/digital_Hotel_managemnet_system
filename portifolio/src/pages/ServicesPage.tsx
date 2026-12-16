@@ -1,37 +1,43 @@
-import { ConciergeBell, Car, Briefcase, Baby } from 'lucide-react';
+import { ConciergeBell, Building2, Briefcase, UtensilsCrossed, CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageHero } from '../components/ui/PageHero';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { Button } from '../components/ui/Button';
 import { services } from '../data/siteData';
 
 const iconMap: Record<string, ReactNode> = {
-  ConciergeBell: <ConciergeBell className="w-5 h-5 text-gold" />,
-  Car: <Car className="w-5 h-5 text-gold" />,
-  Briefcase: <Briefcase className="w-5 h-5 text-gold" />,
-  Baby: <Baby className="w-5 h-5 text-gold" />,
+  ConciergeBell: <ConciergeBell className="w-5 h-5 text-[#3D4F24]" />,
+  Building2: <Building2 className="w-5 h-5 text-[#3D4F24]" />,
+  Briefcase: <Briefcase className="w-5 h-5 text-[#3D4F24]" />,
+  DiningCare: <UtensilsCrossed className="w-5 h-5 text-[#3D4F24]" />,
 };
 
 export default function ServicesPage() {
   return (
-    <div>
+    <div className="bg-white text-[#1F2912]">
       <PageHero
-        eyebrow="Services"
-        title="Hotel Services"
-        subtitle="Every detail attended to, every need anticipated."
+        title="Hotel Services & Conveniences"
+        subtitle="24-hour front desk, free secure parking, elevator access, landscaped garden, laundry service, and luggage storage."
         image="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&q=80"
       />
-      <section className="py-24 sm:py-32 px-6">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-10">
+
+      <section className="py-16 sm:py-24 px-6">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 border-t border-[#E2E5DE] pt-12">
           {services.map((category) => (
-            <div key={category.category} className="bg-surface border border-white/5 p-8">
-              <div className="flex items-center gap-3 mb-6">
-                {iconMap[category.icon]}
-                <h3 className="font-display text-xl text-ivory font-semibold">{category.category}</h3>
+            <div key={category.category} className="space-y-5 pb-8 border-b border-[#E2E5DE]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-[#F4F5F2] border border-[#E2E5DE] flex items-center justify-center">
+                  {iconMap[category.icon]}
+                </div>
+                <h2 className="font-display text-2xl text-[#1F2912] font-semibold">
+                  {category.category}
+                </h2>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 {category.items.map((item) => (
-                  <div key={item} className="flex items-center gap-2 text-ivory/50 text-sm">
-                    <span className="w-1 h-1 rounded-full bg-gold/60" /> {item}
+                  <div key={item} className="flex items-start gap-2.5 text-[#3D4F24] text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-[#5D7430] shrink-0 mt-0.5" />
+                    <span>{item}</span>
                   </div>
                 ))}
               </div>
@@ -39,10 +45,16 @@ export default function ServicesPage() {
           ))}
         </div>
       </section>
-      <section className="py-24 sm:py-32 px-6 bg-surface/50 text-center">
+
+      <section className="py-20 px-6 bg-[#F4F5F2] border-t border-[#E2E5DE] text-center">
         <div className="max-w-2xl mx-auto">
-          <SectionHeader eyebrow="Assistance" title="Need Something Special?" subtitle="Our concierge team is available 24/7 to arrange any service you may need." />
-          <p className="text-ivory/50 text-sm font-light mb-8">From airport transfers to private chefs, from theater tickets to personalized excursions — no request is too large or too small.</p>
+          <SectionHeader
+            title="Need Special Arrangements?"
+            subtitle="Our 24-hour Front Desk is always ready to assist with luggage storage, laundry, room service, or group event coordination."
+          />
+          <Button variant="primary" href="/contact">
+            Contact 24h Front Desk
+          </Button>
         </div>
       </section>
     </div>

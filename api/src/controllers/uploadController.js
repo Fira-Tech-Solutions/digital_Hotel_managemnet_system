@@ -17,7 +17,10 @@ exports.getStorageStatus = (req, res) => {
     data: {
       provider: configured ? 'cloudinary' : 'local',
       configured,
-      folder: process.env.CLOUDINARY_UPLOAD_FOLDER || 'adama-hotel',
+      folder:
+        process.env.CLOUDINARY_FOLDER ||
+        process.env.CLOUDINARY_UPLOAD_FOLDER ||
+        'hms/melka-adama',
     },
   });
 };

@@ -36,7 +36,7 @@ function formatLocationType(type?: string): string {
     case 'TERRACE':
       return 'Terrace Seating';
     case 'POOL':
-      return 'Poolside Area';
+      return 'Garden Lounge';
     case 'LOBBY':
       return 'Lobby Lounge';
     default:
@@ -101,7 +101,7 @@ export function TableModal({
           zone: d.zone ?? null,
           area: d.area ?? null,
           capacity: d.capacity ?? null,
-          hotelName: d.hotel?.name || 'Adama Hotel',
+          hotelName: d.hotel?.name || 'Melka Adama Hotel',
         };
         stopCamera();
         setScannerStatus(null);
@@ -224,7 +224,7 @@ export function TableModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overscroll-none touch-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2912]/70 backdrop-blur-sm p-4 overscroll-none touch-none">
       <div
         className="absolute inset-0"
         onClick={() => {
@@ -233,15 +233,15 @@ export function TableModal({
         }}
       />
 
-      <div className="relative z-10 w-full max-w-sm bg-[#14110e] border border-[#382d20] rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between border-b border-[#29221a] pb-3">
+      <div className="relative z-10 w-full max-w-sm bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y animate-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between border-b border-[#3D4F24]/15 pb-3">
           <div className="flex items-center gap-2">
             {mode === 'details' ? (
-              <MapPin className="w-4 h-4 text-emerald-400" />
+              <MapPin className="w-4 h-4 text-[#5D7430]" />
             ) : (
-              <QrCode className="w-4 h-4 text-[#e5be52]" />
+              <QrCode className="w-4 h-4 text-[#E59A1C]" />
             )}
-            <h3 className="font-serif-luxury text-xl font-bold text-[#f5ebd6]">
+            <h3 className="font-serif-luxury text-xl font-bold text-[#1F2912]">
               {mode === 'details' ? 'Verified Table / Room' : 'Scan Table or Room QR'}
             </h3>
           </div>
@@ -251,7 +251,7 @@ export function TableModal({
               stopCamera();
               onClose();
             }}
-            className="w-7 h-7 rounded-full bg-[#1e1914] text-[#a89884] hover:text-white flex items-center justify-center border border-[#332b21]"
+            className="w-7 h-7 rounded-full bg-white text-[#3D4F24] hover:text-[#1F2912] flex items-center justify-center border border-[#3D4F24]/20 cursor-pointer"
             aria-label="Close scanner"
           >
             <X className="w-3.5 h-3.5" />
@@ -260,7 +260,7 @@ export function TableModal({
 
         {mode === 'scan' ? (
           <div className="space-y-3">
-            <p className="text-xs text-[#b5a590] leading-relaxed">
+            <p className="text-xs text-[#5A634A] leading-relaxed">
               Scan the QR code at your dining table or hotel room so we know where to serve your food and unlock menu pricing.
             </p>
 
@@ -271,10 +271,10 @@ export function TableModal({
                 id="btn-start-qr-camera"
                 onClick={isScanning ? stopCamera : startCameraScanner}
                 disabled={isResolving}
-                className={`py-2.5 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   isScanning
-                    ? 'bg-red-950/60 border-red-500/50 text-red-200 hover:bg-red-950'
-                    : 'bg-[#e5be52] border-[#e5be52] text-[#0e0d0b] hover:bg-[#f3cc5e]'
+                    ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
+                    : 'bg-[#E59A1C] border-[#E59A1C] text-[#1F2912] hover:bg-[#3D4F24] hover:text-white'
                 }`}
               >
                 {isScanning ? (
@@ -285,7 +285,7 @@ export function TableModal({
                 ) : (
                   <>
                     <Camera className="w-3.5 h-3.5" />
-                    <span>Allow & Scan</span>
+                    <span>Allow &amp; Scan</span>
                   </>
                 )}
               </button>
@@ -295,9 +295,9 @@ export function TableModal({
                 id="btn-upload-qr-image"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isResolving}
-                className="py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#3a3023] bg-[#1b1611] hover:bg-[#251f17] text-[#e8d5b5] flex items-center justify-center gap-1.5 transition-all"
+                className="py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#3D4F24]/20 bg-white hover:bg-[#3D4F24]/5 text-[#3D4F24] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
-                <ImageUp className="w-3.5 h-3.5 text-[#e5be52]" />
+                <ImageUp className="w-3.5 h-3.5 text-[#E59A1C]" />
                 <span>Scan QR Photo</span>
               </button>
 
@@ -313,7 +313,7 @@ export function TableModal({
 
             {/* Live Camera Viewfinder */}
             {isScanning && (
-              <div className="relative rounded-2xl overflow-hidden bg-black border border-[#e5be52]/50 aspect-square shadow-inner">
+              <div className="relative rounded-2xl overflow-hidden bg-black border border-[#E59A1C] aspect-square shadow-inner">
                 <video
                   ref={videoRef}
                   muted
@@ -324,28 +324,28 @@ export function TableModal({
 
                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
                   <div className="w-48 h-48 relative">
-                    <span className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#e5be52] rounded-tl-lg" />
-                    <span className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#e5be52] rounded-tr-lg" />
-                    <span className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#e5be52] rounded-bl-lg" />
-                    <span className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#e5be52] rounded-br-lg" />
+                    <span className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#E59A1C] rounded-tl-lg" />
+                    <span className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#E59A1C] rounded-tr-lg" />
+                    <span className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#E59A1C] rounded-bl-lg" />
+                    <span className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#E59A1C] rounded-br-lg" />
                   </div>
                 </div>
               </div>
             )}
 
             {isResolving && (
-              <div className="flex items-center justify-center gap-2 py-2 text-xs text-[#e5be52]">
-                <Loader2 className="w-4 h-4 animate-spin" />
+              <div className="flex items-center justify-center gap-2 py-2 text-xs text-[#3D4F24] font-semibold">
+                <Loader2 className="w-4 h-4 animate-spin text-[#E59A1C]" />
                 <span>Verifying hotel location...</span>
               </div>
             )}
 
             {scannerStatus && !isResolving && (
-              <p className="text-[11px] text-[#e5c365] text-center">{scannerStatus}</p>
+              <p className="text-[11px] text-[#3D4F24] font-medium text-center">{scannerStatus}</p>
             )}
 
             {resolveError && (
-              <p className="text-[11px] text-red-400 bg-red-950/40 border border-red-500/30 rounded-xl p-2.5">
+              <p className="text-[11px] text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5">
                 {resolveError}
               </p>
             )}
@@ -357,7 +357,7 @@ export function TableModal({
                   stopCamera();
                   setMode('details');
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#1d1813] text-[#d9c3a3] text-xs font-semibold border border-[#362c20]"
+                className="w-full py-2.5 rounded-xl bg-white text-[#3D4F24] text-xs font-semibold border border-[#3D4F24]/20 cursor-pointer"
               >
                 Keep Current ({scannedLocation.label})
               </button>
@@ -366,44 +366,44 @@ export function TableModal({
         ) : (
           scannedLocation && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#181410] border border-emerald-500/35 space-y-3">
+              <div className="p-4 rounded-2xl bg-white border border-[#5D7430]/40 space-y-3 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#5D7430]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Location Verified
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#292015] border border-[#e5be52]/40 text-[#f7e096]">
+                  <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#3D4F24]/10 border border-[#3D4F24]/20 text-[#3D4F24]">
                     {formatLocationType(scannedLocation.locationType)}
                   </span>
                 </div>
 
                 <div>
-                  <h4 className="font-serif-luxury text-2xl font-bold text-[#f7eedc]">
+                  <h4 className="font-serif-luxury text-2xl font-bold text-[#1F2912]">
                     {scannedLocation.label}
                   </h4>
-                  <p className="text-xs text-[#9c8e7b] mt-0.5">
-                    {scannedLocation.hotelName || 'Adama Hotel'}
+                  <p className="text-xs text-[#5A634A] mt-0.5">
+                    {scannedLocation.hotelName || 'Melka Adama Hotel'}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#29221a] text-xs">
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#3D4F24]/15 text-xs">
                   {scannedLocation.floor !== null && scannedLocation.floor !== undefined && (
-                    <div className="flex items-center gap-2 text-[#d9cebe]">
-                      <Layers className="w-3.5 h-3.5 text-[#e5be52] shrink-0" />
+                    <div className="flex items-center gap-2 text-[#1F2912]">
+                      <Layers className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
                       <span>Floor {scannedLocation.floor}</span>
                     </div>
                   )}
                   {(scannedLocation.zone || scannedLocation.area) && (
-                    <div className="flex items-center gap-2 text-[#d9cebe]">
-                      <Building2 className="w-3.5 h-3.5 text-[#e5be52] shrink-0" />
+                    <div className="flex items-center gap-2 text-[#1F2912]">
+                      <Building2 className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
                       <span className="truncate">
                         {scannedLocation.area || scannedLocation.zone}
                       </span>
                     </div>
                   )}
                   {scannedLocation.capacity && (
-                    <div className="flex items-center gap-2 text-[#d9cebe]">
-                      <Users className="w-3.5 h-3.5 text-[#e5be52] shrink-0" />
+                    <div className="flex items-center gap-2 text-[#1F2912]">
+                      <Users className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
                       <span>{scannedLocation.capacity} Guests</span>
                     </div>
                   )}
@@ -414,7 +414,7 @@ export function TableModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-3 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] text-[#0e0d0b] text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
+                  className="w-full py-3 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer"
                 >
                   Continue to Menu
                 </button>
@@ -424,9 +424,9 @@ export function TableModal({
                     setMode('scan');
                     startCameraScanner();
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#1d1813] hover:bg-[#262019] text-[#d9c3a3] text-xs font-semibold border border-[#362c20] flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-xl bg-white hover:bg-[#3D4F24]/5 text-[#3D4F24] text-xs font-semibold border border-[#3D4F24]/20 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-[#e5be52]" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#E59A1C]" />
                   <span>Scan Different Table / Room QR</span>
                 </button>
               </div>

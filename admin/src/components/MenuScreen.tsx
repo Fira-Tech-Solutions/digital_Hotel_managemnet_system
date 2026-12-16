@@ -226,18 +226,18 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#121417] text-slate-100 overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[#F4F5F2] text-[#1F2912] overflow-hidden">
       {/* Top Search and Bar */}
-      <div className="p-4 sm:p-6 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-4 bg-[#111317]/50">
+      <div className="p-4 sm:p-6 border-b border-[#3D4F24]/15 flex flex-wrap items-center justify-between gap-4 bg-[#F4F5F2]/50">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A634A]" />
           <input
             type="text"
             id="input-menu-search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search menu items, ingredients, stations..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-900/90 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-[#3D4F24]/15 rounded-xl text-xs sm:text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
           />
         </div>
 
@@ -245,7 +245,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
           <button
             id="btn-add-menu-item"
             onClick={handleOpenAdd}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] shadow-md shadow-amber-500/20 transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add New Item</span>
@@ -256,9 +256,9 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
       {/* Main split view: Categories on Left, Items Grid on Right */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         {/* Left Categories Sidebar */}
-        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-800/80 bg-[#14181F] p-4 flex flex-col overflow-y-auto">
+        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#3D4F24]/15 bg-[#14181F] p-4 flex flex-col overflow-y-auto">
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#5A634A]">
               Categories
             </span>
             <button
@@ -267,7 +267,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 setNewCatName('');
                 setIsCategoryModalOpen(true);
               }}
-              className="p-1 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 text-xs"
+              className="p-1 rounded-lg text-[#5A634A] hover:text-[#C27B0E] hover:bg-[#F4F5F2] text-xs"
               title="Add Category"
             >
               <Plus className="w-4 h-4" />
@@ -279,13 +279,13 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
               onClick={() => setSelectedCategory('All')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                 selectedCategory === 'All'
-                  ? 'bg-amber-500 text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:bg-slate-800/60'
+                  ? 'bg-[#E59A1C] text-[#1F2912] shadow-md'
+                  : 'text-[#3D4F24] hover:bg-[#F4F5F2]'
               }`}
             >
               <span>All Categories</span>
               <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
-                selectedCategory === 'All' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
+                selectedCategory === 'All' ? 'bg-[#F4F5F2] text-[#1F2912]' : 'bg-[#F4F5F2] text-[#5A634A]'
               }`}>
                 {menuItems.length}
               </span>
@@ -302,8 +302,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                     onClick={() => setSelectedCategory(cat.name)}
                     className={`flex-1 flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       isActive
-                        ? 'bg-amber-500 text-slate-950 shadow-md'
-                        : 'text-slate-300 hover:bg-slate-800/60'
+                        ? 'bg-[#E59A1C] text-[#1F2912] shadow-md'
+                        : 'text-[#3D4F24] hover:bg-[#F4F5F2]'
                     }`}
                   >
                     <span className="flex items-center gap-1.5 truncate">
@@ -313,7 +313,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                       )}
                     </span>
                     <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
-                      isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
+                      isActive ? 'bg-[#F4F5F2] text-[#1F2912]' : 'bg-[#F4F5F2] text-[#5A634A]'
                     }`}>
                       {count}
                     </span>
@@ -328,7 +328,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                             setNewCatName(cat.name);
                             setIsCategoryModalOpen(true);
                           }}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800"
+                          className="p-1.5 rounded-lg text-[#5A634A] hover:text-[#C27B0E] hover:bg-[#F4F5F2]"
                           title="Rename or toggle category"
                         >
                           <Edit3 className="w-3 h-3" />
@@ -341,7 +341,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                             if (selectedCategory === cat.name) setSelectedCategory('All');
                             onDeleteCategory(cat.id);
                           }}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800"
+                          className="p-1.5 rounded-lg text-[#5A634A] hover:text-red-600 hover:bg-[#F4F5F2]"
                           title="Delete empty category"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -357,17 +357,17 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
 
         {/* Right Main Grid */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="flex items-center justify-between mb-6 pb-2 border-b border-slate-800">
+          <div className="flex items-center justify-between mb-6 pb-2 border-b border-[#3D4F24]/15">
             <div>
-              <h2 className="text-lg font-bold text-white tracking-tight">
+              <h2 className="text-lg font-bold text-[#1F2912] tracking-tight">
                 {selectedCategory}
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#5A634A] mt-0.5">
                 Manage items, 86 availability, stations, and allergens in the {selectedCategory} category.
               </p>
             </div>
 
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-[#5A634A] font-mono">
               {filteredItems.length} items found
             </span>
           </div>
@@ -381,26 +381,26 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 <div
                   key={item.id}
                   id={`menu-card-${item.id}`}
-                  className={`rounded-2xl bg-[#16191F] border overflow-hidden transition-all flex flex-col justify-between group ${
+                  className={`rounded-2xl bg-white border overflow-hidden transition-all flex flex-col justify-between group ${
                     isSoldOut 
                       ? 'border-red-500/30 opacity-80' 
-                      : 'border-slate-800/90 hover:border-amber-500/40 hover:shadow-lg'
+                      : 'border-[#3D4F24]/15 hover:border-[#3D4F24]/35 hover:shadow-lg'
                   }`}
                 >
                   {/* Image Container with Badge and SOLD OUT overlay */}
-                  <div className="relative h-44 w-full bg-slate-900 overflow-hidden flex items-center justify-center">
+                  <div className="relative h-44 w-full bg-white overflow-hidden flex items-center justify-center">
                     {item.image ? (
                       <img 
                         src={item.image} 
                         alt={item.name} 
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                        className="w-full h-full object-cover" 
                       />
                     ) : (
                       <UtensilsCrossed className="w-10 h-10 text-slate-700" />
                     )}
                     
                     {/* Category pill */}
-                    <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-sm text-[10px] font-bold text-amber-400 uppercase tracking-wider border border-amber-500/20">
+                    <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-[#F4F5F2] backdrop-blur-sm text-[10px] font-bold text-[#C27B0E] uppercase tracking-wider border border-[#E59A1C]/35">
                       {item.category}
                     </span>
 
@@ -408,14 +408,14 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                     <div className="absolute top-3 right-3 flex items-center gap-1">
                       <button
                         onClick={() => handleOpenEdit(item)}
-                        className="p-1.5 rounded-lg bg-slate-950/80 text-slate-300 hover:text-amber-400 hover:bg-slate-900 transition-colors shadow-sm"
+                        className="p-1.5 rounded-lg bg-[#F4F5F2] text-[#3D4F24] hover:text-[#C27B0E] hover:bg-white transition-colors shadow-sm"
                         title="Edit Item"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => onDeleteMenuItem(item.id)}
-                        className="p-1.5 rounded-lg bg-slate-950/80 text-slate-300 hover:text-red-400 hover:bg-slate-900 transition-colors shadow-sm"
+                        className="p-1.5 rounded-lg bg-[#F4F5F2] text-[#3D4F24] hover:text-red-600 hover:bg-white transition-colors shadow-sm"
                         title="Delete Item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -436,21 +436,21 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   <div className="p-4 flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <h3 className="text-sm font-bold text-white leading-snug">
+                        <h3 className="text-sm font-bold text-[#1F2912] leading-snug">
                           {item.name}
                         </h3>
-                        <span className="text-sm font-extrabold text-amber-400 font-mono shrink-0">
+                        <span className="text-sm font-extrabold text-[#C27B0E] font-mono shrink-0">
                           ETB {item.price.toFixed(2)}
                         </span>
                       </div>
 
-                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-3">
+                      <p className="text-xs text-[#5A634A] line-clamp-2 leading-relaxed mb-3">
                         {item.description || 'No description added.'}
                       </p>
 
                       {/* Station, prep time, special, customizations, and dietary tags */}
                       <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                        <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-medium text-slate-300">
+                        <span className="px-2 py-0.5 rounded bg-[#F4F5F2] text-[10px] font-medium text-[#3D4F24]">
                           {item.departmentName || item.station}
                         </span>
                         {typeof item.prepTimeMins === 'number' && (
@@ -460,8 +460,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                           </span>
                         )}
                         {item.isChefSpecial && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-[10px] font-bold text-amber-300 border border-amber-500/30">
-                            <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E59A1C]/15 text-[10px] font-bold text-[#C27B0E] border border-[#E59A1C]/35">
+                            <Star className="w-2.5 h-2.5 fill-amber-400 text-[#C27B0E]" />
                             Chef Special
                           </span>
                         )}
@@ -472,7 +472,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                           </span>
                         )}
                         {item.allergens && item.allergens.map((alg) => (
-                          <span key={alg} className="px-1.5 py-0.5 rounded bg-amber-500/10 text-[10px] text-amber-300 border border-amber-500/20">
+                          <span key={alg} className="px-1.5 py-0.5 rounded bg-[#E59A1C]/15 text-[10px] text-[#C27B0E] border border-[#E59A1C]/35">
                             {alg.replace(/_/g, ' ')}
                           </span>
                         ))}
@@ -480,8 +480,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                     </div>
 
                     {/* Availability Switch Toggle */}
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-xs text-slate-400 font-medium">
+                    <div className="pt-3 border-t border-[#3D4F24]/15 flex items-center justify-between">
+                      <span className="text-xs text-[#5A634A] font-medium">
                         Availability Status
                       </span>
 
@@ -489,8 +489,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         onClick={() => onToggleAvailability(item.id)}
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
                           !isSoldOut
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                            : 'bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20'
+                            ? 'bg-emerald-500/10 text-[#5D7430] border-emerald-500/30 hover:bg-emerald-500/20'
+                            : 'bg-red-500/10 text-red-600 border-red-500/30 hover:bg-red-500/20'
                         }`}
                       >
                         <span className={`w-2 h-2 rounded-full ${!isSoldOut ? 'bg-emerald-400' : 'bg-red-400'}`} />
@@ -508,32 +508,32 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
       {/* Edit / Add Item Modal */}
       {isEditModalOpen && editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-2xl bg-[#151921] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden p-6 text-slate-200 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-              <h3 className="text-base font-bold text-white">
+          <div className="w-full max-w-2xl bg-[#151921] border border-[#3D4F24]/20 rounded-2xl shadow-2xl overflow-hidden p-6 text-[#1F2912] max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between pb-4 border-b border-[#3D4F24]/15">
+              <h3 className="text-base font-bold text-[#1F2912]">
                 {editingItem.id ? 'Edit Menu Dish Details' : 'Create New Menu Dish'}
               </h3>
-              <button onClick={() => setIsEditModalOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setIsEditModalOpen(false)} className="text-[#5A634A] hover:text-[#1F2912]">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSave} className="space-y-4 pt-4 overflow-y-auto pr-1 flex-1">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Dish Name</label>
+                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Dish Name</label>
                 <input
                   type="text"
                   required
                   value={editingItem.name || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
                   placeholder="e.g. Doro Wat, Special Tibs, Fresh Mango Spritz"
-                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Category</label>
                   <select
                     value={editingItem.category || categories[0]?.name || ''}
                     onChange={(e) => {
@@ -544,7 +544,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         categoryId: cat?.id,
                       });
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] cursor-pointer"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.name}>
@@ -555,7 +555,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Price (ETB)</label>
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Price (ETB)</label>
                   <input
                     type="number"
                     step="0.5"
@@ -568,12 +568,12 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         price: e.target.value === '' ? 0 : parseFloat(e.target.value),
                       })
                     }
-                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
+                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Prep Time (mins)</label>
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Prep Time (mins)</label>
                   <input
                     type="number"
                     min="0"
@@ -585,14 +585,14 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                       })
                     }
                     placeholder="e.g. 15"
-                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
+                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
                     Kitchen / Bar Routing Department
                   </label>
                   <select
@@ -606,7 +606,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         station: dept?.name || editingItem.station || 'Main Kitchen',
                       });
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] cursor-pointer"
                   >
                     <option value="">Default Routing</option>
                     {departments.map((d) => (
@@ -618,7 +618,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Display Sort Order</label>
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Display Sort Order</label>
                   <input
                     type="number"
                     value={editingItem.sortOrder ?? 0}
@@ -628,7 +628,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         sortOrder: e.target.value === '' ? 0 : parseInt(e.target.value, 10),
                       })
                     }
-                    className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
+                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] font-mono"
                   />
                 </div>
               </div>
@@ -642,8 +642,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   }
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
                     editingItem.isAvailable !== false
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                      : 'bg-red-500/10 border-red-500/30 text-red-300'
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
+                      : 'bg-red-500/10 border-red-500/30 text-red-700'
                   }`}
                 >
                   <span>Available on Guest Menu</span>
@@ -659,12 +659,12 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   }
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
                     editingItem.isChefSpecial
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#E59A1C]/15 border-[#E59A1C]/35 text-[#C27B0E]'
+                      : 'bg-white border-[#3D4F24]/20 text-[#5A634A] hover:text-[#1F2912]'
                   }`}
                 >
                   <span className="flex items-center gap-1.5">
-                    <Star className={`w-3.5 h-3.5 ${editingItem.isChefSpecial ? 'fill-amber-400 text-amber-400' : ''}`} />
+                    <Star className={`w-3.5 h-3.5 ${editingItem.isChefSpecial ? 'fill-amber-400 text-[#C27B0E]' : ''}`} />
                     Chef's Signature Special
                   </span>
                   <span className="px-2 py-0.5 rounded bg-black/30">
@@ -675,7 +675,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
 
               {/* Dietary & Allergen Tags */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
                   Dietary & Allergen Tags
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -688,8 +688,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         onClick={() => toggleDietaryTag(tag.value)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                           selected
-                            ? 'bg-amber-500 text-slate-950 border-amber-400'
-                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                            ? 'bg-[#E59A1C] text-[#1F2912] border-amber-400'
+                            : 'bg-white text-[#3D4F24] border-[#3D4F24]/20 hover:border-slate-500'
                         }`}
                       >
                         {selected && <Check className="w-3 h-3" />}
@@ -702,9 +702,9 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-300">Dish Photo</label>
+                  <label className="block text-xs font-semibold text-[#3D4F24]">Dish Photo</label>
                   {uploadProvider && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-[#5D7430] border border-emerald-500/30">
                       Stored on {uploadProvider === 'cloudinary' ? 'Cloudinary CDN' : 'Local Storage'}
                     </span>
                   )}
@@ -712,7 +712,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
 
                 <div className="flex items-center gap-3 mb-2">
                   {editingItem.image ? (
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-700 shrink-0 bg-slate-900">
+                    <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#3D4F24]/20 shrink-0 bg-white">
                       <img src={editingItem.image} alt="Dish preview" className="w-full h-full object-cover" />
                       <button
                         type="button"
@@ -727,20 +727,20 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <div className="w-16 h-16 rounded-xl border border-dashed border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-500 shrink-0">
+                    <div className="w-16 h-16 rounded-xl border border-dashed border-[#3D4F24]/20 bg-white flex items-center justify-center text-[#5A634A] shrink-0">
                       <ImageIcon className="w-5 h-5" />
                     </div>
                   )}
 
-                  <label className="flex-1 flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-slate-700 hover:border-amber-500/60 bg-slate-900/70 hover:bg-slate-900 text-xs font-semibold text-slate-300 hover:text-amber-300 cursor-pointer transition-colors">
+                  <label className="flex-1 flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-[#3D4F24]/20 hover:border-[#3D4F24]/60 bg-white text-xs font-semibold text-[#3D4F24] cursor-pointer transition-colors">
                     {isUploadingImage ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                        <Loader2 className="w-4 h-4 animate-spin text-[#C27B0E]" />
                         <span>Uploading to cloud...</span>
                       </>
                     ) : (
                       <>
-                        <UploadCloud className="w-4 h-4 text-amber-400" />
+                        <UploadCloud className="w-4 h-4 text-[#C27B0E]" />
                         <span>Upload Image to Cloudinary (Max 5MB)</span>
                       </>
                     )}
@@ -759,7 +759,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 </div>
 
                 {uploadError && (
-                  <p className="text-[11px] text-red-400 mb-2">{uploadError}</p>
+                  <p className="text-[11px] text-red-600 mb-2">{uploadError}</p>
                 )}
 
                 <input
@@ -767,29 +767,29 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   value={editingItem.image || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
                   placeholder="Or paste image URL (https://res.cloudinary.com/...)"
-                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Culinary Description</label>
+                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Culinary Description</label>
                 <textarea
                   rows={2}
                   value={editingItem.description || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                   placeholder="Describe ingredients, cooking techniques, pairings, and allergens..."
-                  className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
                 />
               </div>
 
               {/* Customization Groups Builder */}
-              <div className="pt-2 border-t border-slate-800 space-y-3">
+              <div className="pt-2 border-t border-[#3D4F24]/15 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-white">
+                    <label className="block text-xs font-bold text-[#1F2912]">
                       Customization Options & Portions
                     </label>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#5A634A]">
                       Add sizes, spice levels, cooking temperatures, or paid extras (ETB).
                     </p>
                   </div>
@@ -802,7 +802,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                           { label: 'Large', priceDelta: 150 },
                         ])
                       }
-                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200"
+                      className="px-2.5 py-1 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[11px] font-semibold text-[#1F2912]"
                     >
                       + Portion Size
                     </button>
@@ -815,14 +815,14 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                           { label: 'Hot', priceDelta: 0 },
                         ])
                       }
-                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200"
+                      className="px-2.5 py-1 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[11px] font-semibold text-[#1F2912]"
                     >
                       + Spice / Temp
                     </button>
                     <button
                       type="button"
                       onClick={() => addCustomizationGroup('', [{ label: '', priceDelta: 0 }])}
-                      className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-semibold text-amber-300"
+                      className="px-2.5 py-1 rounded-lg bg-[#E59A1C]/15 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24] border border-[#E59A1C]/35 text-[11px] font-semibold text-[#C27B0E] transition-colors cursor-pointer"
                     >
                       + Custom Group
                     </button>
@@ -832,7 +832,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 {(editingItem.customizationGroups || []).map((group, gIdx) => (
                   <div
                     key={gIdx}
-                    className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5"
+                    className="p-3 rounded-xl bg-white border border-[#3D4F24]/15 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <input
@@ -840,41 +840,41 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                         value={group.name}
                         onChange={(e) => updateCustomizationGroup(gIdx, { name: e.target.value })}
                         placeholder="Group name (e.g. Portion Size, Spice Level)"
-                        className="flex-1 min-w-[160px] px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                        className="flex-1 min-w-[160px] px-3 py-1.5 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
                       />
-                      <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-[#3D4F24] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={group.isRequired}
                           onChange={(e) =>
                             updateCustomizationGroup(gIdx, { isRequired: e.target.checked })
                           }
-                          className="rounded border-slate-600 bg-slate-950 text-amber-500"
+                          className="rounded border-[#3D4F24]/25 bg-[#F4F5F2] text-amber-500"
                         />
                         Required
                       </label>
-                      <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-[#3D4F24] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={group.allowMultiple}
                           onChange={(e) =>
                             updateCustomizationGroup(gIdx, { allowMultiple: e.target.checked })
                           }
-                          className="rounded border-slate-600 bg-slate-950 text-amber-500"
+                          className="rounded border-[#3D4F24]/25 bg-[#F4F5F2] text-amber-500"
                         />
                         Multi-select
                       </label>
                       <button
                         type="button"
                         onClick={() => removeCustomizationGroup(gIdx)}
-                        className="p-1 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800"
+                        className="p-1 rounded-lg text-[#5A634A] hover:text-red-600 hover:bg-[#F4F5F2]"
                         title="Remove group"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    <div className="space-y-1.5 pl-2 border-l-2 border-slate-800">
+                    <div className="space-y-1.5 pl-2 border-l-2 border-[#3D4F24]/15">
                       {group.options.map((opt, oIdx) => (
                         <div key={oIdx} className="flex items-center gap-2">
                           <input
@@ -884,10 +884,10 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                               updateGroupOption(gIdx, oIdx, { label: e.target.value })
                             }
                             placeholder="Option label (e.g. Medium Rare, Extra Injera)"
-                            className="flex-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                            className="flex-1 px-2.5 py-1.5 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
                           />
                           <div className="flex items-center gap-1">
-                            <span className="text-[10px] text-slate-400 font-mono">+ETB</span>
+                            <span className="text-[10px] text-[#5A634A] font-mono">+ETB</span>
                             <input
                               type="number"
                               step="1"
@@ -899,13 +899,13 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                                     e.target.value === '' ? 0 : parseFloat(e.target.value),
                                 })
                               }
-                              className="w-20 px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-amber-500"
+                              className="w-20 px-2 py-1.5 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] font-mono focus:outline-none focus:border-[#3D4F24]"
                             />
                           </div>
                           <button
                             type="button"
                             onClick={() => removeGroupOption(gIdx, oIdx)}
-                            className="p-1 text-slate-500 hover:text-red-400"
+                            className="p-1 text-[#5A634A] hover:text-red-600"
                             title="Remove option"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -915,7 +915,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => addGroupOption(gIdx)}
-                        className="text-[11px] font-semibold text-amber-400 hover:text-amber-300 pt-0.5"
+                        className="text-[11px] font-semibold text-[#C27B0E] hover:text-[#C27B0E] pt-0.5"
                       >
                         + Add Option
                       </button>
@@ -924,17 +924,17 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 ))}
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-800">
+              <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#3D4F24]/15">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white"
+                  className="px-4 py-2 text-xs font-semibold text-[#5A634A] hover:text-[#1F2912]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow-md cursor-pointer"
+                  className="px-5 py-2 bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold text-xs rounded-xl shadow-md cursor-pointer"
                 >
                   Save Dish
                 </button>
@@ -947,8 +947,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
       {/* Add / Edit Category Modal */}
       {isCategoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-sm bg-[#151921] border border-slate-700 rounded-2xl p-5 text-slate-200">
-            <h3 className="text-sm font-bold text-white mb-3">
+          <div className="w-full max-w-sm bg-[#151921] border border-[#3D4F24]/20 rounded-2xl p-5 text-[#1F2912]">
+            <h3 className="text-sm font-bold text-[#1F2912] mb-3">
               {editingCategory ? 'Edit Menu Category' : 'Add Menu Category'}
             </h3>
             <input
@@ -957,7 +957,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder="e.g. Tasting Menus, Ethiopian Breakfast"
-              className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white mb-3 focus:outline-none focus:border-amber-500"
+              className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] mb-3 focus:outline-none focus:border-[#3D4F24]"
             />
             {editingCategory && onUpdateCategory && (
               <button
@@ -970,13 +970,13 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                     prev ? { ...prev, isActive: prev.isActive === false } : prev
                   );
                 }}
-                className="w-full mb-4 flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:border-amber-500/40"
+                className="w-full mb-4 flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-[#3D4F24]/20 text-xs text-[#3D4F24] hover:border-[#3D4F24]/35"
               >
                 <span className="flex items-center gap-2">
                   {editingCategory.isActive !== false ? (
-                    <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                    <Eye className="w-3.5 h-3.5 text-[#5D7430]" />
                   ) : (
-                    <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                    <EyeOff className="w-3.5 h-3.5 text-[#5A634A]" />
                   )}
                   Visible on Guest Menu
                 </span>
@@ -993,7 +993,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                   setEditingCategory(null);
                   setNewCatName('');
                 }}
-                className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+                className="px-3 py-1.5 text-xs text-[#5A634A] hover:text-[#1F2912]"
               >
                 Cancel
               </button>
@@ -1014,7 +1014,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                     setIsCategoryModalOpen(false);
                   }
                 }}
-                className="px-4 py-1.5 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl"
+                className="px-4 py-1.5 bg-[#E59A1C] text-[#1F2912] font-bold text-xs rounded-xl"
               >
                 {editingCategory ? 'Save Category' : 'Add Category'}
               </button>

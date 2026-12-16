@@ -1,5 +1,9 @@
+const fs = require('fs');
+const path = require('path');
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
+
+const LOGO_PATH = path.join(__dirname, '../assets/logo.png');
 
 function formatMoney(amount, currency = 'ETB') {
   const num = Number(amount || 0);
@@ -33,35 +37,57 @@ async function generateBookingTicketPdf({ booking, verificationUrl }) {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    const hotelName = booking.hotel?.name || 'Adama Grand Hotel';
+    const hotelName = booking.hotel?.name || 'Melka Adama Hotel';
     const currency = booking.currency || 'ETB';
     const guestName =
       booking.guest?.fullName ||
       `${booking.guest?.firstName || ''} ${booking.guest?.lastName || ''}`.trim() ||
       'Guest';
 
-    // Header Banner
-    doc.rect(0, 0, doc.page.width, 108).fill('#111317');
-    doc.fillColor('#d4af37').font('Helvetica-Bold').fontSize(20).text(hotelName.toUpperCase(), 48, 30);
+    // Header Banner (Melka Adama Deep Botanical Charcoal & Sunrise Gold)
+    doc.rect(0, 0, doc.page.width, 114).fill('#1F2912');
+    doc.rect(0, 111, doc.page.width, 3).fill('#E59A1C');
+
+    // Melka Adama emblem badge in PDF banner (fallback to compact vector crest if missing)
+    if (fs.existsSync(LOGO_PATH)) {
+      doc.roundedRect(44, 28, 48, 48, 8).fillAndStroke('#FFFFFF', '#E59A1C');
+      doc.image(LOGO_PATH, 47, 31, { fit: [42, 42], align: 'center', valign: 'center' });
+    } else {
+      doc.circle(68, 54, 20).fill('#3D4F24').strokeColor('#E59A1C').lineWidth(1.5).stroke();
+      doc.circle(68, 49, 6.5).fill('#E59A1C');
+      doc.polygon([54, 62], [62, 50], [68, 57], [75, 48], [82, 62]).fill('#5D7430');
+    }
+
+    doc.fillColor('#E59A1C').font('Helvetica-Bold').fontSize(19).text(hotelName.toUpperCase(), 100, 26);
     doc
-      .fillColor('#e5e7eb')
+      .fillColor('#F6CE55')
+      .font('Helvetica-Bold')
+      .fontSize(8.5)
+      .text('AWARD-WINNING 3-STAR HOSPITALITY  •  GATEWAY OF ADAMA', 100, 48);
+    doc
+      .fillColor('#FAF9F5')
       .font('Helvetica')
-      .fontSize(9.5)
-      .text(booking.hotel?.address || 'Bole Road, Adama, Ethiopia', 48, 56)
+      .fontSize(8.5)
       .text(
-        `Tel: ${booking.hotel?.contactPhone || '+251-22-111-0000'}   •   Email: ${
-          booking.hotel?.contactEmail || 'info@adama-hotel.com'
+        booking.hotel?.address ||
+          'In front of Aba Gadaa Conference Center, Mojo–Adama Road, Adama, Oromia, Ethiopia',
+        100,
+        62
+      )
+      .text(
+        `Tel: ${booking.hotel?.contactPhone || '+251 96 992 9292 / +251 22 212 2426'}   •   Email: ${
+          booking.hotel?.contactEmail || 'melkaadama2@gmail.com'
         }`,
-        48,
-        70
+        100,
+        75
       );
     if (booking.hotel?.tinNumber || booking.hotel?.vatRegistrationNumber) {
       doc.text(
         `Hotel TIN: ${booking.hotel?.tinNumber || 'N/A'}   •   VAT Reg: ${
           booking.hotel?.vatRegistrationNumber || 'N/A'
         }`,
-        48,
-        84
+        100,
+        88
       );
     }
 

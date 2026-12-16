@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
+import { MapPin, Phone, Mail, Clock, Star, ExternalLink } from 'lucide-react';
 import { useHotel } from '../../context/HotelContext';
 import { createPublicInquiry } from '../../lib/api';
+import { hotel as staticHotel } from '../../data/siteData';
 
 const footerLinks = [
   { label: 'Home', href: '/' },
   { label: 'Rooms & Suites', href: '/rooms' },
-  { label: 'Dining', href: '/dining' },
-  { label: 'Experiences', href: '/experiences' },
-  { label: 'Wellness', href: '/wellness' },
-  { label: 'Events', href: '/events' },
-  { label: 'Gallery', href: '/gallery' },
+  { label: 'Dining & Lounge', href: '/dining' },
+  { label: 'Health Club & Spa', href: '/wellness' },
+  { label: 'Conferences & Weddings', href: '/events' },
+  { label: 'Guest Conveniences', href: '/services' },
+  { label: 'About Us', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -19,14 +21,12 @@ export function Footer() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterMsg, setNewsletterMsg] = useState<string | null>(null);
 
-  const hotelName = hotel?.name || 'Adama Hotel';
-  const brandShort = hotelName.split(/\s+/)[0].toUpperCase();
+  const hotelName = hotel?.name || staticHotel.name;
   const description =
-    hotel?.description ||
-    'A sanctuary of refined elegance offering luxury suites, curated dining, and attentive hospitality.';
-  const address = hotel?.address || 'Adama, Ethiopia';
-  const phone = hotel?.contactPhone || '+251-22-111-0000';
-  const email = hotel?.contactEmail || 'info@adama-hotel.com';
+    hotel?.description || staticHotel.description;
+  const address = hotel?.address || staticHotel.address;
+  const phone = hotel?.contactPhone || `${staticHotel.phone} / ${staticHotel.secondaryPhone}`;
+  const email = hotel?.contactEmail || staticHotel.email;
 
   const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
@@ -34,49 +34,111 @@ export function Footer() {
     try {
       await createPublicInquiry({
         email: newsletterEmail.trim(),
-        subject: 'Newsletter Subscription',
-        message: `Guest subscribed to ${hotelName} updates & offers.`,
+        subject: 'Newsletter & Hospitality Updates',
+        message: `Guest subscribed to ${hotelName} updates & seasonal packages.`,
         serviceType: 'OTHER',
+        source: 'FOOTER_NEWSLETTER',
       });
-      setNewsletterMsg('Subscribed! Thank you.');
+      setNewsletterMsg('Thank you! You are subscribed to Melka Adama Hotel updates.');
       setNewsletterEmail('');
     } catch {
-      setNewsletterMsg('Please enter a valid email.');
+      setNewsletterMsg('Please enter a valid email address.');
     }
   };
 
   return (
-    <footer className="bg-primary border-t border-white/5">
+    <footer className="bg-[#1F2912] text-[#FFFFFF] border-t border-[#E59A1C]/25">
       <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand */}
-          <div className="md:col-span-1">
-            <Link to="/" className="flex items-center gap-3 font-display text-2xl tracking-[0.2em] text-gold font-semibold">
-              {hotel?.logoUrl && (
-                <img src={hotel.logoUrl} alt={hotelName} className="w-8 h-8 rounded-full object-cover border border-gold/40" />
-              )}
-              <span>{brandShort}</span>
+          <div className="md:col-span-4 space-y-4">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <img
+                src="/logo.png"
+                alt={hotelName}
+                className="w-12 h-12 rounded-xl bg-white p-1 object-contain shadow-md border border-[#E59A1C]/40"
+              />
+              <div>
+                <span className="font-display text-2xl font-semibold text-[#F6CE55] block leading-tight">
+                  {hotelName}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.2em] uppercase text-[#E59A1C] font-semibold">
+                  <Star className="w-3 h-3 fill-[#E59A1C]" />
+                  Oromia Tourism 3-Star Award Winner
+                </span>
+              </div>
             </Link>
-            <p className="text-ivory/40 text-sm font-light leading-relaxed mt-4 max-w-xs">
-              {description.slice(0, 140)}
+
+            <p className="text-[#FFFFFF]/70 text-sm font-light leading-relaxed max-w-sm">
+              {description.slice(0, 180)}
             </p>
-            <a
-              href={menuAppUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-block mt-4 text-[10px] tracking-[0.18em] uppercase text-gold hover:text-gold-light border-b border-gold/40 pb-0.5"
-            >
-              Open Live Digital Menu
-            </a>
+
+            <div className="flex items-center gap-3 pt-1">
+              <a
+                href={staticHotel.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Facebook ${staticHotel.facebook}`}
+                title={`Facebook (${staticHotel.facebook})`}
+                className="w-10 h-10 rounded-xl bg-[#3D4F24]/60 border border-[#5D7430]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#3D4F24] hover:border-white/50 hover:text-white transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                  <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z" />
+                </svg>
+              </a>
+              <a
+                href={staticHotel.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram ${staticHotel.instagram}`}
+                title={`Instagram (${staticHotel.instagram})`}
+                className="w-10 h-10 rounded-xl bg-[#3D4F24]/60 border border-[#5D7430]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#3D4F24] hover:border-white/50 hover:text-white transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+              </a>
+              <a
+                href={staticHotel.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`TikTok ${staticHotel.tiktok}`}
+                title={`TikTok (${staticHotel.tiktok})`}
+                className="w-10 h-10 rounded-xl bg-[#3D4F24]/60 border border-[#5D7430]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#3D4F24] hover:border-white/50 hover:text-white transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.71a8.21 8.21 0 0 0 4.77 1.52V6.78a4.85 4.85 0 0 1-1.01-.09z" />
+                </svg>
+              </a>
+            </div>
+
+            <div className="pt-2">
+              <a
+                href={menuAppUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs tracking-[0.14em] uppercase font-semibold text-[#F6CE55] hover:text-white border-b border-[#E59A1C]/40 pb-1 transition-colors"
+              >
+                <span>Open Live Digital Menu</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/40 mb-5">Explore</h3>
-            <ul className="space-y-3">
+          {/* Explore */}
+          <div className="md:col-span-2">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-5">
+              Explore
+            </h3>
+            <ul className="space-y-2.5">
               {footerLinks.map((item) => (
                 <li key={item.href}>
-                  <Link to={item.href} className="text-sm text-ivory/50 hover:text-gold transition-colors duration-300">
+                  <Link
+                    to={item.href}
+                    className="text-sm text-[#FFFFFF]/75 hover:text-white transition-colors duration-200"
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -84,55 +146,106 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
-          <div>
-            <h3 className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/40 mb-5">Contact</h3>
-            <ul className="space-y-3 text-sm text-ivory/50">
-              <li>{address}</li>
-              <li><a href={`tel:${phone}`} className="hover:text-gold transition-colors">{phone}</a></li>
-              <li><a href={`mailto:${email}`} className="hover:text-gold transition-colors">{email}</a></li>
-              <li className="pt-2 text-ivory/30 text-xs">Reception: 24 Hours</li>
+          {/* Contact & Policies */}
+          <div className="md:col-span-3">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-5">
+              Location &amp; Contact
+            </h3>
+            <ul className="space-y-3 text-sm text-[#FFFFFF]/75">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#E59A1C] shrink-0 mt-0.5" />
+                <span>{address}</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 text-[#E59A1C] shrink-0 mt-0.5" />
+                <div className="flex flex-col">
+                  <a href={`tel:${staticHotel.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
+                    {staticHotel.phone}
+                  </a>
+                  <a href={`tel:${staticHotel.secondaryPhone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors text-xs text-[#FFFFFF]/60">
+                    {staticHotel.secondaryPhone}
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-[#E59A1C] shrink-0" />
+                <a href={`mailto:${email}`} className="hover:text-white transition-colors">
+                  {email}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5 pt-1 text-xs text-[#FFFFFF]/65">
+                <Clock className="w-4 h-4 text-[#E59A1C] shrink-0 mt-0.5" />
+                <span>
+                  Check-in {staticHotel.checkIn} | Check-out {staticHotel.checkOut} | 24-Hour Front Desk | Min Age {staticHotel.minCheckInAge}
+                </span>
+              </li>
             </ul>
           </div>
 
-          {/* Newsletter */}
-          <div>
-            <h3 className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/40 mb-5">Reservations</h3>
-            <p className="text-ivory/40 text-xs leading-relaxed mb-6">
-              Book rooms directly online with instant confirmation from our front desk.
+          {/* Newsletter & Quick Actions */}
+          <div className="md:col-span-3">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-4">
+              Direct Reservations
+            </h3>
+            <p className="text-[#FFFFFF]/70 text-xs leading-relaxed mb-4">
+              Reserve any of our 56 rooms &amp; suites online with ETB Chapa / Telebirr or USD settlement and instant digital e-ticket.
             </p>
-            <h3 className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/40 mb-3">Newsletter</h3>
-            <form onSubmit={handleSubscribe} className="flex">
+            <div className="flex flex-wrap gap-2 mb-6">
+              <Link
+                to="/booking"
+                className="px-4 py-2 rounded-xl bg-[#E59A1C] text-[#1F2912] text-[11px] font-semibold uppercase tracking-wider hover:bg-white transition-colors"
+              >
+                Book Now
+              </Link>
+              <Link
+                to="/booking/lookup"
+                className="px-4 py-2 rounded-xl border border-[#FFFFFF]/25 text-[#FFFFFF] text-[11px] font-semibold uppercase tracking-wider hover:border-white hover:text-white transition-colors"
+              >
+                Find Booking
+              </Link>
+            </div>
+
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-2.5">
+              Stay Updates
+            </h3>
+            <form onSubmit={handleSubscribe} className="flex rounded-xl overflow-hidden border border-[#5D7430]/50">
               <input
                 type="email"
                 required
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Your email"
-                className="flex-1 bg-surface border border-white/10 px-4 py-2.5 text-xs text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                className="flex-1 bg-[#3D4F24]/40 px-3.5 py-2.5 text-xs text-[#FFFFFF] placeholder-[#FFFFFF]/45 focus:outline-none"
                 aria-label="Email for newsletter"
               />
               <button
                 type="submit"
-                className="px-4 py-2.5 bg-gold text-primary text-[10px] font-semibold tracking-wider uppercase hover:bg-gold-light transition-colors"
+                className="px-4 py-2.5 bg-[#E59A1C] text-[#1F2912] text-[10px] font-bold tracking-wider uppercase hover:bg-white transition-colors cursor-pointer"
               >
                 Join
               </button>
             </form>
             {newsletterMsg && (
-              <p className="text-[11px] text-gold mt-2">{newsletterMsg}</p>
+              <p className="text-[11px] text-[#F6CE55] mt-2">{newsletterMsg}</p>
             )}
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-ivory/25 text-xs">
+        <div className="mt-14 pt-8 border-t border-[#FFFFFF]/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-[#FFFFFF]/55 text-xs">
             &copy; {new Date().getFullYear()} {hotelName}. All rights reserved.
           </p>
           <div className="flex gap-6">
-            <Link to="/about" className="text-ivory/25 text-xs hover:text-ivory/50 transition-colors">About Property</Link>
-            <Link to="/contact" className="text-ivory/25 text-xs hover:text-ivory/50 transition-colors">Contact Desk</Link>
+            <Link to="/about" className="text-[#FFFFFF]/60 text-xs hover:text-white transition-colors">
+              About Property
+            </Link>
+            <Link to="/booking/lookup" className="text-[#FFFFFF]/60 text-xs hover:text-white transition-colors">
+              Find Booking
+            </Link>
+            <Link to="/contact" className="text-[#FFFFFF]/60 text-xs hover:text-white transition-colors">
+              24h Front Desk
+            </Link>
           </div>
         </div>
       </div>

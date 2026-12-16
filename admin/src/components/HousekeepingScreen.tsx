@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   BedDouble,
-  Sparkles,
   AlertTriangle,
   CheckCircle,
   Clock,
@@ -10,7 +9,6 @@ import {
   Search,
   Wrench,
   Eye,
-  ArrowRight,
   ClipboardList,
   Users,
 } from 'lucide-react';
@@ -42,20 +40,20 @@ interface OnDutyHousekeeper {
 type StatusFilter = 'all' | 'DIRTY' | 'CLEANING' | 'INSPECTED' | 'READY' | 'MAINTENANCE';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string; textColor: string; priority: number }> = {
-  READY: { label: 'Ready', color: 'bg-emerald-400', bgColor: 'bg-emerald-500/10 border-emerald-500/30', textColor: 'text-emerald-400', priority: 0 },
-  INSPECTED: { label: 'Inspected', color: 'bg-emerald-300', bgColor: 'bg-emerald-500/10 border-emerald-500/30', textColor: 'text-emerald-300', priority: 1 },
-  CLEANING: { label: 'Cleaning', color: 'bg-blue-400', bgColor: 'bg-blue-500/10 border-blue-500/30', textColor: 'text-blue-400', priority: 2 },
-  DIRTY: { label: 'Needs Cleaning', color: 'bg-amber-400', bgColor: 'bg-amber-500/10 border-amber-500/30', textColor: 'text-amber-400', priority: 3 },
+  READY: { label: 'Ready', color: 'bg-emerald-400', bgColor: 'bg-emerald-500/10 border-emerald-500/30', textColor: 'text-[#5D7430]', priority: 0 },
+  INSPECTED: { label: 'Inspected', color: 'bg-emerald-300', bgColor: 'bg-emerald-500/10 border-emerald-500/30', textColor: 'text-emerald-700', priority: 1 },
+  CLEANING: { label: 'Cleaning', color: 'bg-blue-400', bgColor: 'bg-blue-500/10 border-blue-500/30', textColor: 'text-blue-700', priority: 2 },
+  DIRTY: { label: 'Needs Cleaning', color: 'bg-amber-400', bgColor: 'bg-[#E59A1C]/15 border-[#E59A1C]/35', textColor: 'text-[#C27B0E]', priority: 3 },
   MAINTENANCE: { label: 'Maintenance', color: 'bg-orange-400', bgColor: 'bg-orange-500/10 border-orange-500/30', textColor: 'text-orange-400', priority: 4 },
-  OUT_OF_ORDER: { label: 'Out of Order', color: 'bg-slate-400', bgColor: 'bg-slate-500/10 border-slate-500/30', textColor: 'text-slate-400', priority: 5 },
+  OUT_OF_ORDER: { label: 'Out of Order', color: 'bg-slate-400', bgColor: 'bg-slate-500/10 border-slate-500/30', textColor: 'text-[#5A634A]', priority: 5 },
 };
 
 const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string; color: string }[] = [
-  { value: 'all', label: 'All Rooms', color: 'text-slate-300' },
-  { value: 'DIRTY', label: 'Needs Cleaning', color: 'text-amber-400' },
-  { value: 'CLEANING', label: 'In Progress', color: 'text-blue-400' },
-  { value: 'INSPECTED', label: 'Inspected', color: 'text-emerald-300' },
-  { value: 'READY', label: 'Ready', color: 'text-emerald-400' },
+  { value: 'all', label: 'All Rooms', color: 'text-[#3D4F24]' },
+  { value: 'DIRTY', label: 'Needs Cleaning', color: 'text-[#C27B0E]' },
+  { value: 'CLEANING', label: 'In Progress', color: 'text-blue-700' },
+  { value: 'INSPECTED', label: 'Inspected', color: 'text-emerald-700' },
+  { value: 'READY', label: 'Ready', color: 'text-[#5D7430]' },
   { value: 'MAINTENANCE', label: 'Maintenance', color: 'text-orange-400' },
 ];
 
@@ -146,55 +144,55 @@ export const HousekeepingScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0F1114] text-slate-100">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F4F5F2] text-[#1F2912]">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#16191F] border-b border-slate-800/90">
+      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-[#3D4F24]/15">
         <div>
-          <h1 className="text-sm font-bold text-white">{getGreeting()}, Housekeeping</h1>
-          <p className="text-[11px] text-slate-400 mt-0.5">Room status and cleaning assignments</p>
+          <h1 className="text-sm font-bold text-[#1F2912]">{getGreeting()}, Housekeeping</h1>
+          <p className="text-[11px] text-[#5A634A] mt-0.5">Room status and cleaning assignments</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs">
-            <Users className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-emerald-300 font-semibold">
+            <Users className="w-3.5 h-3.5 text-[#5D7430]" />
+            <span className="text-emerald-700 font-semibold">
               {onDutyStaff.length} On-Duty Clocked In
             </span>
           </div>
           <button
             onClick={handleRefresh}
-            className={`p-2 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 transition-all ${isRefreshing ? 'animate-spin' : ''}`}
+            className={`p-2 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/20 hover:bg-[#3D4F24]/10 transition-all ${isRefreshing ? 'animate-spin' : ''}`}
           >
-            <RefreshCw className="w-4 h-4 text-slate-400" />
+            <RefreshCw className="w-4 h-4 text-[#5A634A]" />
           </button>
         </div>
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 px-4 py-3 bg-[#121417] border-b border-slate-800/50">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 px-4 py-3 bg-[#F4F5F2] border-b border-[#3D4F24]/15">
         {[
-          { label: 'Total', value: stats.total, color: 'text-white' },
-          { label: 'Dirty', value: stats.dirty, color: 'text-amber-400', bgColor: stats.dirty > 0 ? 'bg-amber-500/5 border-amber-500/20' : '' },
-          { label: 'Cleaning', value: stats.cleaning, color: 'text-blue-400', bgColor: stats.cleaning > 0 ? 'bg-blue-500/5 border-blue-500/20' : '' },
-          { label: 'Inspected', value: stats.inspected, color: 'text-emerald-300' },
-          { label: 'Ready', value: stats.ready, color: 'text-emerald-400' },
+          { label: 'Total', value: stats.total, color: 'text-[#1F2912]' },
+          { label: 'Dirty', value: stats.dirty, color: 'text-[#C27B0E]', bgColor: stats.dirty > 0 ? 'bg-amber-500/5 border-[#E59A1C]/35' : '' },
+          { label: 'Cleaning', value: stats.cleaning, color: 'text-blue-700', bgColor: stats.cleaning > 0 ? 'bg-blue-500/5 border-blue-500/20' : '' },
+          { label: 'Inspected', value: stats.inspected, color: 'text-emerald-700' },
+          { label: 'Ready', value: stats.ready, color: 'text-[#5D7430]' },
           { label: 'Maintenance', value: stats.maintenance, color: 'text-orange-400' },
         ].map(({ label, value, color, bgColor }) => (
-          <div key={label} className={`p-2.5 rounded-xl border border-slate-800/90 ${bgColor || 'bg-[#16191F]'}`}>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
+          <div key={label} className={`p-2.5 rounded-xl border border-[#3D4F24]/15 ${bgColor || 'bg-white'}`}>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A634A]">{label}</span>
             <div className={`text-lg font-extrabold font-mono mt-0.5 ${color}`}>{value}</div>
           </div>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-[#121417]">
-        <div className="flex items-center gap-1 bg-slate-900 rounded-lg p-1">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-[#F4F5F2]">
+        <div className="flex items-center gap-1 bg-white rounded-lg p-1">
           {STATUS_FILTER_OPTIONS.map(({ value, label, color }) => (
             <button
               key={value}
               onClick={() => setStatusFilter(value)}
               className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
-                statusFilter === value ? 'bg-slate-800 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+                statusFilter === value ? 'bg-[#3D4F24] text-white shadow' : 'text-[#5A634A] hover:text-[#1F2912]'
               }`}
             >
               {label}
@@ -202,14 +200,14 @@ export const HousekeepingScreen: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400" />
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#3D4F24]/15 text-xs">
+          <Search className="w-3.5 h-3.5 text-[#5A634A]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Room or type..."
-            className="bg-transparent text-slate-200 placeholder-slate-500 focus:outline-none text-xs w-28"
+            className="bg-transparent text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none text-xs w-28"
           />
         </div>
       </div>
@@ -222,15 +220,15 @@ export const HousekeepingScreen: React.FC = () => {
             return (
               <div
                 key={room.id}
-                className={`p-3.5 rounded-xl border ${config.bgColor} transition-all hover:scale-[1.02]`}
+                className={`p-3.5 rounded-xl border ${config.bgColor} transition-colors`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xl font-extrabold text-white font-mono">{room.number}</span>
+                  <span className="text-xl font-extrabold text-[#1F2912] font-mono tabular-nums">{room.number}</span>
                   <div className={`w-3 h-3 rounded-full ${config.color}`} />
                 </div>
-                <span className="text-[10px] font-semibold text-slate-400 block">{room.roomType.name}</span>
+                <span className="text-[10px] font-semibold text-[#5A634A] block">{room.roomType.name}</span>
                 <span className={`text-[10px] font-bold ${config.textColor}`}>{config.label}</span>
-                {room.floor && <span className="text-[9px] text-slate-600 block mt-1">Floor {room.floor}</span>}
+                {room.floor && <span className="text-[9px] text-[#5A634A] block mt-1">Floor {room.floor}</span>}
 
                 {/* On-duty housekeeper shift assignment from /api/hr/on-duty */}
                 {onDutyStaff.length > 0 && ['DIRTY', 'CLEANING'].includes(room.status) && (
@@ -239,7 +237,7 @@ export const HousekeepingScreen: React.FC = () => {
                     onChange={(e) =>
                       setAssignedAttendants((prev) => ({ ...prev, [room.id]: e.target.value }))
                     }
-                    className="mt-2 w-full bg-[#0F1114] border border-slate-700 rounded px-2 py-1 text-[10px] text-slate-200"
+                    className="mt-2 w-full bg-white border border-[#E2E5DE] rounded px-2 py-1 text-[10px] text-[#1F2912]"
                   >
                     <option value="">Assign On-Duty Staff...</option>
                     {onDutyStaff.map((s) => (
@@ -255,7 +253,7 @@ export const HousekeepingScreen: React.FC = () => {
                   {room.status === 'DIRTY' && (
                     <button
                       onClick={() => handleUpdateStatus(room.id, 'CLEANING')}
-                      className="flex-1 py-1.5 px-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 text-blue-300 text-[10px] font-bold rounded-lg transition-all"
+                      className="flex-1 py-1.5 px-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 text-blue-700 text-[10px] font-bold rounded-lg transition-all"
                     >
                       Start Cleaning
                     </button>
@@ -263,7 +261,7 @@ export const HousekeepingScreen: React.FC = () => {
                   {room.status === 'CLEANING' && (
                     <button
                       onClick={() => handleUpdateStatus(room.id, 'INSPECTED')}
-                      className="flex-1 py-1.5 px-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold rounded-lg transition-all"
+                      className="flex-1 py-1.5 px-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-700 text-[10px] font-bold rounded-lg transition-all"
                     >
                       Mark Inspected
                     </button>
@@ -271,7 +269,7 @@ export const HousekeepingScreen: React.FC = () => {
                   {room.status === 'INSPECTED' && (
                     <button
                       onClick={() => handleUpdateStatus(room.id, 'READY')}
-                      className="flex-1 py-1.5 px-2 bg-emerald-500/30 hover:bg-emerald-500/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-bold rounded-lg transition-all"
+                      className="flex-1 py-1.5 px-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-800 text-[10px] font-bold rounded-lg transition-all cursor-pointer"
                     >
                       Mark Ready
                     </button>

@@ -301,27 +301,27 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#16191F] border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-white border border-[#3D4F24]/20 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#121417]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3D4F24]/15 bg-[#F4F5F2]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[#5D7430]">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white">
+              <h2 className="text-sm font-bold text-[#1F2912]">
                 Ethiopian Hotel Registration Card — Check-In KYC
               </h2>
-              <p className="text-[11px] text-slate-400">
-                Primary Booker: <span className="text-slate-200 font-semibold">{bookerName}</span> • Ref{' '}
-                <span className="font-mono text-amber-400">{booking.confirmationCode || booking.id.slice(0, 8)}</span>
+              <p className="text-[11px] text-[#5A634A]">
+                Primary Booker: <span className="text-[#1F2912] font-semibold">{bookerName}</span> | Ref{' '}
+                <span className="font-mono text-[#C27B0E]">{booking.confirmationCode || booking.id.slice(0, 8)}</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -330,22 +330,22 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
           {error && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Security & Privacy Notice */}
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-amber-300">
+          <div className="p-3 rounded-xl bg-[#E59A1C]/15 border border-[#E59A1C]/35 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[#C27B0E]">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>
                 ID/Passport &amp; Visa numbers are encrypted with AES-256-GCM at rest and masked in standard staff views (Proclamation No. 1321/2024).
               </span>
             </div>
             {booking.isCorporate && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 text-amber-300 font-semibold shrink-0">
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F4F5F2] text-[#C27B0E] font-semibold shrink-0">
                 <Building2 className="w-3 h-3" /> {booking.companyName}
               </span>
             )}
@@ -354,13 +354,13 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
           {/* Room Assignment + Residency */}
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-[#5A634A] mb-1">
                 Assigned Room ({booking.roomType.name})
               </label>
               <select
                 value={selectedRoomId}
                 onChange={(e) => setSelectedRoomId(e.target.value)}
-                className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] focus:border-[#3D4F24] focus:outline-none"
               >
                 <option value="">Auto-assign next clean room</option>
                 {assignableRooms.map((r) => (
@@ -371,13 +371,13 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-[#5A634A] mb-1">
                 Occupying Guest Classification
               </label>
               <select
                 value={guestType}
                 onChange={(e) => setGuestType(e.target.value as GuestResidencyType)}
-                className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] focus:border-[#3D4F24] focus:outline-none"
               >
                 <option value="DOMESTIC">Domestic (Ethiopian Citizen)</option>
                 <option value="FOREIGN_RESIDENT">Foreign Resident / Diplomatic ID</option>
@@ -387,9 +387,9 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
           </div>
 
           {/* Occupying Guest Identity (Separated from Primary Booker) */}
-          <div className="p-4 rounded-xl bg-[#121417] border border-slate-800 space-y-3">
+          <div className="p-4 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-[#1F2912] uppercase tracking-wider">
                 1. Occupying Guest Identity (Official ID Match)
               </h3>
               <div className="flex items-center gap-3">
@@ -408,7 +408,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                     <span>Continue with Fayda</span>
                   </button>
                 )}
-                <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <label className="flex items-center gap-2 text-[11px] text-[#3D4F24] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={sameAsBooker}
@@ -421,14 +421,14 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
             </div>
 
             {faydaNotice && (
-              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px]">
+              <div className="p-2.5 rounded-lg bg-[#E59A1C]/15 border border-[#E59A1C]/35 text-[#9A5F07] text-[11px]">
                 {faydaNotice}
               </div>
             )}
 
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Full Legal Name *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Full Legal Name *</label>
                 <input
                   ref={fullNameInputRef}
                   required
@@ -436,50 +436,50 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="As printed on Fayda ID / Passport"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Nationality *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Nationality *</label>
                 <input
                   required
                   type="text"
                   value={nationality}
                   onChange={(e) => setNationality(e.target.value)}
                   placeholder="Ethiopian / Nationality"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Phone (with country code) *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Phone (with country code) *</label>
                 <input
                   required
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="+251911000000"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Email</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="guest@example.com"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
             </div>
 
             <div className="grid sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">ID Document Type *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">ID Document Type *</label>
                 <select
                   value={idType}
                   onChange={(e) => setIdType(e.target.value as EthiopianIdType)}
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 >
                   {guestType === 'DOMESTIC' && (
                     <>
@@ -500,75 +500,75 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">ID / Passport Number *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">ID / Passport Number *</label>
                 <input
                   required
                   type="text"
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
                   placeholder="Encrypted on submit"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Issue Date</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Issue Date</label>
                 <input
                   type="date"
                   value={idIssueDate}
                   onChange={(e) => setIdIssueDate(e.target.value)}
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Expiry Date *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Expiry Date *</label>
                 <input
                   required
                   type="date"
                   min={new Date().toISOString().slice(0, 10)}
                   value={idExpiryDate}
                   onChange={(e) => setIdExpiryDate(e.target.value)}
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
             </div>
 
             {requiresVisaFields && (
               <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/25 space-y-2.5">
-                <div className="flex items-center gap-1.5 text-blue-300 font-semibold text-[11px]">
+                <div className="flex items-center gap-1.5 text-blue-700 font-semibold text-[11px]">
                   <Plane className="w-3.5 h-3.5" />
                   <span>Foreign Passport Holder — Ethiopian Immigration &amp; Visa Record</span>
                 </div>
                 <div className="grid sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-300 mb-1">Visa Type *</label>
+                    <label className="block text-[11px] text-[#3D4F24] mb-1">Visa Type *</label>
                     <input
                       required
                       type="text"
                       value={visaType}
                       onChange={(e) => setVisaType(e.target.value)}
                       placeholder="Tourist / Business / Diplomatic"
-                      className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-300 mb-1">Visa Number *</label>
+                    <label className="block text-[11px] text-[#3D4F24] mb-1">Visa Number *</label>
                     <input
                       required
                       type="text"
                       value={visaNumber}
                       onChange={(e) => setVisaNumber(e.target.value)}
                       placeholder="Visa number"
-                      className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                      className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-300 mb-1">Entry Date into Ethiopia *</label>
+                    <label className="block text-[11px] text-[#3D4F24] mb-1">Entry Date into Ethiopia *</label>
                     <input
                       required
                       type="date"
                       value={entryDate}
                       onChange={(e) => setEntryDate(e.target.value)}
-                      className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                      className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                     />
                   </div>
                 </div>
@@ -577,28 +577,28 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
           </div>
 
           {/* Travel Log */}
-          <div className="p-4 rounded-xl bg-[#121417] border border-slate-800 space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+          <div className="p-4 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 space-y-3">
+            <h3 className="text-xs font-bold text-[#1F2912] uppercase tracking-wider">
               2. Tourism &amp; Security Travel Log
             </h3>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Permanent Home Address *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Permanent Home Address *</label>
                 <input
                   required
                   type="text"
                   value={permanentAddress}
                   onChange={(e) => setPermanentAddress(e.target.value)}
                   placeholder="Sub-city, Woreda, City, Country"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Purpose of Visit *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Purpose of Visit *</label>
                 <select
                   value={purposeOfVisit}
                   onChange={(e) => setPurposeOfVisit(e.target.value as PurposeOfVisit)}
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 >
                   <option value="BUSINESS">Business</option>
                   <option value="LEISURE">Leisure / Tourism</option>
@@ -607,25 +607,25 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Coming From *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Coming From *</label>
                 <input
                   required
                   type="text"
                   value={comingFrom}
                   onChange={(e) => setComingFrom(e.target.value)}
-                  placeholder="Addis Ababa / Bole Airport / City"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  placeholder="Addis Ababa / Adama / Mojo Road"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Going To *</label>
+                <label className="block text-[11px] text-[#5A634A] mb-1">Going To *</label>
                 <input
                   required
                   type="text"
                   value={goingTo}
                   onChange={(e) => setGoingTo(e.target.value)}
                   placeholder="Hawassa / Addis Ababa / Departure"
-                  className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
                 />
               </div>
             </div>
@@ -633,8 +633,8 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
             {/* Accompanying Guests */}
             <div className="pt-2">
               <div className="flex items-center justify-between mb-2">
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
-                  <Users className="w-3.5 h-3.5 text-amber-400" />
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#3D4F24]">
+                  <Users className="w-3.5 h-3.5 text-[#C27B0E]" />
                   Accompanying Guests ({accompanyingGuests.length})
                 </span>
                 <button
@@ -645,7 +645,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                       { fullName: '', nationality, relationship: 'Companion', age: '' },
                     ])
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-400 text-[11px] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#C27B0E] text-[11px] font-semibold cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> Add Guest
                 </button>
@@ -661,7 +661,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                         prev.map((g, i) => (i === idx ? { ...g, fullName: e.target.value } : g))
                       )
                     }
-                    className="col-span-5 bg-[#0F1114] border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="col-span-5 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded px-2.5 py-1.5 text-[#1F2912]"
                   />
                   <input
                     type="text"
@@ -672,7 +672,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                         prev.map((g, i) => (i === idx ? { ...g, nationality: e.target.value } : g))
                       )
                     }
-                    className="col-span-3 bg-[#0F1114] border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="col-span-3 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded px-2.5 py-1.5 text-[#1F2912]"
                   />
                   <input
                     type="text"
@@ -683,7 +683,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                         prev.map((g, i) => (i === idx ? { ...g, relationship: e.target.value } : g))
                       )
                     }
-                    className="col-span-2 bg-[#0F1114] border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="col-span-2 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded px-2.5 py-1.5 text-[#1F2912]"
                   />
                   <input
                     type="number"
@@ -694,12 +694,12 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                         prev.map((g, i) => (i === idx ? { ...g, age: e.target.value } : g))
                       )
                     }
-                    className="col-span-1 bg-[#0F1114] border border-slate-700 rounded px-2 py-1.5 text-white"
+                    className="col-span-1 bg-[#F4F5F2] border border-[#3D4F24]/20 rounded px-2 py-1.5 text-[#1F2912]"
                   />
                   <button
                     type="button"
                     onClick={() => setAccompanyingGuests((prev) => prev.filter((_, i) => i !== idx))}
-                    className="col-span-1 text-red-400 hover:text-red-300 flex justify-center cursor-pointer"
+                    className="col-span-1 text-red-600 hover:text-red-700 flex justify-center cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -709,16 +709,16 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
           </div>
 
           {/* Electronic Signature (Proclamation No. 1205/2020) */}
-          <div className="p-4 rounded-xl bg-[#121417] border border-slate-800 space-y-2">
+          <div className="p-4 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-white uppercase tracking-wider">
-                <PenTool className="w-3.5 h-3.5 text-amber-400" />
+              <span className="flex items-center gap-1.5 text-xs font-bold text-[#1F2912] uppercase tracking-wider">
+                <PenTool className="w-3.5 h-3.5 text-[#C27B0E]" />
                 3. Guest Electronic Signature (Proclamation No. 1205/2020) *
               </span>
               <button
                 type="button"
                 onClick={clearSignature}
-                className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                className="text-[11px] text-[#5A634A] hover:text-[#1F2912] underline cursor-pointer"
               >
                 Clear Signature
               </button>
@@ -731,26 +731,26 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               onPointerMove={draw}
               onPointerUp={endDraw}
               onPointerLeave={endDraw}
-              className="w-full h-28 bg-[#090b0d] border border-dashed border-slate-700 rounded-lg touch-none cursor-crosshair"
+              className="w-full h-28 bg-[#090b0d] border border-dashed border-[#3D4F24]/20 rounded-lg touch-none cursor-crosshair"
             />
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] text-[#5A634A]">
               Sign inside the box to attest accuracy of this Ethiopian Hotel Registration Card and record check-in timestamp.
             </p>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#3D4F24]/15">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#3D4F24] font-semibold cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-60 transition-colors"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
               <span>Complete KYC &amp; Check In</span>

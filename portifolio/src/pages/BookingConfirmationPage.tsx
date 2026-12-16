@@ -61,9 +61,9 @@ function downloadCalendarIcs(booking: PublicBookingConfirmation, hotelName: stri
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Adama Grand Hotel//Reservation Ticket//EN',
+    'PRODID:-//Melka Adama Hotel//Reservation Ticket//EN',
     'BEGIN:VEVENT',
-    `UID:${booking.confirmationCode}@adamahotel`,
+    `UID:${booking.confirmationCode}@melkaadama`,
     `DTSTAMP:${stamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
@@ -282,7 +282,7 @@ export default function BookingConfirmationPage() {
     }
   };
 
-  const hotelName = booking?.hotel?.name || hotel?.name || 'Adama Grand Hotel';
+  const hotelName = booking?.hotel?.name || hotel?.name || 'Melka Adama Hotel';
   const heroImage =
     (booking?.roomType?.id
       ? rooms.find((r) => r.id === booking.roomType.id)?.images?.[0]
@@ -317,7 +317,7 @@ export default function BookingConfirmationPage() {
           image={heroImage}
         />
         <section className="py-20 px-6">
-          <div className="max-w-lg mx-auto bg-surface border border-white/10 p-8 text-center space-y-5">
+          <div className="max-w-lg mx-auto bg-surface border border-[#3D4F24]/15 p-8 text-center space-y-5">
             <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
             <p className="text-sm text-ivory/75">{error}</p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -330,7 +330,7 @@ export default function BookingConfirmationPage() {
               </Link>
               <Link
                 to="/booking"
-                className="px-6 py-3 border border-white/15 text-ivory/75 text-xs uppercase tracking-[0.15em]"
+                className="px-6 py-3 border border-[#3D4F24]/25 text-ivory/75 text-xs uppercase tracking-[0.15em]"
               >
                 New Reservation
               </Link>
@@ -363,7 +363,7 @@ export default function BookingConfirmationPage() {
       <PageHero
         eyebrow={isConfirmed ? 'Confirmed Reservation' : 'Reservation Portal'}
         title={isConfirmed ? 'Your Digital Booking Pass' : 'Complete Your Reservation'}
-        subtitle={`${hotelName} • No account needed — bookmark or save this private pass for instant check-in.`}
+        subtitle={`${hotelName} | No account needed — bookmark or save this private pass for instant check-in.`}
         image={heroImage}
       />
 
@@ -374,12 +374,12 @@ export default function BookingConfirmationPage() {
             <div className="p-5 bg-amber-500/10 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 {txRef ? (
-                  <Loader2 className="w-5 h-5 text-amber-300 animate-spin shrink-0 mt-0.5" />
+                  <Loader2 className="w-5 h-5 text-amber-700 animate-spin shrink-0 mt-0.5" />
                 ) : (
-                  <Clock className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+                  <Clock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                 )}
                 <div className="text-xs space-y-1">
-                  <p className="font-semibold text-amber-200 uppercase tracking-wider">
+                  <p className="font-semibold text-amber-800 uppercase tracking-wider">
                     {txRef ? 'Verifying your payment...' : '20-Minute Room Hold Active (Awaiting Payment)'}
                   </p>
                   <p className="text-ivory/70">
@@ -393,7 +393,7 @@ export default function BookingConfirmationPage() {
                 type="button"
                 onClick={handleCompletePayment}
                 disabled={retryingPayment}
-                className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-gold text-primary font-semibold text-xs uppercase tracking-[0.15em] hover:bg-gold-light cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-gold text-primary font-semibold text-xs uppercase tracking-[0.15em] hover:bg-[#3D4F24] hover:text-[#F4F5F2] cursor-pointer"
               >
                 {retryingPayment ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
                 <span>Pay Now ({cur})</span>
@@ -403,7 +403,7 @@ export default function BookingConfirmationPage() {
 
           {isExpired && (
             <div className="p-5 bg-red-500/10 border border-red-400/30 flex items-center justify-between gap-4">
-              <div className="text-xs text-red-200">
+              <div className="text-xs text-red-700">
                 <strong className="uppercase tracking-wider block mb-1">Hold Expired</strong>
                 The 20-minute payment hold for this booking expired and the room returned to availability.
               </div>
@@ -417,7 +417,7 @@ export default function BookingConfirmationPage() {
           )}
 
           {error && (
-            <div className="p-4 bg-red-500/10 border border-red-400/30 text-red-300 text-xs flex items-center gap-2">
+            <div className="p-4 bg-red-500/10 border border-red-400/30 text-red-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -432,10 +432,10 @@ export default function BookingConfirmationPage() {
                 <span
                   className={`px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
                     isConfirmed
-                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-700'
                       : isExpired
-                      ? 'bg-red-500/15 border-red-400/40 text-red-300'
-                      : 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                      ? 'bg-red-500/15 border-red-400/40 text-red-700'
+                      : 'bg-amber-500/15 border-amber-400/40 text-amber-700'
                   }`}
                 >
                   {booking.status}
@@ -463,7 +463,7 @@ export default function BookingConfirmationPage() {
                   href={pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-gold text-primary font-semibold text-xs uppercase tracking-[0.15em] hover:bg-gold-light transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-gold text-primary font-semibold text-xs uppercase tracking-[0.15em] hover:bg-[#3D4F24] hover:text-[#F4F5F2] transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download PDF Ticket & Receipt</span>
@@ -471,7 +471,7 @@ export default function BookingConfirmationPage() {
                 <button
                   type="button"
                   onClick={() => downloadCalendarIcs(booking, hotelName)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-white/15 text-ivory/80 hover:text-gold hover:border-gold/40 text-xs uppercase tracking-[0.15em] transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#3D4F24]/25 text-ivory/80 hover:text-[#3D4F24] hover:border-[#3D4F24]/50 text-xs uppercase tracking-[0.15em] transition-colors cursor-pointer"
                 >
                   <CalendarPlus className="w-4 h-4" />
                   <span>Add to Calendar (.ics)</span>
@@ -480,10 +480,10 @@ export default function BookingConfirmationPage() {
             </div>
 
             {/* Right 2 Cols: Stay Details & Ethiopian Tax Receipt */}
-            <div className="lg:col-span-2 bg-surface border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+            <div className="lg:col-span-2 bg-surface border border-[#3D4F24]/15 p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#3D4F24]/15">
                 <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className={`w-5 h-5 ${isConfirmed ? 'text-emerald-400' : 'text-gold'}`} />
+                  <CheckCircle2 className={`w-5 h-5 ${isConfirmed ? 'text-emerald-600' : 'text-gold'}`} />
                   <h2 className="font-display text-2xl text-ivory font-semibold">
                     {booking.roomType?.name || 'Reservation'}
                   </h2>
@@ -497,22 +497,22 @@ export default function BookingConfirmationPage() {
 
               {/* Stay Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-                <div className="p-3 bg-primary/50 border border-white/5">
+                <div className="p-3 bg-primary/50 border border-[#3D4F24]/15">
                   <p className="text-ivory/40 mb-1">Check-in</p>
                   <p className="text-ivory font-medium">{formatDisplayDate(booking.checkInDate)}</p>
                 </div>
-                <div className="p-3 bg-primary/50 border border-white/5">
+                <div className="p-3 bg-primary/50 border border-[#3D4F24]/15">
                   <p className="text-ivory/40 mb-1">Check-out</p>
                   <p className="text-ivory font-medium">{formatDisplayDate(booking.checkOutDate)}</p>
                 </div>
-                <div className="p-3 bg-primary/50 border border-white/5">
+                <div className="p-3 bg-primary/50 border border-[#3D4F24]/15">
                   <p className="text-ivory/40 mb-1">Duration</p>
                   <p className="text-ivory font-medium">
-                    {booking.nights} Night{booking.nights > 1 ? 's' : ''} • {booking.adults} Adults
+                    {booking.nights} Night{booking.nights > 1 ? 's' : ''} | {booking.adults} Adults
                     {booking.children > 0 ? `, ${booking.children} Child` : ''}
                   </p>
                 </div>
-                <div className="p-3 bg-primary/50 border border-white/5">
+                <div className="p-3 bg-primary/50 border border-[#3D4F24]/15">
                   <p className="text-ivory/40 mb-1">Primary Booker</p>
                   <p className="text-ivory font-medium truncate">
                     {booking.guest?.fullName || `${booking.guest?.firstName} ${booking.guest?.lastName}`}
@@ -521,14 +521,14 @@ export default function BookingConfirmationPage() {
               </div>
 
               {/* Itemized Ethiopian Fiscal Receipt */}
-              <div className="bg-primary/60 border border-white/10 p-5 space-y-2.5 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10">
+              <div className="bg-primary/60 border border-[#3D4F24]/15 p-5 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-[#3D4F24]/15">
                   <span className="flex items-center gap-2 text-gold font-semibold uppercase tracking-wider">
                     <Receipt className="w-4 h-4" />
                     Itemized Ethiopian Tax Receipt ({cur})
                   </span>
                   {booking.fsNumber && (
-                    <span className="font-mono text-emerald-300">FS #{booking.fsNumber}</span>
+                    <span className="font-mono text-emerald-700">FS #{booking.fsNumber}</span>
                   )}
                 </div>
 
@@ -545,12 +545,12 @@ export default function BookingConfirmationPage() {
                   <span className="font-mono text-ivory">{formatBookingMoney(booking.vatAmount, cur)}</span>
                 </div>
                 {Number(booking.withholdingTaxAmount) > 0 && (
-                  <div className="flex justify-between py-1 text-amber-300">
+                  <div className="flex justify-between py-1 text-amber-700">
                     <span>Corporate Withholding Tax (2%)</span>
                     <span className="font-mono">-{formatBookingMoney(booking.withholdingTaxAmount, cur)}</span>
                   </div>
                 )}
-                <div className="flex justify-between pt-2.5 border-t border-white/10 items-baseline">
+                <div className="flex justify-between pt-2.5 border-t border-[#3D4F24]/15 items-baseline">
                   <span className="text-ivory font-semibold">
                     {isConfirmed ? `Total Paid (${cur})` : `Total Payable (${cur})`}
                   </span>
@@ -559,7 +559,7 @@ export default function BookingConfirmationPage() {
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-white/5 flex flex-wrap justify-between gap-2 text-[11px] text-ivory/50">
+                <div className="pt-2 border-t border-[#3D4F24]/15 flex flex-wrap justify-between gap-2 text-[11px] text-ivory/50">
                   <span>Payment Ref: <strong className="font-mono text-ivory/80">{paymentRef}</strong></span>
                   <span>
                     Channel:{' '}
@@ -570,8 +570,8 @@ export default function BookingConfirmationPage() {
                 </div>
 
                 {booking.isCorporate && (
-                  <div className="pt-2 border-t border-white/5 text-[11px] text-ivory/60">
-                    Corporate Billing: <strong className="text-ivory">{booking.companyName}</strong> • TIN:{' '}
+                  <div className="pt-2 border-t border-[#3D4F24]/15 text-[11px] text-ivory/60">
+                    Corporate Billing: <strong className="text-ivory">{booking.companyName}</strong> | TIN:{' '}
                     <span className="font-mono">{booking.companyTin}</span>
                   </div>
                 )}
@@ -592,23 +592,23 @@ export default function BookingConfirmationPage() {
                         setSpecialRequests(e.target.value);
                       }}
                       placeholder="e.g. Late arrival at 21:00, quiet high floor room..."
-                      className="flex-1 bg-primary border border-white/10 px-3.5 py-2.5 text-xs text-ivory focus:outline-none focus:border-gold/50"
+                      className="flex-1 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3.5 py-2.5 text-xs text-ivory focus:outline-none focus:border-[#3D4F24]"
                     />
                     <button
                       type="button"
                       onClick={handleSaveNotes}
                       disabled={savingNotes}
-                      className="px-4 py-2.5 border border-gold/40 text-gold hover:bg-gold/10 text-xs uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2.5 border border-gold/40 text-gold hover:bg-[#3D4F24]/10 text-xs uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {savingNotes ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                       <span>Save</span>
                     </button>
                   </div>
-                  {notesSavedMsg && <p className="text-[11px] text-emerald-400">{notesSavedMsg}</p>}
+                  {notesSavedMsg && <p className="text-[11px] text-emerald-600">{notesSavedMsg}</p>}
                 </div>
 
                 {booking.cancellationPolicySnapshot && (
-                  <div className="p-3.5 bg-primary/40 border border-white/10 text-[11px] text-ivory/55 leading-relaxed flex items-start gap-2.5">
+                  <div className="p-3.5 bg-primary/40 border border-[#3D4F24]/15 text-[11px] text-ivory/55 leading-relaxed flex items-start gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-gold shrink-0 mt-0.5" />
                     <div>
                       <strong className="text-ivory/80 uppercase tracking-wider block mb-0.5">
@@ -620,14 +620,14 @@ export default function BookingConfirmationPage() {
                 )}
 
                 {/* Pre-Check-In Digital KYC Registration (VeriFayda 2.0 + Manual Fallback) */}
-                <div className="pt-4 border-t border-white/10 space-y-4">
+                <div className="pt-4 border-t border-[#3D4F24]/15 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 text-xs font-semibold text-gold uppercase tracking-wider">
                       <UserCheck className="w-4 h-4" />
                       <span>Pre-Check-In Guest ID Registration</span>
                     </h3>
                     {(booking.guest?.kycVerified || booking.occupyingGuests?.[0]?.kycVerified) && (
-                      <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-semibold uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-400/30 text-emerald-700 text-[10px] font-semibold uppercase tracking-wider">
                         VeriFayda Verified
                       </span>
                     )}
@@ -657,7 +657,7 @@ export default function BookingConfirmationPage() {
                   <form
                     onSubmit={handleSavePreCheckInKyc}
                     className={`p-4 bg-primary/50 border space-y-3 transition-colors ${
-                      kycHighlight ? 'border-gold/50' : 'border-white/10'
+                      kycHighlight ? 'border-gold/50' : 'border-[#3D4F24]/15'
                     }`}
                   >
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -672,7 +672,7 @@ export default function BookingConfirmationPage() {
                           value={kycFullName}
                           onChange={(e) => setKycFullName(e.target.value)}
                           placeholder="Full legal name"
-                          className="w-full bg-primary border border-white/10 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-gold/50"
+                          className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-[#3D4F24]"
                         />
                       </div>
                       <div>
@@ -682,7 +682,7 @@ export default function BookingConfirmationPage() {
                         <select
                           value={kycIdType}
                           onChange={(e) => setKycIdType(e.target.value as any)}
-                          className="w-full bg-primary border border-white/10 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-gold/50"
+                          className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-[#3D4F24]"
                         >
                           {booking.guestType === 'DOMESTIC' && (
                             <>
@@ -715,7 +715,7 @@ export default function BookingConfirmationPage() {
                           value={kycIdNumber}
                           onChange={(e) => setKycIdNumber(e.target.value)}
                           placeholder="Encrypted on submit"
-                          className="w-full bg-primary border border-white/10 px-3 py-2 text-xs font-mono text-ivory focus:outline-none focus:border-gold/50"
+                          className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3 py-2 text-xs font-mono text-ivory focus:outline-none focus:border-[#3D4F24]"
                         />
                       </div>
                       <div>
@@ -728,7 +728,7 @@ export default function BookingConfirmationPage() {
                           value={kycPhone}
                           onChange={(e) => setKycPhone(e.target.value)}
                           placeholder="+251911000000"
-                          className="w-full bg-primary border border-white/10 px-3 py-2 text-xs font-mono text-ivory focus:outline-none focus:border-gold/50"
+                          className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3 py-2 text-xs font-mono text-ivory focus:outline-none focus:border-[#3D4F24]"
                         />
                       </div>
                       <div>
@@ -740,7 +740,7 @@ export default function BookingConfirmationPage() {
                           value={kycEmail}
                           onChange={(e) => setKycEmail(e.target.value)}
                           placeholder="guest@example.com"
-                          className="w-full bg-primary border border-white/10 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-gold/50"
+                          className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-[#3D4F24]"
                         />
                       </div>
                     </div>
@@ -754,19 +754,19 @@ export default function BookingConfirmationPage() {
                           type="date"
                           value={kycIdExpiry}
                           onChange={(e) => setKycIdExpiry(e.target.value)}
-                          className="w-full bg-primary border border-white/10 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-gold/50"
+                          className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-3 py-2 text-xs text-ivory focus:outline-none focus:border-[#3D4F24]"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={savingKyc}
-                        className="px-4 py-2.5 bg-gold/15 border border-gold/40 text-gold hover:bg-gold/25 text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                        className="px-4 py-2.5 bg-gold/15 border border-gold/40 text-gold hover:bg-[#3D4F24]/15 text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                       >
                         {savingKyc ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
                         <span>Save Pre-Check-In ID</span>
                       </button>
                     </div>
-                    {kycSavedMsg && <p className="text-[11px] text-emerald-400">{kycSavedMsg}</p>}
+                    {kycSavedMsg && <p className="text-[11px] text-emerald-600">{kycSavedMsg}</p>}
                   </form>
                 </div>
               </div>

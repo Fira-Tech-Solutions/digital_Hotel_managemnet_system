@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Loader2,
   CheckCircle2,
   AlertCircle,
@@ -119,6 +120,10 @@ export default function BookingPage() {
 
   const initialDates = useMemo(() => getDefaultDraftDates(), []);
   const preselectedRoomTypeId = searchParams.get('roomTypeId');
+  const queryCheckIn = searchParams.get('checkIn');
+  const queryCheckOut = searchParams.get('checkOut');
+  const queryAdults = searchParams.get('adults');
+  const queryGuestType = searchParams.get('guestType') as GuestResidencyType | null;
   const callbackTxRef = searchParams.get('tx_ref') || searchParams.get('trx_ref');
 
   const initialDraftBundle = useMemo(
@@ -129,21 +134,30 @@ export default function BookingPage() {
   const restored = initialDraftBundle.draft;
 
   const [draftRestoredNotice, setDraftRestoredNotice] = useState(initialDraftBundle.wasRestored);
-  const [step, setStep] = useState(restored.currentCheckoutStep || 0);
+  const [step, setStep] = useState(
+    queryCheckIn && queryCheckOut ? 1 : restored.currentCheckoutStep || 0
+  );
   const [selectedRoom, setSelectedRoom] = useState<string | null>(
     preselectedRoomTypeId || restored.selectedRoomTypeId
   );
 
-  const [guestType, setGuestType] = useState<GuestResidencyType>(restored.guestType);
+  const validQueryGuestType =
+    queryGuestType && ['DOMESTIC', 'FOREIGN_RESIDENT', 'INTERNATIONAL_TOURIST'].includes(queryGuestType)
+      ? queryGuestType
+      : null;
+
+  const [guestType, setGuestType] = useState<GuestResidencyType>(
+    validQueryGuestType || restored.guestType
+  );
   const [isCorporate, setIsCorporate] = useState(restored.corporateDetails.isCorporate);
   const [withholdingTaxApplicable, setWithholdingTaxApplicable] = useState(
     restored.corporateDetails.withholdingTaxApplicable
   );
 
   const [formData, setFormData] = useState({
-    checkIn: restored.checkInDate || initialDates.checkIn,
-    checkOut: restored.checkOutDate || initialDates.checkOut,
-    adults: String(restored.adults || 2),
+    checkIn: queryCheckIn || restored.checkInDate || initialDates.checkIn,
+    checkOut: queryCheckOut || restored.checkOutDate || initialDates.checkOut,
+    adults: queryAdults || String(restored.adults || 2),
     children: String(restored.children || 0),
     firstName: restored.primaryBooker.firstName,
     lastName: restored.primaryBooker.lastName,
@@ -257,8 +271,13 @@ export default function BookingPage() {
   };
 
   useEffect(() => {
-    if (!selectedRoom && rooms.length > 0) {
-      setSelectedRoom(preselectedRoomTypeId || rooms[0].id);
+    if (rooms.length === 0) return;
+    if (!selectedRoom || !rooms.some((r) => r.id === selectedRoom)) {
+      const validPreselected =
+        preselectedRoomTypeId && rooms.some((r) => r.id === preselectedRoomTypeId)
+          ? preselectedRoomTypeId
+          : null;
+      setSelectedRoom(validPreselected || rooms[0].id);
     }
   }, [rooms, selectedRoom, preselectedRoomTypeId]);
 
@@ -286,7 +305,7 @@ export default function BookingPage() {
           setConfirmation(res.data.order);
           if (res.data.status === 'PAID') {
             setPaymentReceiptMsg(
-              `Payment verified (${res.data.chapaReference || res.data.txRef}) • Fiscal Receipt ${
+              `Payment verified (${res.data.chapaReference || res.data.txRef}) | Fiscal Receipt ${
                 res.data.order.fsNumber || 'Issued'
               }`
             );
@@ -317,12 +336,89 @@ export default function BookingPage() {
     return Math.max(1, Math.round(diff / 86400000));
   }, [formData.checkIn, formData.checkOut]);
 
+  const roundMoney = (val: number) => Math.round((Number(val) || 0) * 100) / 100;
+
+  const clientQuoteFallback = useMemo<BookingPricingQuote | null>(() => {
+    if (!selectedRoomData) return null;
+
+    const currency: 'ETB' | 'USD' = guestType === 'INTERNATIONAL_TOURIST' ? 'USD' : 'ETB';
+    const fxRateApplied = currency === 'USD' ? fxUsdRate : 1;
+    const nightlyRate =
+      currency === 'USD'
+        ? selectedRoomData.usdBasePrice && Number(selectedRoomData.usdBasePrice) > 0
+          ? roundMoney(Number(selectedRoomData.usdBasePrice))
+          : roundMoney(Number(selectedRoomData.basePrice || 0) / fxUsdRate)
+        : roundMoney(Number(selectedRoomData.basePrice || 0));
+
+    const serviceChargeRate =
+      hotel?.defaultServiceChargeRate !== undefined && hotel?.defaultServiceChargeRate !== null
+        ? Number(hotel.defaultServiceChargeRate)
+        : 0.1;
+    const isVatRegistered =
+      hotel?.isVatRegistered !== undefined ? Boolean(hotel.isVatRegistered) : true;
+    const vatRate = isVatRegistered
+      ? hotel?.defaultVatRate !== undefined && hotel?.defaultVatRate !== null
+        ? Number(hotel.defaultVatRate)
+        : 0.15
+      : 0;
+    const applyWithholding = Boolean(isCorporate) && Boolean(withholdingTaxApplicable);
+    const withholdingRate =
+      applyWithholding && hotel?.withholdingTaxRate !== undefined && hotel?.withholdingTaxRate !== null
+        ? Number(hotel.withholdingTaxRate)
+        : applyWithholding
+          ? 0.02
+          : 0;
+
+    const baseRoomRate = roundMoney(nightlyRate * nights);
+    const serviceCharge = roundMoney(baseRoomRate * serviceChargeRate);
+    const taxableSubtotal = roundMoney(baseRoomRate + serviceCharge);
+    const vatAmount = isVatRegistered ? roundMoney(taxableSubtotal * vatRate) : 0;
+    const totalPayable = roundMoney(taxableSubtotal + vatAmount);
+    const withholdingTaxAmount = applyWithholding ? roundMoney(taxableSubtotal * withholdingRate) : 0;
+    const netPayableAmount = roundMoney(Math.max(0, totalPayable - withholdingTaxAmount));
+
+    return {
+      roomTypeId: selectedRoomData.id,
+      roomTypeName: selectedRoomData.name,
+      availableRoomsCount: selectedRoomData.availableRoomsCount ?? 1,
+      guestType,
+      currency,
+      nbeDirective:
+        currency === 'USD'
+          ? 'NBE Directive No. FXD/01/2024 (Foreign Tourist FX Settlement)'
+          : 'NBE Directive No. FXD/01/2024 (Domestic / Resident ETB Settlement)',
+      supportedGateways:
+        currency === 'USD'
+          ? ['CHAPA_USD', 'INTERNATIONAL_CARD', 'WIRE_TRANSFER']
+          : ['CHAPA', 'TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER'],
+      fxRateApplied,
+      nights,
+      nightlyRate,
+      baseRoomRate,
+      serviceChargeRate,
+      serviceCharge,
+      taxableSubtotal,
+      isVatRegistered,
+      vatRate,
+      vatAmount,
+      withholdingTaxApplicable: applyWithholding,
+      withholdingRate,
+      withholdingTaxAmount,
+      totalPayable,
+      netPayableAmount,
+      cancellationPolicySnapshot:
+        hotel?.defaultCancellationPolicy ||
+        'Free cancellation up to 48 hours before check-in. Late cancellations incur 1 night + 10% service charge + 15% VAT.',
+    };
+  }, [selectedRoomData, guestType, fxUsdRate, hotel, isCorporate, withholdingTaxApplicable, nights]);
+
   // Fetch authoritative server-side fiscal + NBE FX quote whenever inputs change
   useEffect(() => {
     if (!selectedRoomData || !formData.checkIn || !formData.checkOut) return;
     if (new Date(formData.checkOut) <= new Date(formData.checkIn)) return;
 
     let cancelled = false;
+    setQuote(null);
     setQuoteLoading(true);
     quotePublicBooking({
       roomTypeId: selectedRoomData.id,
@@ -338,7 +434,7 @@ export default function BookingPage() {
         }
       })
       .catch(() => {
-        // fallback computed client-side preview silently
+        if (!cancelled) setQuote(null);
       })
       .finally(() => {
         if (!cancelled) setQuoteLoading(false);
@@ -348,6 +444,8 @@ export default function BookingPage() {
       cancelled = true;
     };
   }, [selectedRoomData, formData.checkIn, formData.checkOut, guestType, isCorporate, withholdingTaxApplicable]);
+
+  const effectiveQuote = quote ?? clientQuoteFallback;
 
   const getRoomDisplayNightly = (room: typeof selectedRoomData) => {
     if (!room) return 0;
@@ -360,10 +458,10 @@ export default function BookingPage() {
   };
 
   const activeCurrency: 'ETB' | 'USD' = guestType === 'INTERNATIONAL_TOURIST' ? 'USD' : 'ETB';
-  const hotelName = hotel?.name || 'Adama Hotel';
-  const hotelPhone = hotel?.contactPhone || '+251-22-111-0000';
+  const hotelName = hotel?.name || 'Melka Adama Hotel';
+  const hotelPhone = hotel?.contactPhone || '+251 96 992 9292';
   const cancellationText =
-    quote?.cancellationPolicySnapshot ||
+    effectiveQuote?.cancellationPolicySnapshot ||
     hotel?.defaultCancellationPolicy ||
     'Free cancellation up to 48 hours before check-in. Late cancellations incur 1 night + 10% service charge + 15% VAT.';
 
@@ -573,8 +671,8 @@ export default function BookingPage() {
           image={confirmationHeroImg}
         />
         <section className="py-16 sm:py-24 px-6">
-          <div className="max-w-2xl mx-auto bg-surface border border-gold/30 p-8 sm:p-10 space-y-6">
-            <div className="flex items-center gap-3 text-emerald-400">
+          <div className="max-w-2xl mx-auto rounded-2xl bg-white border border-[#E59A1C]/40 shadow-md p-8 sm:p-10 space-y-6">
+            <div className="flex items-center gap-3 text-emerald-600">
               <CheckCircle2 className="w-7 h-7 shrink-0" />
               <div>
                 <p className="text-[10px] uppercase tracking-[0.25em] text-gold font-semibold">
@@ -587,13 +685,13 @@ export default function BookingPage() {
             </div>
 
             {paymentReceiptMsg && (
-              <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+              <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 text-xs">
                 {paymentReceiptMsg}
               </div>
             )}
 
             {submitError && (
-              <div className="p-3.5 bg-red-950/60 border border-red-500/40 text-red-200 text-xs">
+              <div className="p-3.5 bg-red-50 border border-red-500/40 text-red-700 text-xs">
                 {submitError}
               </div>
             )}
@@ -609,7 +707,7 @@ export default function BookingPage() {
               <div className="flex justify-between py-3">
                 <span className="text-ivory/40">Residency &amp; FX Policy</span>
                 <span className="text-ivory font-mono text-xs">
-                  {confirmation.guestType.replace(/_/g, ' ')} • {cur}
+                  {confirmation.guestType.replace(/_/g, ' ')} | {cur}
                 </span>
               </div>
               <div className="flex justify-between py-3">
@@ -656,7 +754,7 @@ export default function BookingPage() {
               {confirmation.withholdingTaxAmount > 0 && (
                 <div className="flex justify-between py-3">
                   <span className="text-ivory/40">Corporate Withholding (2%)</span>
-                  <span className="text-amber-300 font-mono">
+                  <span className="text-amber-700 font-mono">
                     -{formatBookingMoney(confirmation.withholdingTaxAmount, cur)}
                   </span>
                 </div>
@@ -671,13 +769,13 @@ export default function BookingPage() {
                 <span className="text-ivory/40">Payment Status</span>
                 <span className="text-gold font-semibold uppercase tracking-wider text-xs">
                   {confirmation.paymentStatus}
-                  {confirmation.fsNumber ? ` • FS #${confirmation.fsNumber}` : ''}
+                  {confirmation.fsNumber ? ` | FS #${confirmation.fsNumber}` : ''}
                 </span>
               </div>
             </div>
 
             {confirmation.cancellationPolicySnapshot && (
-              <div className="p-3.5 bg-primary/60 border border-white/10 text-[11px] text-ivory/50 leading-relaxed">
+              <div className="p-3.5 bg-primary/60 border border-[#3D4F24]/15 text-[11px] text-ivory/50 leading-relaxed">
                 <strong className="text-ivory/80 block mb-1 uppercase tracking-wider">
                   Snapshotted Cancellation Policy
                 </strong>
@@ -691,7 +789,7 @@ export default function BookingPage() {
                   type="button"
                   onClick={handlePayWithChapa}
                   disabled={payingOnline}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gold text-primary font-semibold text-xs uppercase tracking-[0.15em] hover:bg-gold-light cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gold text-primary font-semibold text-xs uppercase tracking-[0.15em] hover:bg-[#3D4F24] hover:text-[#F4F5F2] transition-colors cursor-pointer"
                 >
                   {payingOnline ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
                   <span>Pay Now via Chapa ({cur})</span>
@@ -699,13 +797,13 @@ export default function BookingPage() {
               )}
               <Link
                 to="/rooms"
-                className="px-6 py-3 border border-white/15 text-ivory/70 hover:text-ivory text-xs uppercase tracking-[0.15em]"
+                className="px-6 py-3 border border-[#3D4F24]/25 text-ivory/70 hover:text-ivory text-xs uppercase tracking-[0.15em]"
               >
                 Explore Rooms
               </Link>
               <Link
                 to="/"
-                className="px-6 py-3 border border-gold/40 text-gold text-xs uppercase tracking-[0.15em] hover:bg-gold/10"
+                className="px-6 py-3 border border-gold/40 text-gold text-xs uppercase tracking-[0.15em] hover:bg-[#3D4F24]/10"
               >
                 Return Home
               </Link>
@@ -728,10 +826,10 @@ export default function BookingPage() {
       <section className="py-16 sm:py-24 px-6">
         <div className="max-w-4xl mx-auto">
           {/* No-Signup Draft Persistence & Lookup Banner */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface/80 border border-white/10 text-xs">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface/80 border border-[#3D4F24]/15 text-xs">
             <div className="flex flex-wrap items-center gap-2 text-ivory/60">
               <ShieldCheck className="w-4 h-4 text-gold shrink-0" />
-              <span>No account required • Form progress auto-saved for 24 hours</span>
+              <span>No account required | Form progress auto-saved for 24 hours</span>
               {draftRestoredNotice && (
                 <span className="px-2 py-0.5 bg-gold/10 border border-gold/30 text-gold text-[10px] uppercase tracking-wider">
                   Draft Restored
@@ -749,7 +847,7 @@ export default function BookingPage() {
               </button>
               <Link
                 to="/booking/lookup"
-                className="inline-flex items-center gap-1.5 text-gold hover:text-gold-light font-medium"
+                className="inline-flex items-center gap-1.5 text-gold hover:text-[#5D7430] font-medium"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>Find My Booking</span>
@@ -768,7 +866,7 @@ export default function BookingPage() {
                         ? 'bg-gold text-primary border-gold'
                         : i === step
                           ? 'border-gold text-gold'
-                          : 'border-white/10 text-ivory/20'
+                          : 'border-[#3D4F24]/15 text-ivory/20'
                     }`}
                   >
                     {i < step ? <Check className="w-3 h-3" /> : i + 1}
@@ -785,14 +883,14 @@ export default function BookingPage() {
           </div>
 
           {submitError && (
-            <div className="mb-6 p-4 bg-red-950/60 border border-red-500/40 text-red-200 text-xs flex items-center gap-2.5">
+            <div className="mb-6 p-4 bg-red-50 border border-red-500/40 text-red-700 text-xs flex items-center gap-2.5">
               <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
               <span>{submitError}</span>
             </div>
           )}
 
           {/* Step content */}
-          <div className="bg-surface border border-white/5 p-6 sm:p-10">
+          <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-sm p-6 sm:p-10">
             {step === 0 && (
               <div className="space-y-6">
                 <h3 className="font-display text-xl text-ivory font-semibold">
@@ -809,7 +907,7 @@ export default function BookingPage() {
                       value={formData.checkIn}
                       min={initialDates.checkIn}
                       onChange={(e) => updateForm('checkIn', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors"
                     />
                   </div>
                   <div>
@@ -821,7 +919,7 @@ export default function BookingPage() {
                       value={formData.checkOut}
                       min={formData.checkIn || initialDates.checkIn}
                       onChange={(e) => updateForm('checkOut', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors"
                     />
                   </div>
                 </div>
@@ -831,33 +929,39 @@ export default function BookingPage() {
                     <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
                       Adults (18+ Primary Booker Required)
                     </label>
-                    <select
-                      value={formData.adults}
-                      onChange={(e) => updateForm('adults', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
-                    >
-                      {[1, 2, 3, 4].map((n) => (
-                        <option key={n} value={n}>
-                          {n} Adult{n > 1 ? 's' : ''}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={formData.adults}
+                        onChange={(e) => updateForm('adults', e.target.value)}
+                        className="w-full appearance-none rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 pl-4 pr-11 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors cursor-pointer"
+                      >
+                        {[1, 2, 3, 4].map((n) => (
+                          <option key={n} value={n}>
+                            {n} Adult{n > 1 ? 's' : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-[#5A634A] pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
                       Children
                     </label>
-                    <select
-                      value={formData.children}
-                      onChange={(e) => updateForm('children', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
-                    >
-                      {[0, 1, 2, 3].map((n) => (
-                        <option key={n} value={n}>
-                          {n} {n === 1 ? 'Child' : 'Children'}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={formData.children}
+                        onChange={(e) => updateForm('children', e.target.value)}
+                        className="w-full appearance-none rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 pl-4 pr-11 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors cursor-pointer"
+                      >
+                        {[0, 1, 2, 3].map((n) => (
+                          <option key={n} value={n}>
+                            {n} {n === 1 ? 'Child' : 'Children'}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-[#5A634A] pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
 
@@ -876,7 +980,7 @@ export default function BookingPage() {
                         className={`p-3.5 border text-left transition-all cursor-pointer ${
                           guestType === opt.id
                             ? 'border-gold bg-gold/10'
-                            : 'border-white/10 bg-primary hover:border-white/25'
+                            : 'border-[#3D4F24]/15 bg-primary hover:border-[#3D4F24]/35'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
@@ -892,7 +996,7 @@ export default function BookingPage() {
                 </div>
 
                 {/* Corporate / B2B Status */}
-                <div className="pt-2 border-t border-white/10">
+                <div className="pt-2 border-t border-[#3D4F24]/15">
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input
                       type="checkbox"
@@ -918,7 +1022,7 @@ export default function BookingPage() {
                             value={formData.companyName}
                             onChange={(e) => updateForm('companyName', e.target.value)}
                             placeholder="Ethio Telecom / NGO Name"
-                            className="w-full bg-surface border border-white/10 px-3 py-2.5 text-sm text-ivory focus:outline-none focus:border-gold/50"
+                            className="w-full rounded-xl bg-white border border-[#3D4F24]/15 px-3 py-2.5 text-sm text-ivory focus:outline-none focus:border-[#3D4F24]"
                           />
                         </div>
                         <div>
@@ -931,7 +1035,7 @@ export default function BookingPage() {
                             value={formData.companyTin}
                             onChange={(e) => updateForm('companyTin', e.target.value.replace(/\D/g, ''))}
                             placeholder="0012345678"
-                            className="w-full bg-surface border border-white/10 px-3 py-2.5 text-sm text-ivory font-mono focus:outline-none focus:border-gold/50"
+                            className="w-full rounded-xl bg-white border border-[#3D4F24]/15 px-3 py-2.5 text-sm text-ivory font-mono focus:outline-none focus:border-[#3D4F24]"
                           />
                         </div>
                       </div>
@@ -945,7 +1049,7 @@ export default function BookingPage() {
                             value={formData.vatRegistrationNumber}
                             onChange={(e) => updateForm('vatRegistrationNumber', e.target.value)}
                             placeholder="VAT-REG-..."
-                            className="w-full bg-surface border border-white/10 px-3 py-2.5 text-sm text-ivory focus:outline-none focus:border-gold/50"
+                            className="w-full rounded-xl bg-white border border-[#3D4F24]/15 px-3 py-2.5 text-sm text-ivory focus:outline-none focus:border-[#3D4F24]"
                           />
                         </div>
                         <div className="flex items-end pb-2">
@@ -970,7 +1074,7 @@ export default function BookingPage() {
                             value={formData.authorizationLetterUrl}
                             onChange={(e) => updateForm('authorizationLetterUrl', e.target.value)}
                             placeholder="https://company.et/docs/booking-auth.pdf"
-                            className="w-full bg-surface border border-white/10 px-3 py-2.5 text-sm text-ivory focus:outline-none focus:border-gold/50"
+                            className="w-full rounded-xl bg-white border border-[#3D4F24]/15 px-3 py-2.5 text-sm text-ivory focus:outline-none focus:border-[#3D4F24]"
                           />
                         </div>
                       )}
@@ -1020,7 +1124,7 @@ export default function BookingPage() {
                           className={`w-full flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-4 border text-left transition-all duration-300 cursor-pointer ${
                             isRoomSelected
                               ? 'border-gold bg-gold/5'
-                              : 'border-white/5 bg-primary hover:border-white/20'
+                              : 'border-[#3D4F24]/15 bg-primary hover:border-[#3D4F24]/30'
                           }`}
                         >
                           <div className="relative w-full sm:w-28 h-40 sm:h-20 shrink-0 overflow-hidden bg-surface">
@@ -1049,9 +1153,9 @@ export default function BookingPage() {
                               )}
                             </div>
                             <p className="text-ivory/40 text-xs mt-1">
-                              {room.bedType || 'King'} · {room.sizeSqm ? `${room.sizeSqm}m² · ` : ''}
-                              Up to {room.maxCapacity} guests ·{' '}
-                              <span className="text-emerald-400">
+                              {room.bedType || 'King'} | {room.sizeSqm ? `${room.sizeSqm}m² | ` : ''}
+                              Up to {room.maxCapacity} guests |{' '}
+                              <span className="text-emerald-600">
                                 {room.availableRoomsCount} available
                               </span>
                             </p>
@@ -1060,7 +1164,7 @@ export default function BookingPage() {
                                 {previewAmenities.map((item) => (
                                   <span
                                     key={item}
-                                    className="px-2 py-0.5 bg-surface border border-white/10 text-[10px] text-ivory/60 capitalize"
+                                    className="px-2 py-0.5 bg-surface border border-[#3D4F24]/15 text-[10px] text-ivory/60 capitalize"
                                   >
                                     {item.replace(/_/g, ' ')}
                                   </span>
@@ -1073,7 +1177,7 @@ export default function BookingPage() {
                               </div>
                             )}
                           </div>
-                          <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/5">
+                          <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#3D4F24]/15">
                             <div className="sm:text-right">
                               <p className="text-gold font-display text-lg">
                                 {formatBookingMoney(getRoomDisplayNightly(room), activeCurrency)}
@@ -1086,7 +1190,7 @@ export default function BookingPage() {
                                 e.stopPropagation();
                                 setDetailRoom(room);
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gold/40 bg-gold/10 text-gold hover:bg-gold hover:text-primary text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gold/40 bg-gold/10 text-gold hover:bg-[#3D4F24] hover:text-[#F4F5F2] text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Room Details</span>
@@ -1137,7 +1241,7 @@ export default function BookingPage() {
                       type="text"
                       value={formData.firstName}
                       onChange={(e) => updateForm('firstName', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors"
                       placeholder="First name"
                     />
                   </div>
@@ -1149,7 +1253,7 @@ export default function BookingPage() {
                       type="text"
                       value={formData.lastName}
                       onChange={(e) => updateForm('lastName', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors"
                       placeholder="Last name"
                     />
                   </div>
@@ -1164,7 +1268,7 @@ export default function BookingPage() {
                       type="date"
                       value={formData.dateOfBirth}
                       onChange={(e) => updateForm('dateOfBirth', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors"
                     />
                   </div>
                   <div>
@@ -1176,7 +1280,7 @@ export default function BookingPage() {
                       value={formData.nationality}
                       onChange={(e) => updateForm('nationality', e.target.value)}
                       placeholder="e.g. Ethiopian, British, American"
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors"
                     />
                   </div>
                 </div>
@@ -1190,7 +1294,7 @@ export default function BookingPage() {
                       type="email"
                       value={formData.email}
                       onChange={(e) => updateForm('email', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors"
                       placeholder="guest@example.com"
                     />
                   </div>
@@ -1202,7 +1306,7 @@ export default function BookingPage() {
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => updateForm('phone', e.target.value)}
-                      className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                      className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors"
                       placeholder="+251911000000"
                     />
                   </div>
@@ -1214,14 +1318,17 @@ export default function BookingPage() {
                       <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
                         National ID Type (Optional Pre-Entry)
                       </label>
-                      <select
-                        value={manualIdType}
-                        onChange={(e) => setManualIdType(e.target.value as 'FAYDA_ID' | 'KEBELE_ID')}
-                        className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
-                      >
-                        <option value="FAYDA_ID">Fayda National ID (FAN / FIN)</option>
-                        <option value="KEBELE_ID">Kebele ID</option>
-                      </select>
+                      <div className="relative">
+                        <select
+                          value={manualIdType}
+                          onChange={(e) => setManualIdType(e.target.value as 'FAYDA_ID' | 'KEBELE_ID')}
+                          className="w-full appearance-none rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 pl-4 pr-11 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors cursor-pointer"
+                        >
+                          <option value="FAYDA_ID">Fayda National ID (FAN / FIN)</option>
+                          <option value="KEBELE_ID">Kebele ID</option>
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-[#5A634A] pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
+                      </div>
                     </div>
                     <div>
                       <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
@@ -1231,7 +1338,7 @@ export default function BookingPage() {
                         type="text"
                         value={manualIdNumber}
                         onChange={(e) => setManualIdNumber(e.target.value)}
-                        className="w-full bg-primary border border-white/10 px-4 py-3 text-sm font-mono text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors"
+                        className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm font-mono text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors"
                         placeholder="Enter Fayda or Kebele ID (optional)"
                       />
                     </div>
@@ -1243,17 +1350,20 @@ export default function BookingPage() {
                   <label className="block text-[10px] text-ivory/40 tracking-wider uppercase mb-2">
                     Preferred Payment Channel ({activeCurrency})
                   </label>
-                  <select
-                    value={formData.paymentGatewayMethod}
-                    onChange={(e) => updateForm('paymentGatewayMethod', e.target.value)}
-                    className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold/50 transition-colors"
-                  >
-                    {GATEWAYS_BY_RESIDENCY[guestType].map((gw) => (
-                      <option key={gw.id} value={gw.id}>
-                        {gw.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={formData.paymentGatewayMethod}
+                      onChange={(e) => updateForm('paymentGatewayMethod', e.target.value)}
+                      className="w-full appearance-none rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 pl-4 pr-11 py-3 text-sm text-ivory focus:outline-none focus:border-[#3D4F24] transition-colors cursor-pointer"
+                    >
+                      {GATEWAYS_BY_RESIDENCY[guestType].map((gw) => (
+                        <option key={gw.id} value={gw.id}>
+                          {gw.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[#5A634A] pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
+                  </div>
                 </div>
 
                 <div>
@@ -1264,13 +1374,13 @@ export default function BookingPage() {
                     value={formData.notes}
                     onChange={(e) => updateForm('notes', e.target.value)}
                     rows={2}
-                    className="w-full bg-primary border border-white/10 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-gold/50 transition-colors resize-none"
-                    placeholder="Airport pickup, high floor, dietary preferences..."
+                    className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 px-4 py-3 text-sm text-ivory placeholder-ivory/30 focus:outline-none focus:border-[#3D4F24] transition-colors resize-none"
+                    placeholder="High floor, mountain view, extra pillows, late arrival..."
                   />
                 </div>
 
                 {/* Data Protection Proclamation No. 1321/2024 Consent */}
-                <div className="p-4 bg-primary/70 border border-white/10 space-y-3">
+                <div className="p-4 bg-primary/70 border border-[#3D4F24]/15 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-gold uppercase tracking-wider">
                     <ShieldCheck className="w-4 h-4" />
                     <span>Data Protection &amp; Policy Consent (Proclamation No. 1321/2024)</span>
@@ -1311,95 +1421,97 @@ export default function BookingPage() {
                   <span>Ethiopian Fiscal Breakdown &amp; Review</span>
                 </h3>
 
-                {quoteLoading && !quote ? (
-                  <div className="flex items-center justify-center py-8 gap-2 text-xs text-ivory/50">
-                    <Loader2 className="w-4 h-4 animate-spin text-gold" />
-                    <span>Calculating authoritative tax &amp; FX quote...</span>
-                  </div>
-                ) : (
-                  <div className="space-y-3 mb-6 text-sm">
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/40">Stay Dates</span>
-                      <span className="text-ivory">
-                        {formData.checkIn} → {formData.checkOut} ({quote?.nights || nights} night
-                        {(quote?.nights || nights) > 1 ? 's' : ''})
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/40">Room &amp; Classification</span>
-                      <span className="text-ivory">
-                        {selectedRoomData?.name} · {guestType.replace(/_/g, ' ')} ({quote?.currency || activeCurrency})
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/40">Primary Booker</span>
-                      <span className="text-ivory">
-                        {formData.firstName} {formData.lastName} ({formData.phone})
-                      </span>
-                    </div>
-                    {isCorporate && (
-                      <div className="flex justify-between py-2.5 border-b border-white/5">
-                        <span className="text-ivory/40">Corporate / TIN</span>
-                        <span className="text-ivory">
-                          {formData.companyName} · TIN {formData.companyTin}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/40">
-                        Base Room Rate ({formatBookingMoney(quote?.nightlyRate ?? getRoomDisplayNightly(selectedRoomData), quote?.currency || activeCurrency)} × {quote?.nights || nights})
-                      </span>
-                      <span className="text-ivory font-mono">
-                        {formatBookingMoney(quote?.baseRoomRate ?? getRoomDisplayNightly(selectedRoomData) * nights, quote?.currency || activeCurrency)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/40">Service Charge (10%)</span>
-                      <span className="text-ivory font-mono">
-                        {formatBookingMoney(quote?.serviceCharge ?? 0, quote?.currency || activeCurrency)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/40">
-                        VAT ({quote?.isVatRegistered ? '15% on Room + Service Charge' : 'Exempt / Non-VAT'})
-                      </span>
-                      <span className="text-ivory font-mono">
-                        {formatBookingMoney(quote?.vatAmount ?? 0, quote?.currency || activeCurrency)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2.5 border-b border-white/5">
-                      <span className="text-ivory/60">Gross Fiscal Invoice Total</span>
-                      <span className="text-ivory font-mono font-semibold">
-                        {formatBookingMoney(quote?.totalPayable ?? 0, quote?.currency || activeCurrency)}
-                      </span>
-                    </div>
-                    {quote && quote.withholdingTaxAmount > 0 && (
-                      <div className="flex justify-between py-2.5 border-b border-white/5">
-                        <span className="text-amber-300">Corporate Withholding Tax (2%)</span>
-                        <span className="text-amber-300 font-mono">
-                          -{formatBookingMoney(quote.withholdingTaxAmount, quote.currency)}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between pt-3 items-baseline">
-                      <span className="text-ivory font-medium">Net Payable Total</span>
-                      <span className="text-gold font-display text-2xl font-semibold">
-                        {formatBookingMoney(quote?.netPayableAmount ?? quote?.totalPayable ?? 0, quote?.currency || activeCurrency)}
-                      </span>
-                    </div>
+                {quoteLoading && !quote && (
+                  <div className="mb-3 flex items-center gap-2 text-xs text-ivory/50">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-gold" />
+                    <span>Syncing live tax &amp; FX quote...</span>
                   </div>
                 )}
 
-                {quote?.nbeDirective && (
-                  <p className="text-[11px] text-ivory/40 font-mono border-t border-white/5 pt-3">
-                    {quote.nbeDirective}
+                <div className="space-y-3 mb-6 text-sm tabular-nums">
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/40">Stay Dates</span>
+                    <span className="text-ivory">
+                      {formData.checkIn} to {formData.checkOut} ({effectiveQuote?.nights || nights} night
+                      {(effectiveQuote?.nights || nights) > 1 ? 's' : ''})
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/40">Room &amp; Classification</span>
+                    <span className="text-ivory">
+                      {selectedRoomData?.name} | {guestType.replace(/_/g, ' ')} ({effectiveQuote?.currency || activeCurrency})
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/40">Primary Booker</span>
+                    <span className="text-ivory">
+                      {formData.firstName} {formData.lastName} ({formData.phone})
+                    </span>
+                  </div>
+                  {isCorporate && (
+                    <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                      <span className="text-ivory/40">Corporate / TIN</span>
+                      <span className="text-ivory">
+                        {formData.companyName} | TIN {formData.companyTin}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/40">
+                      Base Room Rate ({formatBookingMoney(effectiveQuote?.nightlyRate ?? getRoomDisplayNightly(selectedRoomData), effectiveQuote?.currency || activeCurrency)} × {effectiveQuote?.nights || nights})
+                    </span>
+                    <span className="text-ivory font-mono">
+                      {formatBookingMoney(effectiveQuote?.baseRoomRate ?? getRoomDisplayNightly(selectedRoomData) * nights, effectiveQuote?.currency || activeCurrency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/40">
+                      Service Charge ({Math.round((effectiveQuote?.serviceChargeRate ?? 0.1) * 100)}%)
+                    </span>
+                    <span className="text-ivory font-mono">
+                      {formatBookingMoney(effectiveQuote?.serviceCharge ?? 0, effectiveQuote?.currency || activeCurrency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/40">
+                      VAT ({effectiveQuote?.isVatRegistered ? `${Math.round((effectiveQuote?.vatRate ?? 0.15) * 100)}% on Room + Service Charge` : 'Exempt / Non-VAT'})
+                    </span>
+                    <span className="text-ivory font-mono">
+                      {formatBookingMoney(effectiveQuote?.vatAmount ?? 0, effectiveQuote?.currency || activeCurrency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                    <span className="text-ivory/60">Gross Fiscal Invoice Total</span>
+                    <span className="text-ivory font-mono font-semibold">
+                      {formatBookingMoney(effectiveQuote?.totalPayable ?? 0, effectiveQuote?.currency || activeCurrency)}
+                    </span>
+                  </div>
+                  {effectiveQuote && effectiveQuote.withholdingTaxAmount > 0 && (
+                    <div className="flex justify-between py-2.5 border-b border-[#3D4F24]/15">
+                      <span className="text-amber-700">Corporate Withholding Tax (2%)</span>
+                      <span className="text-amber-700 font-mono">
+                        -{formatBookingMoney(effectiveQuote.withholdingTaxAmount, effectiveQuote.currency)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between pt-3 items-baseline">
+                    <span className="text-ivory font-medium">Net Payable Total</span>
+                    <span className="text-gold font-display text-2xl font-semibold">
+                      {formatBookingMoney(effectiveQuote?.netPayableAmount ?? effectiveQuote?.totalPayable ?? 0, effectiveQuote?.currency || activeCurrency)}
+                    </span>
+                  </div>
+                </div>
+
+                {effectiveQuote?.nbeDirective && (
+                  <p className="text-[11px] text-ivory/40 font-mono border-t border-[#3D4F24]/15 pt-3">
+                    {effectiveQuote.nbeDirective}
                   </p>
                 )}
               </div>
             )}
 
             {/* Navigation */}
-            <div className="flex justify-between mt-8 pt-6 border-t border-white/5">
+            <div className="flex justify-between mt-8 pt-6 border-t border-[#3D4F24]/15">
               {step > 0 ? (
                 <Button variant="ghost" onClick={() => setStep(step - 1)}>
                   <ChevronLeft className="w-4 h-4 mr-1" /> Back
@@ -1430,7 +1542,7 @@ export default function BookingPage() {
 
           <p className="text-center text-ivory/25 text-xs mt-8">
             For immediate assistance, call{' '}
-            <a href={`tel:${hotelPhone}`} className="text-gold hover:text-gold-light transition-colors">
+            <a href={`tel:${hotelPhone}`} className="text-gold hover:text-[#5D7430] transition-colors">
               {hotelPhone}
             </a>
           </p>

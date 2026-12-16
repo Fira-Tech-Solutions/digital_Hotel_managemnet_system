@@ -36,9 +36,10 @@ function getNotificationCategory(item: NotificationItem): Exclude<NotificationFi
 function getSourceBadgeLabel(item: NotificationItem): string {
   if (item.contactInquiry) {
     const src = String(item.contactInquiry.source || '').toUpperCase();
-    if (src === 'CONTACT_PAGE') return 'Portfolio • /contact';
-    if (src === 'EVENTS_PAGE') return 'Portfolio • /events';
-    return 'Portfolio • Website';
+    if (src === 'CONTACT_PAGE') return 'Website | /contact';
+    if (src === 'EVENTS_PAGE') return 'Website | /events';
+    if (src === 'WELLNESS_PAGE') return 'Website | /wellness';
+    return 'Website Inquiry';
   }
   if (item.type === 'order') return 'Live Orders';
   if (item.type === 'kitchen') return 'Kitchen Display';
@@ -83,7 +84,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   isOpen,
   onClose,
   notifications,
-  hotelName = 'Hotel Admin',
+  hotelName = 'Melka Adama Hotel',
   onMarkAsRead,
   onMarkAllRead,
   onClearAll,
@@ -128,7 +129,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
 
   const filterTabs: { id: NotificationFilter; label: string }[] = [
     { id: 'all', label: 'All' },
-    { id: 'portfolio', label: 'User Messages' },
+    { id: 'portfolio', label: 'Messages' },
     { id: 'system', label: 'System' },
     { id: 'orders', label: 'Orders' },
   ];
@@ -185,23 +186,23 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fadeIn"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1F2912]/60 backdrop-blur-xs animate-fadeIn"
       onClick={onClose}
     >
       <div
         id="notification-drawer"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-[#13171D] h-full border-l border-slate-800 flex flex-col shadow-2xl animate-slideLeft"
+        className="w-full max-w-lg bg-[#F4F5F2] h-full border-l border-[#3D4F24]/20 flex flex-col shadow-2xl animate-slideLeft"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+        <div className="flex items-center justify-between px-6 py-5 bg-[#1F2912] text-[#F4F5F2] border-b border-[#E59A1C]/30">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-[#3D4F24] text-[#F6CE55]">
               <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Notifications</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold font-serif-luxury text-[#F4F5F2]">Notifications</h2>
+              <p className="text-xs text-[#F6CE55]/85">
                 {notifications.filter((n) => !n.isRead).length} unread alerts
               </p>
             </div>
@@ -210,17 +211,17 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 text-[#F4F5F2]/75 hover:text-white rounded-xl hover:bg-[#3D4F24]/60 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Filter Tabs */}
-        <div className="px-4 py-3 bg-slate-950/60 border-b border-slate-800 space-y-2.5">
+        <div className="px-4 py-3 bg-white border-b border-[#3D4F24]/15 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              <Filter className="w-3 h-3 text-amber-400" />
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#5A634A]">
+              <Filter className="w-3 h-3 text-[#E59A1C]" />
               <span>Source &amp; Type</span>
             </span>
             <button
@@ -228,8 +229,8 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
               onClick={() => setUnreadOnly((prev) => !prev)}
               className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer ${
                 unreadOnly
-                  ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                  : 'bg-slate-900 border-slate-700/80 text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#3D4F24] border-[#3D4F24] text-[#F4F5F2]'
+                  : 'bg-[#F4F5F2] border-[#3D4F24]/20 text-[#3D4F24] hover:border-[#3D4F24]/40'
               }`}
             >
               Unread only ({unreadByFilter[activeFilter]})
@@ -244,20 +245,20 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer border ${
+                  className={`px-2 py-1.5 rounded-xl text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer border ${
                     isActive
-                      ? 'bg-amber-500 text-slate-950 border-amber-400'
-                      : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                      ? 'bg-[#3D4F24] text-[#F4F5F2] border-[#3D4F24]'
+                      : 'bg-[#F4F5F2] text-[#3D4F24] border-[#3D4F24]/15 hover:border-[#3D4F24]/40'
                   }`}
                 >
                   <span className="truncate">{tab.label}</span>
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono ${
                       isActive
-                        ? 'bg-slate-950/20 text-slate-950'
+                        ? 'bg-[#E59A1C] text-[#1F2912]'
                         : unreadCount > 0
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'bg-[#E59A1C]/20 text-[#C27B0E]'
+                          : 'bg-[#3D4F24]/10 text-[#5A634A]'
                     }`}
                   >
                     {counts[tab.id]}
@@ -269,20 +270,20 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         </div>
 
         {/* Actions bar */}
-        <div className="flex items-center justify-between px-6 py-2.5 bg-slate-900/80 border-b border-slate-800/80 text-xs">
+        <div className="flex items-center justify-between px-6 py-2.5 bg-[#F4F5F2] border-b border-[#3D4F24]/15 text-xs">
           <button
             type="button"
             onClick={onMarkAllRead}
-            className="flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+            className="flex items-center gap-1.5 text-[#3D4F24] hover:text-[#5D7430] font-semibold cursor-pointer"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-3.5 h-3.5 text-[#E59A1C]" />
             <span>Mark all as read</span>
           </button>
 
           <button
             type="button"
             onClick={onClearAll}
-            className="flex items-center gap-1.5 text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-[#5A634A] hover:text-red-600 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear list</span>
@@ -292,12 +293,12 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         {/* List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredNotifications.length === 0 ? (
-            <div className="text-center py-16 text-slate-500">
-              <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-slate-600" />
-              <p className="text-sm font-medium">
+            <div className="text-center py-16 text-[#5A634A]">
+              <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-[#5D7430]/50" />
+              <p className="text-sm font-semibold text-[#1F2912]">
                 {notifications.length === 0 ? 'All caught up!' : 'No matching notifications'}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#5A634A] mt-1">
                 {notifications.length === 0
                   ? 'No active notifications'
                   : 'Try switching source filters or turning off "Unread only".'}
@@ -309,7 +310,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                     setActiveFilter('all');
                     setUnreadOnly(false);
                   }}
-                  className="mt-4 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-semibold cursor-pointer"
+                  className="mt-4 px-3 py-1.5 rounded-xl bg-[#3D4F24] text-xs text-[#F4F5F2] font-semibold cursor-pointer"
                 >
                   Show all notifications
                 </button>
@@ -334,61 +335,59 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                       onClose();
                     }
                   }}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer relative ${
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${
                     item.isRead
-                      ? 'bg-slate-900/40 border-slate-800/60 text-slate-400'
-                      : 'bg-slate-900/90 border-amber-500/30 text-slate-200 shadow-sm'
+                      ? 'bg-white/70 border-[#3D4F24]/10 text-[#5A634A]'
+                      : 'bg-white border-[#E59A1C]/50 text-[#1F2912] shadow-sm'
                   }`}
                 >
                   {!item.isRead && (
-                    <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-amber-400" />
+                    <span className="absolute top-3.5 right-3.5 w-2 h-2 rounded-full bg-[#E59A1C]" />
                   )}
 
                   {isContact && inquiry ? (
                     <div className="space-y-3">
-                      {/* Header */}
                       <div className="flex items-start justify-between gap-2 pr-4">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#3D4F24] text-[#F6CE55] text-[10px] font-bold uppercase tracking-wider">
                             <Globe className="w-3 h-3" />
                             <span>{getSourceBadgeLabel(item)}</span>
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-medium">
-                            <Tag className="w-2.5 h-2.5 text-amber-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F4F5F2] border border-[#3D4F24]/15 text-[#3D4F24] text-[10px] font-semibold">
+                            <Tag className="w-2.5 h-2.5 text-[#E59A1C]" />
                             <span>{inquiry.subject}</span>
                           </span>
                           {isReplied && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                               <CheckCircle2 className="w-3 h-3" />
                               <span>Replied</span>
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-slate-500 font-mono shrink-0">
+                        <span className="text-[10px] text-[#5A634A] font-mono shrink-0">
                           {item.time}
                         </span>
                       </div>
 
-                      {/* Structured Sender Details */}
-                      <div className="grid grid-cols-1 gap-1.5 p-3 rounded-lg bg-slate-950/70 border border-slate-800/80 text-xs">
+                      <div className="grid grid-cols-1 gap-1.5 p-3 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 text-xs">
                         <div className="flex items-center gap-2">
-                          <User className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span className="text-slate-400 w-14 shrink-0">Name:</span>
-                          <span className="text-white font-semibold truncate">{inquiry.name}</span>
+                          <User className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
+                          <span className="text-[#5A634A] w-14 shrink-0">Name:</span>
+                          <span className="text-[#1F2912] font-semibold truncate">{inquiry.name}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span className="text-slate-400 w-14 shrink-0">Email:</span>
-                          <span className="text-amber-300 font-mono truncate">{inquiry.email}</span>
+                          <Mail className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
+                          <span className="text-[#5A634A] w-14 shrink-0">Email:</span>
+                          <span className="text-[#3D4F24] font-mono truncate">{inquiry.email}</span>
                         </div>
                         {inquiry.phone && (
                           <div className="flex items-center gap-2">
-                            <Phone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                            <span className="text-slate-400 w-14 shrink-0">Phone:</span>
+                            <Phone className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
+                            <span className="text-[#5A634A] w-14 shrink-0">Phone:</span>
                             <a
                               href={`tel:${inquiry.phone}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="text-slate-200 hover:text-amber-300 font-mono"
+                              className="text-[#1F2912] hover:text-[#3D4F24] font-mono"
                             >
                               {inquiry.phone}
                             </a>
@@ -396,25 +395,23 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                         )}
                       </div>
 
-                      {/* Structured Message Body */}
-                      <div className="p-3 rounded-lg bg-slate-950/50 border border-slate-800/60">
-                        <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">
-                          <MessageSquare className="w-3 h-3 text-amber-400" />
+                      <div className="p-3 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/10">
+                        <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#5A634A] font-semibold mb-1">
+                          <MessageSquare className="w-3 h-3 text-[#E59A1C]" />
                           <span>Message</span>
                         </div>
-                        <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">
+                        <p className="text-xs text-[#1F2912] leading-relaxed whitespace-pre-line">
                           {inquiry.message}
                         </p>
                       </div>
 
                       {feedback && (
-                        <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 flex items-center gap-2">
+                        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                           <span>{feedback}</span>
                         </div>
                       )}
 
-                      {/* Action Buttons */}
                       <div
                         className="flex flex-wrap items-center gap-2 pt-1"
                         onClick={(e) => e.stopPropagation()}
@@ -423,9 +420,9 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => openInlineReply(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] text-[#F4F5F2] text-xs font-semibold transition-colors cursor-pointer"
                           >
-                            <Send className="w-3.5 h-3.5" />
+                            <Send className="w-3.5 h-3.5 text-[#F6CE55]" />
                             <span>{isReplying ? 'Hide Reply' : 'Reply via Email'}</span>
                           </button>
                         )}
@@ -438,36 +435,35 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                             hotelName
                           )}
                           onClick={() => onMarkAsRead(item.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 border border-[#3D4F24]/20 text-[#3D4F24] text-xs font-semibold transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+                          <ExternalLink className="w-3.5 h-3.5 text-[#E59A1C]" />
                           <span>Open Mail App</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => handleCopyEmail(item.id, inquiry.email)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 text-slate-300 text-xs transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 border border-[#3D4F24]/15 text-[#5A634A] text-xs transition-colors cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
                           <span>{copiedId === item.id ? 'Copied' : 'Copy Email'}</span>
                         </button>
                       </div>
 
-                      {/* Inline Email Reply Composer */}
                       {isReplying && (
                         <form
                           onSubmit={(e) => handleSendReply(e, item)}
                           onClick={(e) => e.stopPropagation()}
-                          className="mt-2 p-3 rounded-xl bg-slate-950 border border-amber-500/30 space-y-2.5"
+                          className="mt-2 p-3 rounded-xl bg-[#F4F5F2] border border-[#E59A1C]/40 space-y-2.5"
                         >
-                          <div className="flex items-center justify-between text-[11px] text-slate-400">
+                          <div className="flex items-center justify-between text-[11px] text-[#5A634A]">
                             <span>
-                              To: <strong className="text-amber-300 font-mono">{inquiry.email}</strong>
+                              To: <strong className="text-[#3D4F24] font-mono">{inquiry.email}</strong>
                             </span>
                             <button
                               type="button"
                               onClick={() => setReplyingId(null)}
-                              className="text-slate-500 hover:text-white cursor-pointer"
+                              className="text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -478,7 +474,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                             value={replySubject}
                             onChange={(e) => setReplySubject(e.target.value)}
                             placeholder="Email subject"
-                            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#3D4F24]/20 text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
                           />
                           <textarea
                             rows={4}
@@ -486,16 +482,16 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                             value={replyMessage}
                             onChange={(e) => setReplyMessage(e.target.value)}
                             placeholder="Write your email response..."
-                            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 resize-none"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#3D4F24]/20 text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none"
                           />
                           {replyError && (
-                            <p className="text-[11px] text-red-400">{replyError}</p>
+                            <p className="text-[11px] text-red-600">{replyError}</p>
                           )}
                           <div className="flex justify-end gap-2">
                             <button
                               type="submit"
                               disabled={isSending}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 text-xs font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white disabled:opacity-60 text-[#1F2912] text-xs font-bold cursor-pointer transition-colors"
                             >
                               {isSending ? (
                                 <>
@@ -516,25 +512,25 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                   ) : (
                     <div className="flex items-start gap-3">
                       <div className="mt-0.5">
-                        {item.type === 'order' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
-                        {item.type === 'kitchen' && <ChefHat className="w-4 h-4 text-emerald-400" />}
-                        {item.type === 'system' && <Bell className="w-4 h-4 text-blue-400" />}
-                        {item.type === 'staff' && <CheckCircle2 className="w-4 h-4 text-purple-400" />}
+                        {item.type === 'order' && <AlertTriangle className="w-4 h-4 text-[#E59A1C]" />}
+                        {item.type === 'kitchen' && <ChefHat className="w-4 h-4 text-[#5D7430]" />}
+                        {item.type === 'system' && <Bell className="w-4 h-4 text-[#3D4F24]" />}
+                        {item.type === 'staff' && <CheckCircle2 className="w-4 h-4 text-[#5D7430]" />}
                       </div>
 
                       <div className="flex-1 min-w-0 pr-4">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold uppercase tracking-wider text-slate-300">
+                          <span className="px-2 py-0.5 rounded-full bg-[#3D4F24]/10 text-[9px] font-bold uppercase tracking-wider text-[#3D4F24]">
                             {getSourceBadgeLabel(item)}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-[10px] text-[#5A634A] font-mono">
                             {item.time}
                           </span>
                         </div>
-                        <h3 className={`text-xs font-semibold ${item.isRead ? 'text-slate-300' : 'text-white'}`}>
+                        <h3 className="text-xs font-bold text-[#1F2912]">
                           {item.title}
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                        <p className="text-xs text-[#5A634A] mt-1 leading-relaxed">
                           {item.description}
                         </p>
                       </div>

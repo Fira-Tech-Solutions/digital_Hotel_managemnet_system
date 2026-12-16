@@ -1,10 +1,5 @@
 import React from 'react';
-import { 
-  Bell, 
-  Menu as MenuIcon, 
-  Volume2,
-  VolumeX
-} from 'lucide-react';
+import { Bell, Menu as MenuIcon, Volume2, VolumeX } from 'lucide-react';
 import { NotificationItem, ScreenType, UserProfile } from '../types';
 
 interface TopNavbarProps {
@@ -32,56 +27,56 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
   const screenTitles: Record<ScreenType, { title: string; subtitle: string }> = {
     'command-center': {
-      title: 'Hotel Command Center',
-      subtitle: 'Real-time hotel operations overview and department status',
+      title: 'Melka Adama Command Center',
+      subtitle: 'Real-time 56-room hotel operations overview and department status',
     },
     'front-desk': {
       title: 'Front Desk Operations',
-      subtitle: 'Guest check-in/out, room assignments, and arrivals/departures',
+      subtitle: 'Guest check-in/out (14:00 / 11:00), room assignments & arrivals',
     },
     'rooms': {
       title: 'Rooms & Suites',
-      subtitle: 'Manage room types, ETB pricing, photos, and physical units',
+      subtitle: 'Manage 56 rooms across Standard, Deluxe Mountain-View & Executive Suites',
     },
     'housekeeping': {
       title: 'Housekeeping Dashboard',
-      subtitle: 'Room status grid, cleaning tasks, and inspection tracking',
+      subtitle: 'Daily room status grid, cleaning tasks, and inspection tracking',
     },
     'bar': {
-      title: 'Bar Display',
-      subtitle: 'Beverage order queue for the bar team',
+      title: 'Bar & Lounge Display',
+      subtitle: 'Beverage and Ethiopian coffee order queue for the Bar & Lounge team',
     },
     'live-orders': {
       title: 'Kitchen Display & Live Orders',
-      subtitle: 'Real-time order queue synchronized with tables and POS stations',
+      subtitle: 'Real-time order queue synchronized with tables and room QR codes',
     },
     'dashboard': {
-      title: 'Performance Overview',
+      title: 'Dining Performance Overview',
       subtitle: 'Real-time revenue, order turnaround metrics, and popular dishes',
     },
     'menu': {
       title: 'Menu & Inventory Management',
-      subtitle: 'Manage seasonal items, 86 status, stations, and dietary allergens',
+      subtitle: 'Manage Ethiopian & international items, availability, and dietary tags',
     },
     'theme': {
       title: 'Guest Experience & Theme Customizer',
-      subtitle: 'Design the guest mobile menu colors, luxury typography, and branding',
+      subtitle: 'Customize guest mobile menu branding, colors, and typography',
     },
     'qr-codes': {
-      title: 'Table QR Code Generator',
-      subtitle: 'Generate, test, and print high-resolution branded table QR codes',
+      title: 'Table & Room QR Code Generator',
+      subtitle: 'Generate, test, and print high-resolution branded QR codes',
     },
     'staff': {
       title: 'Staff Roster & Access Control',
-      subtitle: 'Manage kitchen chefs, sommeliers, waitstaff, and managerial access',
+      subtitle: 'Manage front desk, kitchen, bar, housekeeping, and managerial access',
     },
     'settings': {
-      title: 'Hotel & Restaurant Settings',
-      subtitle: 'Configure hotel profile, service hours, languages, and reservations',
+      title: 'Melka Adama Hotel Settings',
+      subtitle: 'Configure hotel profile, service hours, languages, and fiscal details',
     },
     'departments': {
       title: 'Departments Management',
-      subtitle: 'Manage organizational departments and their station assignments',
+      subtitle: 'Manage hotel departments and station assignments',
     },
     'stations': {
       title: 'Stations Overview',
@@ -108,41 +103,40 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const currentInfo = screenTitles[activeScreen];
 
   return (
-    <header 
+    <header
       id="top-navbar"
-      className="sticky top-0 z-20 flex items-center justify-between h-[76px] px-6 bg-[#111317]/95 backdrop-blur-md border-b border-slate-800/80"
+      className="sticky top-0 z-20 flex items-center justify-between h-[76px] px-4 sm:px-6 bg-white/95 backdrop-blur-md border-b border-[#3D4F24]/15 shadow-xs"
     >
-      {/* Left side: Hamburger (on mobile) and Screen Title */}
-      <div className="flex items-center gap-4 min-w-0">
+      {/* Left side: Hamburger (on mobile/tablet) and Screen Title */}
+      <div className="flex items-center gap-3 min-w-0">
         <button
           id="btn-mobile-menu"
           onClick={onToggleMobileSidebar}
-          className="lg:hidden p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+          className="lg:hidden p-2 text-[#3D4F24] hover:text-[#1F2912] rounded-xl hover:bg-[#3D4F24]/10 cursor-pointer"
           aria-label="Open menu"
         >
           <MenuIcon className="w-5 h-5" />
         </button>
 
         <div className="flex flex-col min-w-0">
-          <h1 className="text-lg font-bold text-white tracking-tight truncate flex items-center gap-2">
+          <h1 className="text-base sm:text-lg font-bold text-[#1F2912] tracking-tight truncate font-serif-luxury">
             {currentInfo.title}
           </h1>
-          <p className="text-xs text-slate-400 truncate hidden sm:block">
+          <p className="text-xs text-[#5A634A] truncate hidden sm:block">
             {currentInfo.subtitle}
           </p>
         </div>
       </div>
 
       {/* Right side controls */}
-      <div className="flex items-center gap-3">
-        {/* Live Audio Chime Toggle */}
+      <div className="flex items-center gap-2.5 sm:gap-3">
         <button
           id="btn-sound-toggle"
           onClick={onToggleSound}
-          className={`p-2 rounded-lg text-xs transition-colors ${
-            soundEnabled 
-              ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20' 
-              : 'text-slate-400 hover:text-slate-200 bg-slate-800/50'
+          className={`p-2 rounded-xl text-xs transition-colors cursor-pointer ${
+            soundEnabled
+              ? 'text-[#C27B0E] bg-[#E59A1C]/15 border border-[#E59A1C]/35'
+              : 'text-[#5A634A] hover:text-[#1F2912] bg-[#F4F5F2] border border-[#3D4F24]/15'
           }`}
           title={soundEnabled ? 'Order sound alerts: Enabled' : 'Order sound alerts: Muted'}
           aria-label="Toggle sound alerts"
@@ -150,42 +144,40 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
         </button>
 
-        {/* Notifications button with badge */}
         <button
           id="btn-notifications-trigger"
           onClick={onOpenNotifications}
-          className="relative p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+          className="relative p-2 text-[#3D4F24] hover:text-[#1F2912] rounded-xl hover:bg-[#3D4F24]/10 transition-colors cursor-pointer"
           aria-label="Notifications"
         >
           <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-[#111317] animate-pulse" />
+            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#E59A1C] rounded-full ring-2 ring-white" />
           )}
         </button>
 
-        {/* User profile capsule */}
-        <div 
+        <div
           id="user-profile-capsule"
           onClick={onOpenAuth}
-          className="flex items-center gap-2.5 pl-2 pr-3 py-1 bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-full cursor-pointer transition-all group"
+          className="flex items-center gap-2.5 pl-2 pr-3 py-1 bg-[#F4F5F2] hover:bg-[#3D4F24]/8 border border-[#3D4F24]/15 rounded-full cursor-pointer transition-all group"
         >
           {currentUser.avatar ? (
-            <img 
-              src={currentUser.avatar} 
-              alt={currentUser.name} 
-              className="w-7 h-7 rounded-full object-cover border border-amber-500/40"
+            <img
+              src={currentUser.avatar}
+              alt={currentUser.name}
+              className="w-7 h-7 rounded-full object-cover border border-[#E59A1C]/60"
             />
           ) : (
-            <div className="w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center border border-amber-500/40">
+            <div className="w-7 h-7 rounded-full bg-[#3D4F24] text-[#F6CE55] font-bold text-xs flex items-center justify-center border border-[#E59A1C]/50">
               {currentUser.initials || currentUser.name.slice(0, 2).toUpperCase()}
             </div>
           )}
 
           <div className="hidden sm:flex flex-col text-left leading-tight">
-            <span className="text-xs font-semibold text-slate-200 group-hover:text-white truncate max-w-[100px]">
+            <span className="text-xs font-semibold text-[#1F2912] truncate max-w-[110px]">
               {currentUser.name}
             </span>
-            <span className="text-[10px] text-amber-400 font-medium tracking-wide">
+            <span className="text-[10px] text-[#5D7430] font-semibold tracking-wide">
               {currentUser.role}
             </span>
           </div>

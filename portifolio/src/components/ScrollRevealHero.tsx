@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback, useMemo, type CSSProperties } from 'react';
+import { useRef, useEffect, useState, useCallback, useMemo, type CSSProperties, type ReactNode } from 'react';
 
 interface OverlayMessage {
   text: string;
@@ -18,6 +18,7 @@ interface ScrollRevealHeroProps {
   overlays: OverlayMessage[];
   scrollHeight?: number;
   className?: string;
+  children?: ReactNode;
 }
 
 const positionStyles: Record<string, CSSProperties> = {
@@ -35,13 +36,13 @@ const positionStyles: Record<string, CSSProperties> = {
 
 const styleClasses: Record<string, string> = {
   eyebrow:
-    'text-gold text-[10px] sm:text-xs font-semibold tracking-[0.3em] uppercase',
+    'text-[#F6CE55] text-[10px] sm:text-xs font-semibold tracking-[0.28em] uppercase drop-shadow',
   headline:
-    'font-display text-5xl sm:text-6xl md:text-8xl text-ivory tracking-[0.05em]',
+    'font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#FAF9F5] tracking-[0.03em] font-semibold drop-shadow-lg',
   subline:
-    'text-ivory/70 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-xl mx-auto italic',
+    'text-[#FAF9F5]/85 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-xl mx-auto italic drop-shadow',
   button:
-    'inline-block border border-gold text-gold px-8 sm:px-10 py-3 sm:py-4 text-xs sm:text-sm tracking-[0.2em] uppercase font-semibold hover:bg-gold hover:text-black transition-colors duration-300 cursor-pointer',
+    'inline-block rounded-xl bg-[#E59A1C] text-[#1F2912] px-8 sm:px-10 py-3.5 sm:py-4 text-xs sm:text-sm tracking-[0.18em] uppercase font-bold hover:bg-white transition-colors duration-300 cursor-pointer shadow-xl',
 };
 
 function padNumber(n: number, width: number): string {
@@ -75,6 +76,7 @@ export default function ScrollRevealHero({
   overlays,
   scrollHeight = 450,
   className = '',
+  children,
 }: ScrollRevealHeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -317,25 +319,26 @@ export default function ScrollRevealHero({
           className="absolute inset-0 pointer-events-none z-10"
           style={{
             background:
-              'radial-gradient(ellipse at center, transparent 40%, rgba(10,10,10,0.5) 80%, rgba(10,10,10,0.85) 100%)',
+              'radial-gradient(ellipse at center, rgba(31,41,18,0.22) 35%, rgba(31,41,18,0.62) 80%, rgba(31,41,18,0.88) 100%)',
           }}
         />
 
         {/* Bottom gradient for text readability */}
         <div
-          className="absolute inset-x-0 bottom-0 h-1/3 pointer-events-none z-10"
+          className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none z-10"
           style={{
             background:
-              'linear-gradient(to top, rgba(10,10,10,0.7) 0%, transparent 100%)',
+              'linear-gradient(to top, rgba(31,41,18,0.88) 0%, rgba(31,41,18,0.35) 55%, transparent 100%)',
           }}
         />
 
         {/* Loading state */}
         {!isLoaded && (
-          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a0a]">
-            <div className="w-48 h-[1px] bg-white/10 overflow-hidden">
+          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#1F2912]">
+            <img src="/logo.png" alt="Melka Adama Hotel" className="w-20 h-20 rounded-2xl bg-white p-1.5 object-contain shadow-xl animate-pulse" />
+            <div className="w-48 h-1 rounded-full bg-white/15 overflow-hidden">
               <div
-                className="h-full bg-gold/60 transition-all duration-300"
+                className="h-full bg-[#E59A1C] transition-all duration-300"
                 style={{ width: `${loadProgress * 100}%` }}
               />
             </div>
@@ -364,17 +367,28 @@ export default function ScrollRevealHero({
           </div>
         ))}
 
+        {/* Hero interactive slot (e.g. 3-star badge & quick availability bar on initial load) */}
+        {children && (
+          <div
+            className={`transition-all duration-500 ${
+              showScrollHint ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+            }`}
+          >
+            {children}
+          </div>
+        )}
+
         {/* Scroll hint */}
         <div
-          className={`absolute bottom-8 left-0 right-0 z-20 flex flex-col items-center gap-3 transition-opacity duration-700 ${
+          className={`hidden md:flex absolute bottom-4 left-0 right-0 z-20 flex-col items-center gap-1.5 transition-opacity duration-700 ${
             showScrollHint && isLoaded ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
-          <span className="text-gold text-[10px] tracking-[0.25em] uppercase font-semibold">
+          <span className="text-[#F6CE55] text-[9px] tracking-[0.25em] uppercase font-semibold">
             Scroll
           </span>
-          <div className="w-[1px] h-10 bg-gold/50 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full bg-gold animate-scrollLine" />
+          <div className="w-[1px] h-5 bg-[#E59A1C]/50 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full bg-[#E59A1C] animate-scrollLine" />
           </div>
         </div>
       </div>

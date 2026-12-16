@@ -23,7 +23,7 @@ export function BottomNav({
   const tabs = [
     {
       id: 'explore' as TabType,
-      label: 'Explore',
+      label: 'Menu',
       icon: UtensilsCrossed,
     },
     {
@@ -40,7 +40,7 @@ export function BottomNav({
     },
     {
       id: 'concierge' as TabType,
-      label: 'Concierge',
+      label: 'Service',
       icon: BellRing,
     },
   ];
@@ -49,7 +49,7 @@ export function BottomNav({
     <nav
       id="adama-bottom-navigation"
       aria-label="Main Navigation"
-      className="md:hidden shrink-0 relative z-40 w-full bg-[#0e0d0b]/98 backdrop-blur-lg border-t border-[#231e17] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none"
+      className="md:hidden shrink-0 relative z-40 w-full bg-white/95 backdrop-blur-lg border-t border-[#3D4F24]/15 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none shadow-[0_-4px_20px_rgba(31,41,18,0.06)]"
     >
       <div className="flex items-center justify-around">
         {tabs.map((tab) => {
@@ -62,15 +62,14 @@ export function BottomNav({
               key={tab.id}
               id={`nav-tab-${tab.id}`}
               onClick={() => onSelectTab(tab.id)}
-              className={`flex flex-col items-center justify-center py-1 px-3 min-w-[68px] rounded-xl transition-all duration-200 group relative ${
+              className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[68px] rounded-xl transition-all duration-200 group relative cursor-pointer ${
                 isActive
-                  ? 'text-[#e5c365]'
+                  ? 'text-[#3D4F24]'
                   : isUnsentCartTab
-                    ? 'text-[#f3da8e]'
-                    : 'text-[#847867] hover:text-[#c4b39b]'
+                    ? 'text-[#C27B0E]'
+                    : 'text-[#5A634A] hover:text-[#3D4F24]'
               }`}
             >
-              {/* Floating attention pill on Cart when unsent items exist */}
               <AnimatePresence>
                 {isUnsentCartTab && (
                   <motion.div
@@ -88,38 +87,36 @@ export function BottomNav({
                     }}
                     className="absolute -top-8 left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap"
                   >
-                    <div className="px-2 py-0.5 rounded-full bg-[#1a1510]/95 border border-[#e5be52]/70 shadow-[0_4px_12px_rgba(229,190,82,0.28)] flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#f7e096]">
+                    <div className="px-2.5 py-0.5 rounded-full bg-[#1F2912] border border-[#E59A1C] shadow-md flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F6CE55]" />
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#F6CE55]">
                         Send Order
                       </span>
                     </div>
-                    <div className="w-1.5 h-1.5 bg-[#1a1510] border-r border-b border-[#e5be52]/70 rotate-45 mx-auto -mt-1" />
+                    <div className="w-1.5 h-1.5 bg-[#1F2912] border-r border-b border-[#E59A1C] rotate-45 mx-auto -mt-1" />
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* Highlight background pill for active tab or subtle glow for unsent cart */}
               {isActive && (
-                <div className="absolute inset-0 bg-[#251f15]/70 rounded-xl -z-10 border border-[#443825]/40" />
+                <div className="absolute inset-0 bg-[#3D4F24]/10 rounded-xl -z-10 border border-[#3D4F24]/20" />
               )}
               {!isActive && isUnsentCartTab && (
                 <motion.div
                   animate={{ opacity: [0.35, 0.75, 0.35] }}
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute inset-0 bg-[#251f15]/55 rounded-xl -z-10 border border-[#e5be52]/40"
+                  className="absolute inset-0 bg-[#E59A1C]/12 rounded-xl -z-10 border border-[#E59A1C]/40"
                 />
               )}
 
               <div className="relative">
-                {/* Burst ripple when item added to cart */}
                 {tab.id === 'cart' && cartPulseKey > 0 && (
                   <motion.span
                     key={`ripple-${cartPulseKey}`}
                     initial={{ scale: 0.7, opacity: 0.85 }}
                     animate={{ scale: 2.3, opacity: 0 }}
                     transition={{ duration: 0.65, ease: 'easeOut' }}
-                    className="absolute inset-0 rounded-full border-2 border-[#e5be52] pointer-events-none"
+                    className="absolute inset-0 rounded-full border-2 border-[#E59A1C] pointer-events-none"
                   />
                 )}
 
@@ -135,50 +132,37 @@ export function BottomNav({
                     transition={{ duration: 0.5, ease: 'easeOut' }}
                   >
                     <Icon
-                      className={`w-5 h-5 transition-transform duration-200 ${
-                        isActive || isUnsentCartTab
-                          ? 'scale-110 stroke-[2.2]'
-                          : 'stroke-[1.6] group-hover:scale-105'
+                      className={`w-5 h-5 transition-colors duration-200 ${
+                        isActive || isUnsentCartTab ? 'stroke-[2.2]' : 'stroke-[1.7]'
                       }`}
                     />
                   </motion.div>
                 ) : (
                   <Icon
-                    className={`w-5 h-5 transition-transform duration-200 ${
-                      isActive ? 'scale-110 stroke-[2.2]' : 'stroke-[1.6] group-hover:scale-105'
+                    className={`w-5 h-5 transition-colors duration-200 ${
+                      isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'
                     }`}
                   />
                 )}
 
-                {/* Number Badge */}
                 {tab.badge !== undefined && (
-                  <motion.span
-                    key={tab.id === 'cart' ? `badge-${cartPulseKey}-${tab.badge}` : undefined}
-                    initial={tab.id === 'cart' && cartPulseKey > 0 ? { scale: 0.5 } : false}
-                    animate={{ scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                    className="absolute -top-1.5 -right-2.5 bg-[#e5be52] text-[#0e0d0b] text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-md"
-                  >
-                    {isUnsentCartTab && (
-                      <span className="absolute inset-0 rounded-full bg-[#e5be52] animate-ping opacity-60 -z-10" />
-                    )}
+                  <span className="absolute -top-1.5 -right-2.5 bg-[#E59A1C] text-[#1F2912] text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm tabular-nums">
                     {tab.badge}
-                  </motion.span>
+                  </span>
                 )}
 
-                {/* Dot for active order status */}
                 {tab.hasDot && !tab.badge && (
-                  <span className="absolute -top-0.5 -right-1 w-2 h-2 bg-[#e5c365] rounded-full ring-2 ring-[#0e0d0b] animate-pulse" />
+                  <span className="absolute -top-0.5 -right-1 w-2 h-2 bg-[#5D7430] rounded-full ring-2 ring-white" />
                 )}
               </div>
 
               <span
-                className={`text-[11px] mt-1 font-medium tracking-wide transition-colors ${
+                className={`text-[11px] mt-1 font-semibold tracking-wide transition-colors ${
                   isActive
-                    ? 'text-[#f7e096] font-semibold'
+                    ? 'text-[#3D4F24]'
                     : isUnsentCartTab
-                      ? 'text-[#f7e096] font-semibold'
-                      : 'text-[#847867]'
+                      ? 'text-[#C27B0E]'
+                      : 'text-[#5A634A]'
                 }`}
               >
                 {tab.label}

@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Star, Search } from 'lucide-react';
 import { useHotel } from '../../context/HotelContext';
 
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Rooms', href: '/rooms' },
   { label: 'Dining', href: '/dining' },
-  { label: 'Experiences', href: '/experiences' },
-  { label: 'Wellness', href: '/wellness' },
+  { label: 'Health Club', href: '/wellness' },
+  { label: 'Events', href: '/events' },
+  { label: 'Services', href: '/services' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -24,13 +24,26 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const brandTitle = (hotel?.name || 'ADAMA').split(/\s+/)[0].toUpperCase();
+
+  const hotelName = hotel?.name || 'Melka Adama Hotel';
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => {
+      const heroEl = document.getElementById('hero-showcase');
+      if (heroEl && location.pathname === '/') {
+        setScrolled(heroEl.getBoundingClientRect().bottom <= 88);
+      } else {
+        setScrolled(window.scrollY > 40);
+      }
+    };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     setIsOpen(false);
@@ -38,86 +51,126 @@ export function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isOpen]);
+
+  const renderDesktopLink = (item: (typeof navItems)[number]) => {
+    const active = isActive(location.pathname, item.href);
+    return (
+      <Link
+        key={item.href}
+        to={item.href}
+        className={`text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-200 whitespace-nowrap relative py-1 ${
+          active
+            ? scrolled
+              ? 'text-[#3D4F24]'
+              : 'text-[#F6CE55]'
+            : scrolled
+              ? 'text-[#3D4F24]/70 hover:text-[#3D4F24]'
+              : 'text-[#FFFFFF]/80 hover:text-[#FFFFFF]'
+        }`}
+      >
+        {item.label}
+        {active && (
+          <span className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#E59A1C]" />
+        )}
+      </Link>
+    );
+  };
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-primary/95 backdrop-blur-md border-b border-white/5'
-            : 'bg-gradient-to-b from-primary/60 to-transparent'
+            ? 'bg-white/95 backdrop-blur-md border-b border-[#E2E5DE] shadow-sm'
+            : 'bg-gradient-to-b from-[#1F2912]/80 via-[#1F2912]/40 to-transparent backdrop-blur-[2px]'
         }`}
       >
-        <nav className="max-w-7xl mx-auto px-6 h-16 sm:h-20 grid grid-cols-[1fr_auto_1fr] items-center" aria-label="Main navigation">
-          {/* Left nav */}
-          <div className="hidden lg:flex items-center justify-start gap-5 xl:gap-7">
-            {navItems.slice(0, 4).map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={`text-[10px] font-medium tracking-[0.15em] uppercase transition-colors duration-300 whitespace-nowrap ${
-                  isActive(location.pathname, item.href)
-                    ? 'text-gold'
-                    : 'text-ivory/50 hover:text-ivory'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Logo — always centered via grid */}
-          <Link to="/" className="hidden lg:flex items-center justify-center gap-2.5 px-4" aria-label={`${hotel?.name || 'Adama Hotel'} Home`}>
-            {hotel?.logoUrl && (
-              <img src={hotel.logoUrl} alt={hotel.name} className="w-7 h-7 rounded-full object-cover border border-gold/40" />
-            )}
-            <span className="font-display text-xl sm:text-2xl tracking-[0.25em] text-gold font-semibold">
-              {brandTitle}
-            </span>
-          </Link>
-
-          {/* Right nav */}
-          <div className="hidden lg:flex items-center justify-end gap-4 xl:gap-6">
-            {navItems.slice(4).map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={`text-[10px] font-medium tracking-[0.15em] uppercase transition-colors duration-300 whitespace-nowrap ${
-                  isActive(location.pathname, item.href)
-                    ? 'text-gold'
-                    : 'text-ivory/50 hover:text-ivory'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              to="/booking"
-              className="ml-1 px-4 xl:px-6 py-2 border border-gold/50 text-gold text-[10px] font-medium tracking-[0.15em] uppercase hover:bg-gold hover:text-primary transition-all duration-300 whitespace-nowrap shrink-0"
+        <nav
+          className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 xl:px-16 h-16 sm:h-20 grid grid-cols-[1fr_auto_1fr] items-center gap-2 lg:gap-4"
+          aria-label="Main navigation"
+        >
+          {/* Left: First half of desktop nav + mobile hamburger */}
+          <div className="col-start-1 flex items-center justify-start">
+            <button
+              onClick={() => setIsOpen(true)}
+              className={`lg:hidden p-2 rounded-xl transition-colors ${
+                scrolled
+                  ? 'text-[#3D4F24] hover:bg-[#3D4F24]/10'
+                  : 'text-[#FFFFFF] hover:bg-white/10'
+              }`}
+              aria-label="Open menu"
             >
-              Book Stay
-            </Link>
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <div className="hidden lg:flex items-center justify-start gap-3.5 xl:gap-6">
+              {navItems.slice(0, 4).map(renderDesktopLink)}
+            </div>
           </div>
 
-          {/* Mobile: hamburger left + logo center + spacer right */}
-          <button
-            onClick={() => setIsOpen(true)}
-            className="lg:hidden col-start-1 justify-self-start text-ivory/80 hover:text-ivory transition-colors"
-            aria-label="Open menu"
+          {/* Center: Brand Logo (centered via 3-column grid) */}
+          <Link
+            to="/"
+            className="col-start-2 justify-self-center flex items-center justify-center gap-2.5 px-2 xl:px-4 group"
+            aria-label={`${hotelName} Home`}
           >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <Link to="/" className="lg:hidden col-start-2 justify-self-center flex items-center gap-2" aria-label={`${hotel?.name || 'Adama Hotel'} Home`}>
-            {hotel?.logoUrl && (
-              <img src={hotel.logoUrl} alt={hotel.name} className="w-6 h-6 rounded-full object-cover border border-gold/40" />
-            )}
-            <span className="font-display text-xl tracking-[0.25em] text-gold font-semibold">{brandTitle}</span>
+            <img
+              src="/logo.png"
+              alt={hotelName}
+              className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#E59A1C]/40 shrink-0"
+            />
+            <div className="flex flex-col leading-none">
+              <span
+                className={`font-display text-sm sm:text-base xl:text-lg font-bold tracking-[0.06em] whitespace-nowrap transition-colors ${
+                  scrolled ? 'text-[#1F2912]' : 'text-[#FFFFFF]'
+                }`}
+              >
+                Melka Adama
+              </span>
+              <span className="flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.18em] uppercase text-[#E59A1C] mt-0.5 whitespace-nowrap">
+                <Star className="w-2.5 h-2.5 fill-[#E59A1C] text-[#E59A1C]" />
+                <span>3-Star Hotel</span>
+              </span>
+            </div>
           </Link>
 
-          <div className="lg:hidden col-start-3" />
+          {/* Right: Second half of desktop nav + actions */}
+          <div className="col-start-3 flex items-center justify-end gap-2 sm:gap-3 xl:gap-5">
+            <div className="hidden lg:flex items-center gap-3 xl:gap-5">
+              {navItems.slice(4).map(renderDesktopLink)}
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <Link
+                to="/booking/lookup"
+                title="Find My Booking"
+                aria-label="Find My Booking"
+                className={`hidden sm:inline-flex items-center gap-1.5 p-2 xl:px-2.5 xl:py-2 rounded-xl text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
+                  scrolled
+                    ? 'text-[#3D4F24] hover:bg-[#3D4F24]/10'
+                    : 'text-[#FFFFFF]/85 hover:bg-white/10'
+                }`}
+              >
+                <Search className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
+                <span className="hidden 2xl:inline">Find Stay</span>
+              </Link>
+
+              <Link
+                to="/booking"
+                className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase transition-all duration-300 shadow-sm whitespace-nowrap ${
+                  scrolled
+                    ? 'bg-[#3D4F24] text-[#FFFFFF] hover:bg-[#5D7430]'
+                    : 'bg-[#E59A1C] text-[#1F2912] hover:bg-white hover:text-[#1F2912]'
+                }`}
+              >
+                Book Stay
+              </Link>
+            </div>
+          </div>
         </nav>
       </header>
 
@@ -127,54 +180,70 @@ export function Navbar() {
           isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
-        {/* Backdrop */}
         <div
-          className={`absolute inset-0 bg-primary/80 backdrop-blur-sm transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 bg-[#1F2912]/70 backdrop-blur-sm transition-opacity duration-300 ${
+            isOpen ? 'opacity-100' : 'opacity-0'
+          }`}
           onClick={() => setIsOpen(false)}
         />
 
-        {/* Panel */}
         <div
-          className={`absolute inset-y-0 left-0 w-[80%] max-w-sm bg-surface border-r border-white/5 flex flex-col transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-0 left-0 w-[84%] max-w-sm bg-[#FFFFFF] border-r border-[#3D4F24]/15 flex flex-col shadow-2xl transition-transform duration-300 ease-out ${
             isOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          {/* Drawer header */}
-          <div className="flex items-center justify-between px-6 h-16 border-b border-white/5">
-            <span className="font-display text-lg tracking-[0.2em] text-gold font-semibold">{brandTitle}</span>
+          <div className="flex items-center justify-between px-6 h-16 bg-[#1F2912] text-[#FFFFFF]">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/logo.png"
+                alt={hotelName}
+                className="w-9 h-9 rounded-xl bg-white p-0.5 object-contain border border-[#E59A1C]/30"
+              />
+              <span className="font-display text-lg font-semibold text-[#F6CE55]">
+                Melka Adama
+              </span>
+            </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="text-ivory/40 hover:text-ivory transition-colors"
+              className="text-[#FFFFFF]/70 hover:text-white p-1"
               aria-label="Close menu"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Nav links */}
-          <div className="flex-1 flex flex-col justify-center px-8 gap-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={`py-3 font-display text-xl tracking-wider transition-colors border-b border-white/5 last:border-0 ${
-                  isActive(location.pathname, item.href)
-                    ? 'text-gold'
-                    : 'text-ivory/60 hover:text-ivory'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-1">
+            {navItems.map((item) => {
+              const active = isActive(location.pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className={`flex items-center justify-between py-3 px-3 rounded-xl font-display text-lg font-medium transition-colors ${
+                    active
+                      ? 'bg-[#3D4F24]/10 text-[#3D4F24] font-semibold'
+                      : 'text-[#1F2912]/75 hover:bg-[#3D4F24]/5 hover:text-[#1F2912]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {active && <span className="w-2 h-2 rounded-full bg-[#E59A1C]" />}
+                </Link>
+              );
+            })}
+            <Link
+              to="/booking/lookup"
+              className="flex items-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold text-[#5D7430] hover:bg-[#3D4F24]/5"
+            >
+              <Search className="w-4 h-4" /> Find My Booking (OTP)
+            </Link>
           </div>
 
-          {/* Drawer footer */}
-          <div className="px-8 pb-8 pt-4 border-t border-white/5">
+          <div className="p-6 border-t border-[#3D4F24]/15 bg-white">
             <Link
               to="/booking"
-              className="block w-full text-center px-8 py-3 border border-gold text-gold text-xs tracking-[0.2em] uppercase font-medium hover:bg-gold hover:text-primary transition-all"
+              className="block w-full text-center px-6 py-3.5 rounded-xl bg-[#3D4F24] text-[#FFFFFF] text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#5D7430] transition-colors"
             >
-              Book Your Stay
+              Check Availability &amp; Book
             </Link>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, ShieldCheck, Eye, EyeOff, Hotel } from 'lucide-react';
+import { ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { apiRequest } from '../lib/api';
 
@@ -10,7 +10,7 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [hotelName, setHotelName] = useState('Hotel Operations');
+  const [hotelName, setHotelName] = useState('Melka Adama Hotel');
 
   useEffect(() => {
     apiRequest<{ name: string }>('/api/public/hotel')
@@ -34,104 +34,63 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen" style={{ fontFamily: "'Manrope', sans-serif" }}>
-      {/* Left Side: Architectural Photography */}
-      <div className="hidden lg:flex lg:w-[60%] relative overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80')`,
-          }}
+    <div className="flex min-h-screen bg-[#FFFFFF] text-[#1F2912]">
+      {/* Left Side: Pure Twilight Hotel Photography */}
+      <div className="hidden lg:block lg:w-[60%] relative overflow-hidden">
+        <img
+          src="/images/hero-twilight-entrance.jpg"
+          alt={hotelName}
+          className="w-full h-full object-cover object-center select-none"
         />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(28,26,23,0.3) 0%, rgba(28,26,23,0.6) 100%)' }} />
-        {/* Overlay branding on image */}
-        <div className="absolute bottom-12 left-12 right-12">
-          <div className="flex items-center gap-3 mb-3">
-            <Hotel className="w-8 h-8" style={{ color: '#B08D57' }} />
-            <span
-              className="text-3xl font-semibold tracking-tight"
-              style={{ fontFamily: "'Playfair Display', serif", color: '#fdf8f7' }}
-            >
-              {hotelName}
-            </span>
-          </div>
-          <p className="text-sm" style={{ color: 'rgba(253,248,247,0.6)' }}>
-            Where hospitality meets precision.
-          </p>
-        </div>
       </div>
 
-      {/* Right Side: Login Panel */}
-      <div
-        className="w-full lg:w-[40%] flex flex-col justify-center relative z-10"
-        style={{
-          padding: '48px 24px',
-          background: '#fdf8f7',
-        }}
-      >
-        {/* Mobile background overlay */}
+      {/* Right Side: Full Open Login Panel */}
+      <div className="w-full lg:w-[40%] flex flex-col justify-center relative z-10 px-8 py-12 sm:px-14 lg:px-16 bg-[#FFFFFF]">
+        {/* Mobile background image fallback */}
         <div
-          className="absolute inset-0 lg:hidden bg-cover bg-center"
+          className="absolute inset-0 lg:hidden bg-cover bg-center pointer-events-none"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=60')`,
+            backgroundImage: `url('/images/hero-twilight-entrance.jpg')`,
           }}
         >
-          <div className="absolute inset-0" style={{ background: 'rgba(253,248,247,0.92)', backdropFilter: 'blur(12px)' }} />
+          <div className="absolute inset-0 bg-[#FFFFFF]/92 backdrop-blur-md" />
         </div>
 
-        {/* Login Card Content */}
-        <div className="relative w-full max-w-sm mx-auto">
-          {/* Logo / Wordmark */}
-          <div className="mb-8 flex items-center gap-3">
-            <Hotel className="w-8 h-8" style={{ color: '#B08D57' }} />
-            <span
-              className="text-2xl font-semibold tracking-tight"
-              style={{ fontFamily: "'Playfair Display', serif", color: '#1c1b1b' }}
-            >
-              {hotelName}
-            </span>
+        <div className="relative w-full max-w-md mx-auto">
+          <div className="mb-8 flex items-center gap-3.5">
+            <img
+              src="/logo.png"
+              alt={hotelName}
+              className="w-14 h-14 rounded-xl bg-white p-1 object-contain border border-[#3D4F24]/15"
+            />
+            <div>
+              <span className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#1F2912] block leading-tight tracking-tight">
+                {hotelName}
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5A634A]">
+                Staff &amp; Operations Portal
+              </span>
+            </div>
           </div>
 
-          {/* Headers */}
           <div className="mb-8">
-            <h1
-              className="text-2xl mb-1"
-              style={{ fontFamily: "'Playfair Display', serif", color: '#1c1b1b', lineHeight: '1.2', fontWeight: 500 }}
-            >
-              Hotel Operations Portal
+            <h1 className="font-serif-luxury text-3xl font-semibold text-[#1F2912] leading-tight">
+              Welcome Back
             </h1>
-            <p className="text-sm" style={{ color: '#4b463f' }}>Where hospitality meets precision.</p>
+            <p className="text-sm text-[#5A634A] mt-1.5">
+              Sign in with your staff email and password to manage hotel operations.
+            </p>
           </div>
 
-          {/* Error */}
           {error && (
-            <div
-              className="mb-6 px-4 py-3 text-xs text-center"
-              style={{
-                background: 'rgba(186,26,26,0.08)',
-                border: '1px solid rgba(186,26,26,0.15)',
-                color: '#ba1a1a',
-                borderRadius: '4px',
-              }}
-            >
+            <div className="mb-6 px-4 py-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm text-center">
               {error}
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email Field */}
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label
-                className="block mb-2 uppercase"
-                style={{
-                  fontSize: '12px',
-                  lineHeight: '16px',
-                  letterSpacing: '0.08em',
-                  fontWeight: 700,
-                  color: '#4b463f',
-                }}
-              >
+              <label className="block mb-2 text-xs uppercase tracking-[0.1em] font-bold text-[#3D4F24]">
                 Email Address
               </label>
               <input
@@ -140,67 +99,28 @@ export const LoginPage: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoFocus
-                className="w-full transition-colors duration-200"
-                style={{
-                  padding: '12px 0',
-                  border: 'none',
-                  borderBottom: '1px solid rgba(124,118,110,0.2)',
-                  background: 'transparent',
-                  fontSize: '16px',
-                  lineHeight: '24px',
-                  color: '#1c1b1b',
-                  outline: 'none',
-                  fontFamily: "'Manrope', sans-serif",
-                }}
-                placeholder="staff@hotel.com"
-                onFocus={(e) => (e.target.style.borderBottomColor = '#B08D57')}
-                onBlur={(e) => (e.target.style.borderBottomColor = 'rgba(124,118,110,0.2)')}
+                className="w-full px-4 py-3.5 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 text-base text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#3D4F24] transition-colors"
+                placeholder="admin@adama-hotel.com"
               />
             </div>
 
-            {/* Password Field */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label
-                  className="block uppercase"
-                  style={{
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    letterSpacing: '0.08em',
-                    fontWeight: 700,
-                    color: '#4b463f',
-                  }}
-                >
-                  Password
-                </label>
-              </div>
+              <label className="block mb-2 text-xs uppercase tracking-[0.1em] font-bold text-[#3D4F24]">
+                Password
+              </label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full transition-colors duration-200"
-                  style={{
-                    padding: '12px 40px 12px 0',
-                    border: 'none',
-                    borderBottom: '1px solid rgba(124,118,110,0.2)',
-                    background: 'transparent',
-                    fontSize: '16px',
-                    lineHeight: '24px',
-                    color: '#1c1b1b',
-                    outline: 'none',
-                    fontFamily: "'Manrope', sans-serif",
-                  }}
+                  className="w-full px-4 py-3.5 pr-12 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 text-base text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#3D4F24] transition-colors"
                   placeholder="••••••••"
-                  onFocus={(e) => (e.target.style.borderBottomColor = '#B08D57')}
-                  onBlur={(e) => (e.target.style.borderBottomColor = 'rgba(124,118,110,0.2)')}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 transition-colors"
-                  style={{ color: '#4b463f' }}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -208,53 +128,21 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Submit Button */}
-            <div className="pt-4">
+            <div className="pt-2">
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex justify-center items-center gap-2 transition-colors duration-200"
-                style={{
-                  padding: '16px',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  lineHeight: '16px',
-                  letterSpacing: '0.08em',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  color: '#1C1A17',
-                  background: isLoading ? 'rgba(176,141,87,0.6)' : '#B08D57',
-                  cursor: isLoading ? 'not-allowed' : 'pointer',
-                  fontFamily: "'Manrope', sans-serif",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isLoading) e.currentTarget.style.background = '#a07e4a';
-                }}
-                onMouseLeave={(e) => {
-                  if (!isLoading) e.currentTarget.style.background = '#B08D57';
-                }}
+                className="w-full py-4 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-60 text-[#FFFFFF] text-xs font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer"
               >
-                {isLoading ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    Authenticating...
-                  </span>
-                ) : (
-                  'Sign In to Operations'
-                )}
+                {isLoading ? 'Authenticating...' : 'Sign In to Operations'}
               </button>
             </div>
           </form>
 
-          {/* Footer */}
-          <div className="mt-8 pt-6 text-center" style={{ borderTop: '1px solid rgba(124,118,110,0.1)' }}>
-            <p className="flex items-center justify-center gap-2" style={{ fontSize: '14px', color: 'rgba(75,70,63,0.7)' }}>
-              <ShieldCheck className="w-4 h-4" style={{ color: 'rgba(176,141,87,0.6)' }} />
-              Secure hotel operations.
+          <div className="mt-8 pt-6 border-t border-[#E2E5DE] text-center">
+            <p className="flex items-center justify-center gap-2 text-sm text-[#5A634A]">
+              <ShieldCheck className="w-4 h-4 text-[#3D4F24]" />
+              <span>Secured RBAC Hotel Operations</span>
             </p>
           </div>
         </div>

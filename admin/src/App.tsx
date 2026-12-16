@@ -50,13 +50,13 @@ import { apiRequest, getAuthToken } from './lib/api';
 import { getSocket, connectSocket } from './lib/socket';
 
 const DEFAULT_THEME: ThemeConfig = {
-  primaryColor: '#D4AF37',
-  backgroundColor: '#F8FAFC',
-  primaryFont: 'Inter (Default)',
+  primaryColor: '#3D4F24',
+  backgroundColor: '#F4F5F2',
+  primaryFont: 'Plus Jakarta Sans',
   guestMenuLogo: '',
   layoutTemplate: 'luxury-cards',
-  restaurantName: '',
-  tagline: 'Digital Guest Menu',
+  restaurantName: 'Melka Adama Hotel',
+  tagline: 'Award-Winning 3-Star Hospitality',
 };
 
 const DEFAULT_OPERATING_HOURS: HotelProfileConfig['operatingHours'] = [
@@ -318,7 +318,7 @@ function mapServiceRequestToNotification(req: any, timeOverride?: string): Notif
     id: `n-sr-${req?.id || Date.now()}`,
     serviceRequestId: req?.id,
     title: isContact
-      ? `${inquiry.subject || 'Contact Message'} • ${inquiry.name}`
+      ? `${inquiry.subject || 'Contact Message'} — ${inquiry.name}`
       : `New ${serviceLabel}`,
     description: isContact
       ? inquiry.message || fallbackMessage
@@ -725,7 +725,7 @@ function AppInner() {
         {
           id: `n-bk-${Date.now()}`,
           title: `Reservation: ${mapped.guestName}`,
-          description: `${mapped.roomType} • ${mapped.status}`,
+          description: `${mapped.roomType} — ${mapped.status}`,
           time: 'Just now',
           type: 'system' as const,
           source: 'system' as const,
@@ -1480,8 +1480,9 @@ function AppInner() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#121417] flex items-center justify-center text-slate-400 text-sm">
-        Loading workspace...
+      <div className="min-h-screen bg-[#F4F5F2] flex flex-col items-center justify-center gap-3 text-[#3D4F24] text-sm font-semibold">
+        <img src="/logo.png" alt="Melka Adama Hotel" className="w-16 h-16 rounded-2xl bg-white p-1.5 object-contain shadow-md border border-[#E2E5DE]" />
+        <span>Loading Melka Adama Operations...</span>
       </div>
     );
   }
@@ -1491,7 +1492,7 @@ function AppInner() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#121417] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F4F5F2] text-[#1F2912] font-['Plus_Jakarta_Sans',sans-serif]">
       {/* Desktop & Collapsible Sidebar */}
       <div className="hidden lg:block">
         <Sidebar
@@ -1507,8 +1508,8 @@ function AppInner() {
 
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-64 h-full bg-[#111317]">
+        <div className="fixed inset-0 z-50 flex lg:hidden bg-[#1F2912]/60 backdrop-blur-sm animate-fadeIn">
+          <div className="w-64 h-full bg-[#1F2912]">
             <Sidebar
               activeScreen={activeScreen}
               onSelectScreen={(s) => {
@@ -1612,7 +1613,7 @@ function AppInner() {
             <QrCodeScreen
               tables={tables}
               locations={locations}
-              hotelName={hotelProfile.hotelName || 'Hotel'}
+              hotelName={hotelProfile.hotelName || 'Melka Adama Hotel'}
               menuBaseUrl={hotelProfile.menuBaseUrl}
               onOpenSettings={() => setActiveScreen('settings')}
               onAddTable={handleAddTable}

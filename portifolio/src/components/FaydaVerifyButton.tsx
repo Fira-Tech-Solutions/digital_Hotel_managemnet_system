@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ShieldCheck, Sparkles, CheckCircle2, Info, Loader2 } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import {
   authorizeFayda,
   getFaydaSession,
@@ -138,13 +138,13 @@ export function FaydaVerifyButton({
     return (
       <div className="p-4 bg-emerald-500/10 border border-emerald-400/30 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
           <div className="text-xs">
-            <p className="font-semibold text-emerald-300 uppercase tracking-wider">
+            <p className="font-semibold text-emerald-700 uppercase tracking-wider">
               Verified via VeriFayda 2.0
             </p>
             <p className="text-ivory/70">
-              Ethiopian National ID KYC verified{mask ? ` • FAN ${mask}` : ''}. Fields auto-populated cleanly.
+              Ethiopian National ID KYC verified{mask ? ` (FAN ${mask})` : ''}. Fields auto-populated.
             </p>
           </div>
         </div>
@@ -159,12 +159,12 @@ export function FaydaVerifyButton({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-gold/15 border border-gold/30 text-gold text-[10px] font-semibold uppercase tracking-widest">
-              <Sparkles className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#3D4F24]/10 border border-[#3D4F24]/25 text-[#3D4F24] text-[10px] font-semibold uppercase tracking-wider">
+              <ShieldCheck className="w-3 h-3" />
               VeriFayda 2.0 Digital ID
             </span>
             {!faydaStatus?.enabled && (
-              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300/90">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-700">
                 Coming Soon
               </span>
             )}
@@ -192,15 +192,15 @@ export function FaydaVerifyButton({
       {showComingSoon && (
         <div
           role="status"
-          className="p-3.5 bg-amber-500/10 border border-amber-400/35 text-amber-100 text-xs flex items-start gap-2.5 leading-relaxed"
+          className="p-3.5 bg-amber-500/10 border border-amber-400/35 text-amber-900 text-xs flex items-start gap-2.5 leading-relaxed"
         >
-          <Info className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <span>{comingSoonText}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3 bg-red-500/10 border border-red-400/30 text-red-200 text-xs">
+        <div className="p-3 bg-red-500/10 border border-red-400/30 text-red-700 text-xs">
           {errorMsg}
         </div>
       )}

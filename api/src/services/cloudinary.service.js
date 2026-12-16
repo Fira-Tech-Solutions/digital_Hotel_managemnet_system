@@ -25,7 +25,11 @@ function configureCloudinary() {
 }
 
 function sanitizeFolder(subFolder = 'general') {
-  const root = (process.env.CLOUDINARY_UPLOAD_FOLDER || 'adama-hotel')
+  const root = (
+    process.env.CLOUDINARY_FOLDER ||
+    process.env.CLOUDINARY_UPLOAD_FOLDER ||
+    'hms/melka-adama'
+  )
     .trim()
     .replace(/[^a-zA-Z0-9/_-]/g, '')
     .replace(/^\/+|\/+$/g, '');

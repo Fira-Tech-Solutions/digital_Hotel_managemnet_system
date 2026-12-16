@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ShoppingBag, ArrowRight, Clock } from 'lucide-react';
+import { ShoppingBag, Clock } from 'lucide-react';
 import { Header } from './components/Header';
 import { BottomNav, TabType } from './components/BottomNav';
 import { LandingView } from './components/LandingView';
@@ -193,19 +193,19 @@ function buildTimelineFromApi(order: {
 
   const subtitleForStep = (step: OrderStatusStep): string => {
     switch (step) {
-      case 'received': return 'Order submitted to kitchen';
-      case 'accepted': return 'Sourcing ingredients & prep';
-      case 'preparing': return 'Binchotan charcoal searing';
-      case 'ready': return 'Table delivery by head waiter';
+      case 'received': return 'Ticket received at Melka Adama Kitchen/Bar';
+      case 'accepted': return 'Confirmed by our Kitchen & Bar team';
+      case 'preparing': return 'Preparing in Kitchen / Bar';
+      case 'ready': return 'Ready for table or room delivery';
       default: return '';
     }
   };
 
   return steps.map((step, idx) => ({
     step,
-    title: step === 'received' ? 'Received' :
-           step === 'accepted' ? 'Accepted by Chef' :
-           step === 'preparing' ? 'Preparing' : 'Ready to Serve',
+    title: step === 'received' ? 'Order Received' :
+           step === 'accepted' ? 'Accepted by Kitchen' :
+           step === 'preparing' ? 'Preparing in Kitchen/Bar' : 'Ready / Served',
     subtitle: subtitleForStep(step),
     time: idx <= currentIdx ? timeForStep(step) : undefined,
     completed: idx < currentIdx,
@@ -447,7 +447,7 @@ export default function App() {
             zone: d.zone ?? null,
             area: d.area ?? null,
             capacity: d.capacity ?? null,
-            hotelName: d.hotel?.name || 'Adama Hotel',
+            hotelName: d.hotel?.name || 'Melka Adama Hotel',
           };
           setScannedLocation(resolved);
           try {
@@ -804,9 +804,9 @@ export default function App() {
       if (!hasMatch) return false;
     }
     if (hasScannedQr) {
-      if (priceSort === 'under50' && dish.price >= 50) return false;
-      if (priceSort === 'under100' && (dish.price < 50 || dish.price > 100)) return false;
-      if (priceSort === 'high' && dish.price < 100) return false;
+      if (priceSort === 'under50' && dish.price >= 350) return false;
+      if (priceSort === 'under100' && (dish.price < 350 || dish.price > 600)) return false;
+      if (priceSort === 'high' && dish.price < 600) return false;
     }
     return true;
   });
@@ -823,8 +823,8 @@ export default function App() {
   };
 
   return (
-    <div className="h-[100dvh] w-full bg-[#090807] text-[#eae5db] flex justify-center overflow-hidden overscroll-none selection:bg-[#d4af37]/30 selection:text-[#f7e096]">
-      <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-[#0e0d0b] relative flex flex-col shadow-2xl overflow-hidden border-x border-[#1c1813] md:border-x-0">
+    <div className="h-[100dvh] w-full bg-white text-[#1F2912] flex justify-center overflow-hidden overscroll-none selection:bg-[#3D4F24]/15 selection:text-[#1F2912]">
+      <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-white relative flex flex-col overflow-hidden border-x border-[#E2E5DE] md:border-x-0">
         <Header
           currentTab={paymentCallbackTxRef ? 'orders' : currentTab}
           onSelectTab={(tab) => {
@@ -855,19 +855,19 @@ export default function App() {
               transition={{ type: 'spring', stiffness: 380, damping: 26 }}
               className="fixed top-20 left-0 right-0 z-40 max-w-md mx-auto md:left-auto md:right-6 md:top-24 md:mx-0 md:w-96 px-4 pointer-events-none"
             >
-              <div className="pointer-events-auto p-3 rounded-2xl bg-[#17130f]/95 backdrop-blur-md border border-[#e5be52]/60 shadow-[0_12px_32px_rgba(0,0,0,0.75)] flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-[#e5be52] shrink-0 relative">
+              <div className="pointer-events-auto p-3 rounded-2xl bg-[#1F2912]/95 backdrop-blur-md border border-[#E59A1C]/60 shadow-2xl flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#3D4F24] border border-[#E59A1C]/50 flex items-center justify-center text-[#F6CE55] shrink-0 relative">
                   <ShoppingBag className="w-4 h-4" />
-                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 text-[#0e0d0b] flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#E59A1C] text-[#1F2912] flex items-center justify-center">
                     <Clock className="w-2.5 h-2.5 stroke-[2.5]" />
                   </span>
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-[#f7eedc] truncate">
+                  <p className="text-xs font-bold text-[#FFFFFF] truncate">
                     {addedToast.quantity}x {addedToast.dishName} added to Cart
                   </p>
-                  <p className="text-[11px] text-amber-300/90 mt-0.5 leading-tight">
+                  <p className="text-[11px] text-[#F6CE55] mt-0.5 leading-tight">
                     Not sent yet — open Cart to submit order
                   </p>
                 </div>
@@ -877,10 +877,9 @@ export default function App() {
                     setAddedToast(null);
                     setCurrentTab('cart');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-[#e5be52] hover:bg-[#f3cc5e] active:scale-95 text-[#0e0d0b] text-[11px] font-bold flex items-center gap-1 shrink-0 transition-all shadow-sm"
+                  className="px-3 py-1.5 rounded-xl bg-[#E59A1C] hover:bg-white text-[#1F2912] text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors shadow-sm cursor-pointer"
                 >
                   <span>Cart</span>
-                  <ArrowRight className="w-3 h-3 stroke-[2.5]" />
                 </button>
               </div>
             </motion.div>

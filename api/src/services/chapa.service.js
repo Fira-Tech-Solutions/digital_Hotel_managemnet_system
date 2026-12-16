@@ -105,10 +105,10 @@ async function initializePayment({
 
   let amount = 0;
   let currency = 'ETB';
-  let hotelName = 'Adama Hotel';
-  let description = 'Adama Hotel Payment';
+  let hotelName = 'Melka Adama Hotel';
+  let description = 'Melka Adama Hotel Payment';
   let defaultName = 'Hotel Guest';
-  let defaultEmail = 'adama.hotel.guest@gmail.com';
+  let defaultEmail = 'melkaadama2@gmail.com';
   let returnPath = '/payment/callback';
 
   if (orderType === 'DINING_ORDER') {
@@ -136,7 +136,7 @@ async function initializePayment({
 
     amount = remainingBalance;
     currency = 'ETB';
-    hotelName = sanitizeCustomizationText(order.hotel?.name || 'Adama Hotel', 16) || 'Adama Dining';
+    hotelName = sanitizeCustomizationText(order.hotel?.name || 'Melka Adama Hotel', 16) || 'Melka Dining';
     const tableLabel = order.table?.number ? `Table ${order.table.number}` : 'Dining';
     description = sanitizeCustomizationText(
       `${tableLabel} dining order ${order.items.length} items ETB`,
@@ -168,7 +168,7 @@ async function initializePayment({
 
     amount = remainingBalance;
     currency = booking.currency || 'ETB';
-    hotelName = sanitizeCustomizationText(booking.hotel?.name || 'Adama Hotel', 16) || 'Adama Stay';
+    hotelName = sanitizeCustomizationText(booking.hotel?.name || 'Melka Adama Hotel', 16) || 'Melka Stay';
     description = sanitizeCustomizationText(
       `Booking ${booking.confirmationCode} ${booking.roomType?.name || 'Stay'}`,
       50

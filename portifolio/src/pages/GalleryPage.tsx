@@ -18,9 +18,9 @@ export default function GalleryPage() {
         list.push(item);
       }
     }
-    // Include ambiance photos from non-DB spaces (Pool/Wellness/Events) if complementary
+    // Include verified ambiance photos (Health Club & Spa / Events / Property)
     for (const item of galleryImages) {
-      if (['Wellness', 'Pool', 'Events'].includes(item.category) && !seen.has(item.src)) {
+      if (['Health Club & Spa', 'Events', 'Property'].includes(item.category) && !seen.has(item.src)) {
         seen.add(item.src);
         list.push(item);
       }
@@ -76,17 +76,17 @@ export default function GalleryPage() {
   }, [lightbox, showPrev, showNext]);
 
   return (
-    <div>
+    <div className="bg-[#FFFFFF] text-[#1F2912]">
       <PageHero
         eyebrow="Gallery"
         title="Visual Journey"
-        subtitle={`Glimpses of the ${hotel?.name || 'Adama Hotel'} experience.`}
+        subtitle={`Glimpses of ${hotel?.name || 'Melka Adama Hotel'} — rooms, dining, Health Club & Spa, and conference halls.`}
         image={combinedGallery[0]?.src || 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&q=80'}
       />
-      <section className="py-24 sm:py-32 px-6">
+      <section className="py-20 sm:py-28 px-6">
         <div className="max-w-7xl mx-auto">
           {/* Filters */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
+          <div className="flex flex-wrap justify-center gap-2.5 mb-12">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -94,10 +94,10 @@ export default function GalleryPage() {
                   setActiveCategory(cat);
                   setLightbox(null);
                 }}
-                className={`px-5 py-2 text-[10px] font-semibold tracking-[0.15em] uppercase transition-all duration-300 border ${
+                className={`px-5 py-2 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 border cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-gold text-primary border-gold'
-                    : 'border-white/10 text-ivory/50 hover:text-ivory hover:border-white/30'
+                    ? 'bg-[#3D4F24] text-[#FFFFFF] border-[#3D4F24] shadow-sm'
+                    : 'bg-white border-[#3D4F24]/20 text-[#3D4F24] hover:border-[#3D4F24]/50'
                 }`}
               >
                 {cat}
@@ -111,15 +111,15 @@ export default function GalleryPage() {
               <button
                 key={`${img.src}-${i}`}
                 onClick={() => setLightbox(i)}
-                className="relative overflow-hidden group mb-3 sm:mb-4 break-inside-avoid cursor-pointer w-full block"
+                className="relative rounded-2xl overflow-hidden group mb-3 sm:mb-4 break-inside-avoid cursor-pointer w-full block border border-[#3D4F24]/15 shadow-xs"
               >
                 <img
                   src={img.src}
                   alt={img.alt}
-                  className="w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300" />
+                <div className="absolute inset-0 bg-[#1F2912]/0 group-hover:bg-[#1F2912]/25 transition-colors duration-300" />
               </button>
             ))}
           </div>
@@ -129,7 +129,7 @@ export default function GalleryPage() {
       {/* Lightbox */}
       {lightbox !== null && filtered[lightbox] && (
         <div
-          className="fixed inset-0 z-[200] bg-primary/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-12 animate-fadeIn select-none"
+          className="fixed inset-0 z-[200] bg-[#1F2912]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-12 animate-fadeIn select-none"
           onClick={() => setLightbox(null)}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -151,7 +151,7 @@ export default function GalleryPage() {
               e.stopPropagation();
               setLightbox(null);
             }}
-            className="absolute top-5 right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full border border-white/15 bg-primary/60 text-ivory/70 hover:text-ivory hover:border-gold/50 transition-colors cursor-pointer"
+            className="absolute top-5 right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full border border-white/20 bg-[#1F2912]/70 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
             aria-label="Close lightbox"
           >
             <X className="w-5 h-5" />
@@ -164,7 +164,7 @@ export default function GalleryPage() {
                 e.stopPropagation();
                 showPrev();
               }}
-              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/15 bg-primary/70 text-ivory/80 hover:text-gold hover:border-gold/50 transition-colors cursor-pointer"
+              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/20 bg-[#1F2912]/70 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
               aria-label="Previous image"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -174,7 +174,7 @@ export default function GalleryPage() {
           <img
             src={filtered[lightbox].src}
             alt={filtered[lightbox].alt}
-            className="max-w-full max-h-[82vh] object-contain"
+            className="max-w-full max-h-[82vh] rounded-2xl object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
 
@@ -185,20 +185,18 @@ export default function GalleryPage() {
                 e.stopPropagation();
                 showNext();
               }}
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/15 bg-primary/70 text-ivory/80 hover:text-gold hover:border-gold/50 transition-colors cursor-pointer"
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-white/20 bg-[#1F2912]/70 text-[#FFFFFF] hover:text-white transition-colors cursor-pointer"
               aria-label="Next image"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
           )}
 
-          <div
-            className="absolute bottom-5 inset-x-6 flex flex-col items-center gap-1 text-center pointer-events-none"
-          >
-            <p className="text-ivory/70 text-xs tracking-wider uppercase">
+          <div className="absolute bottom-5 inset-x-6 flex flex-col items-center gap-1 text-center pointer-events-none">
+            <p className="text-[#FFFFFF]/85 text-xs tracking-wider uppercase">
               {filtered[lightbox].alt}
             </p>
-            <p className="text-gold/80 text-[11px] tracking-[0.2em] uppercase tabular-nums">
+            <p className="text-[#F6CE55] text-[11px] tracking-[0.2em] uppercase tabular-nums">
               {lightbox + 1} / {filtered.length}
             </p>
           </div>

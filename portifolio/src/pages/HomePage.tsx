@@ -1,338 +1,507 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Phone, Star, ChevronRight } from 'lucide-react';
-import ScrollRevealHero from '../components/ScrollRevealHero';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Star,
+  Eye,
+  CheckCircle2,
+  Clock,
+  X,
+  Loader2,
+  AlertCircle,
+  ExternalLink,
+} from 'lucide-react';
+import { HomeOpeningCurtain } from '../components/HomeOpeningCurtain';
+import { HeroCarousel } from '../components/HeroCarousel';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { Button } from '../components/ui/Button';
-import { wellnessServices, experiences, events, testimonials, galleryImages } from '../data/siteData';
+import { RoomDetailModal } from '../components/RoomDetailModal';
+import {
+  hotel as staticHotel,
+  wellnessServices,
+  events,
+  services as guestConvenienceGroups,
+  testimonials,
+  galleryImages,
+} from '../data/siteData';
 import { useHotel } from '../context/HotelContext';
-import { formatETB } from '../lib/api';
+import {
+  formatETB,
+  formatBookingMoney,
+  createPublicInquiry,
+  PublicRoomType,
+} from '../lib/api';
 
-const FALLBACK_ROOM_IMG = 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800&q=80';
+const FALLBACK_ROOM_IMG =
+  'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800&q=80';
 
 export default function HomePage() {
-  const { hotel, rooms, menuCategories, galleryPhotos } = useHotel();
+  const navigate = useNavigate();
+  const { hotel, rooms, menuCategories, venues, menuAppUrl, galleryPhotos, loading } = useHotel();
 
-  const hotelName = hotel?.name || 'Adama Hotel';
+  const [detailRoom, setDetailRoom] = useState<PublicRoomType | null>(null);
+
+  // Direct inquiry modal state for Health Club & Spa or Conference/Wedding Hall packages
+  const [inquiryModal, setInquiryModal] = useState<{
+    open: boolean;
+    mode: 'SPA' | 'EVENT';
+    title: string;
+    subject: string;
+  } | null>(null);
+  const [inqName, setInqName] = useState('');
+  const [inqEmail, setInqEmail] = useState('');
+  const [inqPhone, setInqPhone] = useState('');
+  const [inqMessage, setInqMessage] = useState('');
+  const [inqSubmitting, setInqSubmitting] = useState(false);
+  const [inqSuccess, setInqSuccess] = useState<string | null>(null);
+  const [inqError, setInqError] = useState<string | null>(null);
+
+  const hotelName = hotel?.name || staticHotel.name;
+  const totalRoomInventory = rooms.reduce((s, r) => s + (r.totalRoomsCount || 0), 0) || 56;
   const featuredRooms = rooms.slice(0, 3);
-  const featuredDishes = menuCategories.flatMap((c) => c.items).slice(0, 3);
-  const featuredExperiences = experiences.slice(0, 3);
+  const featuredDishes = menuCategories.flatMap((c) => c.items).slice(0, 4);
+  const eventVenues = venues.filter((v) =>
+    ['CONFERENCE_HALL', 'EVENT_AREA', 'TERRACE'].includes(v.type)
+  );
 
   const previewGallery =
     galleryPhotos.length >= 4
       ? galleryPhotos.slice(0, 8)
       : [...galleryPhotos, ...galleryImages].slice(0, 8);
 
+  const openFacilityInquiry = (mode: 'SPA' | 'EVENT', title: string, subject: string) => {
+    setInqSuccess(null);
+    setInqError(null);
+    setInquiryModal({ open: true, mode, title, subject });
+  };
+
+  const handleFacilityInquirySubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!inquiryModal) return;
+    setInqSubmitting(true);
+    setInqError(null);
+    setInqSuccess(null);
+    try {
+      await createPublicInquiry({
+        name: inqName.trim(),
+        email: inqEmail.trim(),
+        phone: inqPhone.trim() || undefined,
+        subject: inquiryModal.subject,
+        message: inqMessage.trim(),
+        serviceType: inquiryModal.mode === 'SPA' ? 'SPA' : 'CONCIERGE',
+        source: inquiryModal.mode === 'SPA' ? 'HOME_WELLNESS_MODAL' : 'HOME_EVENTS_MODAL',
+      });
+      setInqSuccess(
+        'Your request has been sent directly to our Melka Adama Front Desk and event coordinator team.'
+      );
+      setInqName('');
+      setInqEmail('');
+      setInqPhone('');
+      setInqMessage('');
+    } catch (err: any) {
+      setInqError(err?.message || 'Unable to submit request. Please try again.');
+    } finally {
+      setInqSubmitting(false);
+    }
+  };
+
   return (
-    <div>
-      {/* Hero */}
-      <ScrollRevealHero
-        framePath="/hero_frames"
-        framePrefix="ezgif-frame-"
-        frameCount={176}
-        framePadding={3}
-        frameExt="jpg"
-        scrollHeight={450}
-        overlays={[
-          { text: hotelName.toUpperCase(), range: [0, 0.22], position: 'center', style: 'headline', instant: true },
-          { text: 'An estate at the edge of the Rift Valley', range: [0, 0.22], position: 'lower-subline', style: 'subline', instant: true },
+    <div className="bg-white text-[#1F2912]">
+      <HomeOpeningCurtain />
 
-          { text: 'Nestled among ancient acacia trees', range: [0.18, 0.38], position: 'mid-left', style: 'subline' },
-          { text: 'Where the land meets the sky', range: [0.22, 0.42], position: 'bottom-right', style: 'eyebrow' },
+      {/* Full-Bleed Horizontal Parallax Carousel with Docked Availability Bar */}
+      <HeroCarousel />
 
-          { text: `${rooms.reduce((s, r) => s + (r.totalRoomsCount || 0), 0) || 12} Rooms & Suites of Distinction`, range: [0.35, 0.55], position: 'mid-right', style: 'subline' },
-          { text: 'Handcrafted interiors, panoramic views', range: [0.38, 0.58], position: 'top-left', style: 'eyebrow' },
-
-          { text: 'Farm-to-Table Dining', range: [0.5, 0.68], position: 'mid-left', style: 'subline' },
-          { text: 'Authentic Ethiopian & International Cuisine', range: [0.52, 0.7], position: 'bottom-right', style: 'eyebrow' },
-
-          { text: 'The Rift Valley Wellness Sanctuary', range: [0.62, 0.8], position: 'mid-right', style: 'subline' },
-          { text: 'Restore · Rejuvenate · Renew', range: [0.65, 0.82], position: 'top-left', style: 'eyebrow' },
-
-          { text: 'Your Story Begins Here', range: [0.78, 0.95], position: 'center', style: 'headline' },
-          { text: 'Book Your Stay', range: [0.82, 0.95], position: 'lower-button', style: 'button' },
-        ]}
-      />
-
-      {/* Hotel Introduction */}
-      <section className="py-24 sm:py-32 px-6">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 md:gap-20 items-center">
-          <div className="relative aspect-[4/5] overflow-hidden">
-            <img
-              src={hotel?.logoUrl || featuredRooms[0]?.images?.[0] || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80'}
-              alt={`${hotelName} exterior`}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" />
+      {/* 1. Asymmetric Editorial Introduction */}
+      <section className="py-20 sm:py-28 px-6 bg-white">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-6">
+            <div className="relative aspect-[4/3] lg:aspect-[5/6] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+              <img
+                src="/images/hero/hero-twilight-entrance.jpg"
+                alt={`${hotelName} exterior at twilight`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
           </div>
-          <div>
-            <p className="text-gold text-[10px] sm:text-xs font-semibold tracking-[0.3em] uppercase mb-4">
-              The Art of Hospitality
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-tight mb-6">
-              A Place Designed for Extraordinary Stays
+
+          <div className="lg:col-span-6 space-y-6">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#1F2912] leading-tight">
+              Three-Star Hospitality Opposite Aba Gadaa Conference Center
             </h2>
-            <div className="w-16 h-[1px] bg-gold/30 mb-6" />
-            <p className="text-ivory/50 text-sm sm:text-base font-light leading-relaxed mb-4">
-              {hotel?.description ||
-                'A sanctuary of refined elegance offering luxury suites, curated culinary journeys, and attentive hospitality.'}
+            <p className="text-[#5A634A] text-sm sm:text-base leading-relaxed">
+              {hotel?.description || staticHotel.description}
             </p>
-            <p className="text-ivory/50 text-sm sm:text-base font-light leading-relaxed mb-8">
-              Every detail has been considered, every comfort anticipated. From instant room reservations to table-side digital dining, our team ensures your stay transcends the ordinary.
-            </p>
-            <Button variant="secondary" href="/about">
-              Discover Our Story <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
+
+            {/* Hairline architectural property specifications */}
+            <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+              <div className="py-3.5 flex items-center justify-between text-sm">
+                <span className="text-[#5A634A]">Recognition</span>
+                <span className="font-semibold text-[#1F2912]">Oromia Tourism Commission 3-Star Award</span>
+              </div>
+              <div className="py-3.5 flex items-center justify-between text-sm">
+                <span className="text-[#5A634A]">Guest Accommodation</span>
+                <span className="font-semibold text-[#1F2912] tabular-nums">{totalRoomInventory} Rooms and Suites</span>
+              </div>
+              <div className="py-3.5 flex items-center justify-between text-sm">
+                <span className="text-[#5A634A]">Check-In and Check-Out</span>
+                <span className="font-semibold text-[#1F2912] tabular-nums">14:00 Arrival | 11:00 Departure</span>
+              </div>
+              <div className="py-3.5 flex items-center justify-between text-sm">
+                <span className="text-[#5A634A]">Guest Reception</span>
+                <span className="font-semibold text-[#1F2912]">24-Hour Front Desk and Free Secure Parking</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button variant="primary" href="/booking">
+                Book Your Stay
+              </Button>
+              <Button variant="secondary" href="/about">
+                Property Overview
+              </Button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Rooms & Suites (from API) */}
-      <section className="py-24 sm:py-32 px-6 bg-surface/50">
+      {/* 2. Rooms & Suites Showcase */}
+      <section className="py-20 sm:py-28 px-6 bg-[#F4F5F2] border-y border-[#E2E5DE]">
         <div className="max-w-7xl mx-auto">
           <SectionHeader
-            eyebrow="Accommodation"
             title="Rooms & Suites"
-            subtitle="Live room availability and rates directly from our reservations desk."
+            subtitle="Live room inventory across Standard Single/Double Rooms, Deluxe Mountain-View Rooms, and Executive Suites with dual ETB and USD rates."
           />
-          <div className="grid md:grid-cols-3 gap-8">
-            {featuredRooms.map((room) => (
-              <Link key={room.id} to={`/rooms/${room.id}`} className="group">
-                <div className="relative aspect-[3/4] overflow-hidden mb-5">
-                  <img
-                    src={room.images?.[0] || FALLBACK_ROOM_IMG}
-                    alt={room.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                    <span className="text-[10px] text-gold font-semibold tracking-[0.2em] uppercase">
-                      {room.name.toLowerCase().includes('suite') ? 'Suite' : 'Room'}
-                    </span>
-                    <span className="text-[10px] text-emerald-300 font-medium">
-                      {room.availableRoomsCount} ready
-                    </span>
-                  </div>
-                </div>
-                <h3 className="font-display text-xl sm:text-2xl text-ivory font-semibold mb-2 group-hover:text-gold transition-colors">
-                  {room.name}
-                </h3>
-                <p className="text-ivory/40 text-xs mb-3">
-                  {room.bedType || 'King'} · {room.maxCapacity} Guests
-                  {room.sizeSqm ? ` · ${room.sizeSqm} m²` : ''}
-                </p>
-                <p className="text-ivory/50 text-sm font-light leading-relaxed mb-4 line-clamp-2">
-                  {room.description}
-                </p>
-                <div className="flex items-center justify-between">
-                  <span className="text-gold font-display text-lg">
-                    From {formatETB(room.basePrice)}
-                    <span className="text-ivory/30 text-xs font-sans">/night</span>
-                  </span>
-                  <span className="text-[10px] text-ivory/40 tracking-[0.15em] uppercase flex items-center gap-1 group-hover:text-gold transition-colors">
-                    Explore <ChevronRight className="w-3 h-3" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button variant="secondary" href="/rooms">
-              View All Rooms
-            </Button>
-          </div>
-        </div>
-      </section>
 
-      {/* Dining Highlights (from Live Menu API) */}
-      <section className="py-24 sm:py-32 px-6">
-        <div className="max-w-7xl mx-auto">
-          <SectionHeader
-            eyebrow="Culinary"
-            title="The Dining Experience"
-            subtitle="Signature dishes crafted daily in our kitchen and synced live."
-          />
-          <div className="grid md:grid-cols-3 gap-8">
-            {featuredDishes.map((dish) => (
-              <Link key={dish.id} to="/dining#live-menu" className="group">
-                <div className="relative aspect-[4/3] overflow-hidden mb-5">
-                  <img
-                    src={dish.imageUrl || 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80'}
-                    alt={dish.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-primary/60 backdrop-blur-sm text-[10px] text-gold font-semibold tracking-[0.15em] uppercase">
-                      {dish.isChefSpecial ? "Chef's Special" : 'Kitchen Selection'}
-                    </span>
+          {loading && rooms.length === 0 ? (
+            <div className="grid md:grid-cols-3 gap-8">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="rounded-2xl bg-white border border-[#E2E5DE] overflow-hidden">
+                  <div className="aspect-[4/3] bg-[#E2E5DE]/60" />
+                  <div className="p-6 space-y-3">
+                    <div className="h-5 bg-[#E2E5DE]/60 rounded w-2/3" />
+                    <div className="h-4 bg-[#E2E5DE]/40 rounded w-1/2" />
                   </div>
-                </div>
-                <div className="flex items-baseline justify-between gap-2 mb-2">
-                  <h3 className="font-display text-xl sm:text-2xl text-ivory font-semibold group-hover:text-gold transition-colors">
-                    {dish.name}
-                  </h3>
-                  <span className="text-gold font-mono text-sm shrink-0">
-                    {formatETB(dish.price)}
-                  </span>
-                </div>
-                <p className="text-ivory/50 text-sm font-light leading-relaxed line-clamp-2">
-                  {dish.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button variant="secondary" href="/dining#live-menu">
-              Explore Full Menu
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Wellness */}
-      <section className="py-24 sm:py-32 px-6 bg-surface/50">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 md:gap-20 items-center">
-          <div className="order-2 md:order-1">
-            <p className="text-gold text-[10px] sm:text-xs font-semibold tracking-[0.3em] uppercase mb-4">
-              Wellness &amp; Spa
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-tight mb-6">
-              Restore. Rebalance. Renew.
-            </h2>
-            <div className="w-16 h-[1px] bg-gold/30 mb-6" />
-            <p className="text-ivory/50 text-sm sm:text-base font-light leading-relaxed mb-6">
-              Our wellness sanctuary offers a comprehensive range of treatments designed to nurture body and soul.
-            </p>
-            <div className="space-y-3 mb-8">
-              {wellnessServices[0].services.slice(0, 3).map((service) => (
-                <div key={service.name} className="flex items-center justify-between py-3 border-b border-white/5">
-                  <div>
-                    <p className="text-ivory text-sm font-medium">{service.name}</p>
-                    <p className="text-ivory/30 text-xs">{service.duration}</p>
-                  </div>
-                  <span className="text-gold text-sm">{service.price > 0 ? formatETB(service.price) : 'Complimentary'}</span>
                 </div>
               ))}
             </div>
-            <Button variant="secondary" href="/wellness">
-              Discover Wellness
-            </Button>
-          </div>
-          <div className="order-1 md:order-2 relative aspect-[3/4] overflow-hidden">
-            <img
-              src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80"
-              alt="Spa treatment"
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" />
-          </div>
-        </div>
-      </section>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8">
+              {featuredRooms.map((room) => (
+                <div
+                  key={room.id}
+                  className="group rounded-2xl bg-white border border-[#E2E5DE] hover:border-[#3D4F24]/50 transition-colors overflow-hidden flex flex-col h-full"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#1F2912]">
+                    <img
+                      src={room.images?.[0] || FALLBACK_ROOM_IMG}
+                      alt={room.name}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                    <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded-md bg-[#1F2912]/85 text-[11px] text-white font-semibold tabular-nums">
+                        {room.availableRoomsCount} of {room.totalRoomsCount} ready
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDetailRoom(room)}
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#1F2912] hover:bg-[#3D4F24] hover:text-white text-[11px] font-semibold shadow-sm transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Quick View
+                    </button>
+                  </div>
 
-      {/* Experiences */}
-      <section className="py-24 sm:py-32 px-6">
-        <div className="max-w-7xl mx-auto">
-          <SectionHeader
-            eyebrow="Curated"
-            title="Experiences"
-            subtitle="Bespoke moments crafted to create lasting memories."
-          />
-          <div className="grid md:grid-cols-3 gap-8">
-            {featuredExperiences.map((exp) => (
-              <Link key={exp.id} to={`/experiences/${exp.id}`} className="group">
-                <div className="relative aspect-[4/3] overflow-hidden mb-5">
-                  <img
-                    src={exp.image}
-                    alt={exp.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-primary/60 backdrop-blur-sm text-[10px] text-gold font-semibold tracking-[0.15em] uppercase">
-                      {exp.category}
-                    </span>
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display text-xl sm:text-2xl text-[#1F2912] font-semibold mb-1.5">
+                        {room.name}
+                      </h3>
+                      <p className="text-[#5A634A] text-xs font-medium mb-3 tabular-nums">
+                        {room.bedType || 'King'} | Up to {room.maxCapacity} Guests
+                        {room.sizeSqm ? ` | ${room.sizeSqm} m²` : ''}
+                      </p>
+                      <p className="text-[#5A634A] text-sm leading-relaxed mb-4 line-clamp-2">
+                        {room.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-[#E2E5DE] flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[#3D4F24] font-display text-lg font-bold block leading-tight tabular-nums">
+                          {formatETB(room.basePrice)}
+                          <span className="text-[#5A634A] text-xs font-sans font-normal">/night</span>
+                        </span>
+                        {room.usdBasePrice && (
+                          <span className="text-[11px] text-[#5D7430] font-medium tabular-nums">
+                            International: {formatBookingMoney(room.usdBasePrice, 'USD')}
+                          </span>
+                        )}
+                      </div>
+                      <Link
+                        to={`/booking?roomTypeId=${encodeURIComponent(room.id)}`}
+                        className="inline-flex items-center px-4 py-2 rounded-lg bg-[#3D4F24] text-white hover:bg-[#5D7430] text-xs font-semibold uppercase tracking-wider transition-colors"
+                      >
+                        Reserve
+                      </Link>
+                    </div>
                   </div>
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl text-ivory font-semibold mb-2 group-hover:text-gold transition-colors">
-                  {exp.name}
-                </h3>
-                <p className="text-ivory/40 text-xs mb-3">{exp.duration}</p>
-                <p className="text-ivory/50 text-sm font-light leading-relaxed line-clamp-2">
-                  {exp.description}
-                </p>
-              </Link>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
+
           <div className="text-center mt-12">
-            <Button variant="secondary" href="/experiences">
-              All Experiences
+            <Button variant="secondary" href="/rooms">
+              View All Room Tiers
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Events */}
-      <section className="py-24 sm:py-32 px-6 bg-surface/50">
-        <div className="max-w-7xl mx-auto">
-          <SectionHeader
-            eyebrow="Celebrations"
-            title="Events & Meetings"
-            subtitle="Extraordinary venues for extraordinary occasions."
-          />
-          <div className="grid md:grid-cols-3 gap-8">
-            {events.map((event) => (
-              <div
-                key={event.id}
-                className="bg-primary border border-white/5 p-8 hover:border-gold/20 transition-colors duration-300"
+      {/* 3. Alternating Editorial Split: Restaurant, Bar & Lounge */}
+      <section className="py-20 sm:py-24 px-6 bg-white">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="lg:col-span-6">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+              <img
+                src={
+                  featuredDishes[0]?.imageUrl ||
+                  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1000&q=80'
+                }
+                alt="Restaurant, Bar and Lounge dining at Melka Adama Hotel"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 space-y-5">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+              Restaurant, Bar &amp; Lounge
+            </h2>
+            <p className="text-sm sm:text-base text-[#5A634A] leading-relaxed">
+              Prepared daily by our kitchen and bar team with morning breakfast service, traditional Ethiopian specialties, grilled Rift Valley dishes, and direct table or room QR ordering.
+            </p>
+
+            {featuredDishes.length > 0 && (
+              <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+                {featuredDishes.map((dish) => (
+                  <div key={dish.id} className="py-3 flex items-baseline justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[#1F2912]">{dish.name}</p>
+                      <p className="text-xs text-[#5A634A] line-clamp-1">{dish.description}</p>
+                    </div>
+                    <span className="text-sm font-semibold text-[#3D4F24] tabular-nums shrink-0">
+                      {formatETB(dish.price)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button variant="primary" href="/dining">
+                Dining Overview
+              </Button>
+              <a
+                href={menuAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#3D4F24]/30 text-[#3D4F24] hover:bg-[#3D4F24] hover:text-white text-xs font-semibold tracking-[0.1em] uppercase transition-colors"
               >
-                <h3 className="font-display text-xl sm:text-2xl text-ivory font-semibold mb-4">
-                  {event.name}
+                <span>Open Digital Menu</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Alternating Editorial Split: Health Club & Spa */}
+      <section className="py-20 sm:py-24 px-6 bg-[#F4F5F2] border-y border-[#E2E5DE]">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1 space-y-5">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+              Health Club &amp; Spa
+            </h2>
+            <p className="text-sm sm:text-base text-[#5A634A] leading-relaxed">
+              Complimentary fitness center and gym access for staying guests, paired with herbal steam, dry Finnish sauna, and individual massage therapy packages.
+            </p>
+
+            <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+              {wellnessServices
+                .flatMap((g) => g.services)
+                .slice(0, 4)
+                .map((srv) => (
+                  <div key={srv.name} className="py-3 flex items-baseline justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[#1F2912]">{srv.name}</p>
+                      <p className="text-xs text-[#5A634A]">{srv.duration}</p>
+                    </div>
+                    <span className="text-sm font-semibold text-[#3D4F24] tabular-nums shrink-0">
+                      {srv.price > 0 ? formatETB(srv.price) : 'Complimentary'}
+                    </span>
+                  </div>
+                ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button
+                variant="primary"
+                onClick={() =>
+                  openFacilityInquiry(
+                    'SPA',
+                    'Health Club & Spa Booking',
+                    'Health Club & Spa Package Inquiry'
+                  )
+                }
+              >
+                Request Spa or Gym Session
+              </Button>
+              <Button variant="secondary" href="/wellness">
+                All Wellness Packages
+              </Button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 order-1 lg:order-2">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+              <img
+                src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1000&q=80"
+                alt="Melka Adama Health Club, steam, sauna, and massage suite"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Alternating Editorial Split: Conference, Meeting & Wedding Halls */}
+      <section className="py-20 sm:py-24 px-6 bg-white">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="lg:col-span-6">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+              <img
+                src="/images/hero/hero-daylight-welcome.jpg"
+                alt="Melka Adama Hotel gateway opposite Aba Gadaa Conference Center"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 space-y-5">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+              Conference, Meeting &amp; Wedding Halls
+            </h2>
+            <p className="text-sm sm:text-base text-[#5A634A] leading-relaxed">
+              Situated directly across from Aba Gadaa Conference Center, our halls accommodate institutional workshops, regional summits, executive meetings, and Adama wedding banquets.
+            </p>
+
+            <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+              {(eventVenues.length > 0
+                ? eventVenues.slice(0, 3).map((v) => ({
+                    name: v.name,
+                    meta: v.capacity ? `Capacity up to ${v.capacity} guests` : 'Multi-purpose setup',
+                  }))
+                : events.flatMap((e) =>
+                    e.venues.slice(0, 1).map((label) => ({
+                      name: e.name,
+                      meta: label,
+                    }))
+                  )
+              ).map((hall) => (
+                <div key={hall.name} className="py-3 flex items-baseline justify-between gap-4">
+                  <span className="text-sm font-semibold text-[#1F2912]">{hall.name}</span>
+                  <span className="text-xs text-[#5A634A] tabular-nums">{hall.meta}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button
+                variant="primary"
+                onClick={() =>
+                  openFacilityInquiry(
+                    'EVENT',
+                    'Conference & Wedding Hall Inquiry',
+                    'Conference & Event Hall Booking Inquiry'
+                  )
+                }
+              >
+                Request Event Quote
+              </Button>
+              <Button variant="secondary" href="/events">
+                Halls &amp; Event Spaces
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Verified Guest Conveniences */}
+      <section className="py-16 sm:py-20 px-6 bg-[#F4F5F2] border-y border-[#E2E5DE]">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <h2 className="font-display text-3xl font-semibold text-[#1F2912]">
+                Guest Conveniences
+              </h2>
+              <p className="text-sm text-[#5A634A] mt-2 max-w-xl">
+                Practical on-property amenities available to every staying guest and event delegate.
+              </p>
+            </div>
+            <Button variant="secondary" href="/services">
+              All Guest Services
+            </Button>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[#E2E5DE] pt-8">
+            {guestConvenienceGroups.map((group) => (
+              <div key={group.category} className="space-y-3">
+                <h3 className="font-display text-lg font-semibold text-[#1F2912]">
+                  {group.category}
                 </h3>
-                <p className="text-ivory/50 text-sm font-light leading-relaxed mb-6">
-                  {event.description}
-                </p>
-                <ul className="space-y-2 mb-6">
-                  {event.venues.slice(0, 3).map((v) => (
-                    <li key={v} className="text-ivory/30 text-xs flex items-center gap-2">
-                      <MapPin className="w-3 h-3 text-gold/60" /> {v}
+                <ul className="space-y-2">
+                  {group.items.map((it) => (
+                    <li key={it} className="flex items-start gap-2 text-xs text-[#5A634A]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#5D7430] shrink-0 mt-0.5" />
+                      <span>{it}</span>
                     </li>
                   ))}
                 </ul>
-                <Link
-                  to="/events"
-                  className="text-[10px] text-gold tracking-[0.15em] uppercase font-semibold hover:text-gold-light transition-colors flex items-center gap-1"
-                >
-                  Plan Your Event <ChevronRight className="w-3 h-3" />
-                </Link>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-24 sm:py-32 px-6">
-        <div className="max-w-4xl mx-auto">
-          <SectionHeader eyebrow="Guest Voices" title="What Our Guests Say" />
-          <div className="grid md:grid-cols-3 gap-8">
+      {/* 7. Guest Perspectives */}
+      <section className="py-20 sm:py-24 px-6 bg-[#1F2912] text-white">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeader title="Guest Perspectives" light />
+          <div className="grid md:grid-cols-3 gap-10 border-t border-white/15 pt-10">
             {testimonials.map((t, i) => (
-              <div key={i} className="bg-surface/50 border border-white/5 p-6 sm:p-8">
-                <div className="flex gap-1 mb-4">
-                  {Array.from({ length: t.rating }).map((_, j) => (
-                    <Star key={j} className="w-3 h-3 fill-gold text-gold" />
-                  ))}
+              <div key={i} className="flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="flex gap-1">
+                    {Array.from({ length: t.rating }).map((_, j) => (
+                      <Star key={j} className="w-3.5 h-3.5 fill-[#E59A1C] text-[#E59A1C]" />
+                    ))}
+                  </div>
+                  <p className="text-white/85 text-sm leading-relaxed">
+                    &ldquo;{t.text}&rdquo;
+                  </p>
                 </div>
-                <p className="text-ivory/60 text-sm font-light leading-relaxed italic mb-6">
-                  "{t.text}"
-                </p>
-                <div>
-                  <p className="text-ivory text-sm font-medium">{t.author}</p>
-                  <p className="text-ivory/30 text-xs">{t.location}</p>
+                <div className="pt-4 border-t border-white/10">
+                  <p className="text-[#F6CE55] text-sm font-semibold">{t.author}</p>
+                  <p className="text-white/65 text-xs">{t.location}</p>
                 </div>
               </div>
             ))}
@@ -340,28 +509,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Gallery Preview */}
-      <section className="py-24 sm:py-32 px-6 bg-surface/50">
+      {/* 8. Property Gallery */}
+      <section className="py-20 sm:py-24 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <SectionHeader
-            eyebrow="Gallery"
-            title="Visual Journey"
-            subtitle={`Glimpses of the ${hotelName} experience.`}
+            title="Inside Melka Adama Hotel"
+            subtitle="Rooms, restaurant, Health Club & Spa, gardens, and conference halls."
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {previewGallery.map((img, i) => (
               <Link
-                key={`${img.src}-${i}`}
+                key={i}
                 to="/gallery"
-                className={`relative overflow-hidden group ${i === 0 || i === 5 ? 'md:col-span-2 md:row-span-2' : ''}`}
+                className="group relative aspect-square rounded-xl overflow-hidden border border-[#E2E5DE]"
               >
                 <img
                   src={img.src}
                   alt={img.alt}
-                  className={`w-full object-cover transition-transform duration-700 group-hover:scale-105 ${i === 0 || i === 5 ? 'aspect-square' : 'aspect-[4/3]'}`}
+                  className="w-full h-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300" />
+                <div className="absolute inset-0 bg-[#1F2912]/0 group-hover:bg-[#1F2912]/35 transition-colors duration-200" />
+                <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#1F2912]/85 text-[11px] text-white font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                  {img.category}
+                </span>
               </Link>
             ))}
           </div>
@@ -373,67 +544,166 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Location (from Hotel Settings API) */}
-      <section className="py-24 sm:py-32 px-6">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <p className="text-gold text-[10px] sm:text-xs font-semibold tracking-[0.3em] uppercase mb-4">
-              Location
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-tight mb-6">
-              Find Us
+      {/* 9. Location & Direct Reservations */}
+      <section className="py-16 px-6 bg-[#F4F5F2] border-t border-[#E2E5DE]">
+        <div className="max-w-7xl mx-auto rounded-2xl bg-white border border-[#E2E5DE] p-8 sm:p-12 grid md:grid-cols-2 gap-8 items-center">
+          <div className="space-y-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+              Plan Your Stay at Melka Adama Hotel
             </h2>
-            <div className="w-16 h-[1px] bg-gold/30 mb-6" />
-            <div className="space-y-4 text-ivory/50 text-sm font-light">
-              <p className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-gold mt-0.5 shrink-0" />
-                {hotel?.address || 'Adama, Ethiopia'}
+            <div className="space-y-2.5 text-sm text-[#5A634A]">
+              <p className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#3D4F24] shrink-0 mt-0.5" />
+                <span>{hotel?.address || staticHotel.address}</span>
               </p>
-              <p className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-gold shrink-0" />
-                {hotel?.contactPhone || '+251-22-111-0000'}
+              <p className="flex items-center gap-2.5 tabular-nums">
+                <Phone className="w-4 h-4 text-[#3D4F24] shrink-0" />
+                <span>{hotel?.contactPhone || `${staticHotel.phone} / ${staticHotel.secondaryPhone}`}</span>
               </p>
-              <p className="flex items-center gap-3">
-                <span className="w-4 h-4 text-gold shrink-0 text-center text-xs">✦</span>
-                {hotel?.contactEmail || 'info@adama-hotel.com'}
+              <p className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-[#3D4F24] shrink-0" />
+                <span>{hotel?.contactEmail || staticHotel.email}</span>
+              </p>
+              <p className="flex items-center gap-2.5 tabular-nums">
+                <Clock className="w-4 h-4 text-[#3D4F24] shrink-0" />
+                <span>Check-in 14:00 | Check-out 11:00 | 24-Hour Front Desk | Minimum Age 18</span>
               </p>
             </div>
-            <Button variant="secondary" href="/contact" className="mt-8">
-              Contact Us
-            </Button>
           </div>
-          <div className="aspect-[4/3] bg-surface border border-white/5 overflow-hidden relative">
-            <img
-              src={featuredRooms[0]?.images?.[0] || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80'}
-              alt={hotelName}
-              className="w-full h-full object-cover opacity-80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary via-transparent to-transparent" />
-            <div className="absolute bottom-5 left-5">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-gold">{hotelName}</p>
-              <p className="text-xs text-ivory/80 mt-0.5">{hotel?.address || 'Adama, Ethiopia'}</p>
-            </div>
+          <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 md:justify-end">
+            <Button variant="primary" size="lg" href="/booking">
+              Reserve a Room
+            </Button>
+            <Button variant="secondary" size="lg" href="/booking/lookup">
+              Find My Booking
+            </Button>
           </div>
         </div>
       </section>
 
-      {/* Booking CTA */}
-      <section className="py-24 sm:py-32 px-6 bg-forest text-center">
-        <div className="max-w-2xl mx-auto">
-          <p className="text-gold text-[10px] sm:text-xs font-semibold tracking-[0.3em] uppercase mb-4">
-            Reservations
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-tight mb-6">
-            Book Your Stay
-          </h2>
-          <p className="text-ivory/50 text-sm sm:text-base font-light leading-relaxed mb-10">
-            Begin your journey at {hotelName}. Select your dates, choose your room, and let us prepare an unforgettable experience.
-          </p>
-          <Button variant="primary" href="/booking" size="lg">
-            Reserve Now
-          </Button>
+      {/* Instant Room Detail Modal */}
+      <RoomDetailModal
+        room={detailRoom}
+        onClose={() => setDetailRoom(null)}
+        actionLabel="Book This Room"
+        onSelectRoom={(roomId) => navigate(`/booking?roomTypeId=${encodeURIComponent(roomId)}`)}
+        cancellationPolicy={hotel?.defaultCancellationPolicy || undefined}
+      />
+
+      {/* Direct Facility Inquiry Modal (Spa / Conference & Wedding Halls) */}
+      {inquiryModal?.open && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#1F2912]/75 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setInquiryModal(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white border border-[#E2E5DE] shadow-2xl overflow-hidden animate-scaleIn"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-6 py-4 bg-[#1F2912] text-white">
+              <div>
+                <p className="text-xs text-[#F6CE55] font-medium">Melka Adama Front Desk</p>
+                <h3 className="font-display text-xl font-semibold">{inquiryModal.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInquiryModal(null)}
+                className="p-1.5 rounded-lg text-white/70 hover:text-white cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleFacilityInquirySubmit} className="p-6 space-y-4">
+              {inqSuccess && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{inqSuccess}</span>
+                </div>
+              )}
+              {inqError && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{inqError}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={inqName}
+                  onChange={(e) => setInqName(e.target.value)}
+                  placeholder="Abebe Bikila"
+                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                />
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    required
+                    value={inqEmail}
+                    onChange={(e) => setInqEmail(e.target.value)}
+                    placeholder="guest@example.com"
+                    className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={inqPhone}
+                    onChange={(e) => setInqPhone(e.target.value)}
+                    placeholder="+251 9..."
+                    className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] tabular-nums focus:outline-none focus:border-[#3D4F24]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                  Preferred Date, Guests &amp; Details
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={inqMessage}
+                  onChange={(e) => setInqMessage(e.target.value)}
+                  placeholder={
+                    inquiryModal.mode === 'SPA'
+                      ? 'Preferred time, number of guests, and massage/steam package...'
+                      : 'Event date, estimated delegates/guests, and seating/catering needs...'
+                  }
+                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setInquiryModal(null)}
+                  className="px-4 py-2.5 rounded-xl border border-[#E2E5DE] text-xs font-semibold text-[#3D4F24] hover:bg-[#F4F5F2] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={inqSubmitting}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] text-white text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {inqSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Send Request</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </section>
+      )}
     </div>
   );
 }

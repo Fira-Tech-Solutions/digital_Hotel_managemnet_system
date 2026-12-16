@@ -238,7 +238,7 @@ async function main() {
   }
 
   console.log(
-    `Starting Cloudinary migration (cloud: ${process.env.CLOUDINARY_CLOUD_NAME}, folder: ${process.env.CLOUDINARY_UPLOAD_FOLDER || 'adama-hotel'})...`
+    `Starting Cloudinary migration (cloud: ${process.env.CLOUDINARY_CLOUD_NAME}, folder: ${process.env.CLOUDINARY_FOLDER || process.env.CLOUDINARY_UPLOAD_FOLDER || 'hms/melka-adama'})...`
   );
 
   const menuSummary = await migrateMenuItems();

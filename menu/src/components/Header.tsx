@@ -33,16 +33,16 @@ export function Header({
     { id: 'explore', label: 'Explore', icon: UtensilsCrossed },
     { id: 'cart', label: 'Cart', icon: ShoppingBag, badge: cartCount > 0 ? cartCount : undefined },
     { id: 'orders', label: 'Orders', icon: QrCode, hasDot: hasActiveOrder },
-    { id: 'concierge', label: 'Concierge', icon: BellRing },
+    { id: 'concierge', label: 'Service', icon: BellRing },
   ];
 
   return (
     <header
       id="adama-app-header"
-      className={`shrink-0 w-full z-40 px-5 md:px-8 lg:px-12 pt-[max(1rem,env(safe-area-inset-top))] pb-4 flex items-center justify-between transition-colors duration-300 select-none ${
+      className={`shrink-0 w-full z-40 px-4 md:px-8 lg:px-12 pt-[max(0.85rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between transition-colors duration-300 select-none ${
         isLanding
-          ? 'absolute top-0 left-0 right-0 bg-gradient-to-b from-[#0a0908]/90 via-[#0a0908]/40 to-transparent'
-          : 'relative bg-[#0e0d0b]/95 backdrop-blur-md border-b border-[#25201a]'
+          ? 'absolute top-0 left-0 right-0 bg-gradient-to-b from-[#1F2912]/90 via-[#1F2912]/45 to-transparent'
+          : 'relative bg-[#1F2912] text-[#FFFFFF] border-b border-[#E59A1C]/25 shadow-md'
       }`}
     >
       {/* Left: Hamburger (mobile) + Desktop Brand */}
@@ -51,7 +51,7 @@ export function Header({
           id="btn-header-menu"
           onClick={onOpenDrawer}
           aria-label="Open navigation menu"
-          className="w-10 h-10 -ml-1 flex items-center justify-center text-[#e5c365] hover:text-[#f7e096] transition-colors active:scale-95 focus:outline-none md:hidden"
+          className="w-10 h-10 -ml-1 flex items-center justify-center text-[#F6CE55] hover:text-white transition-colors active:scale-95 focus:outline-none md:hidden cursor-pointer"
         >
           <Menu className="w-6 h-6 stroke-[1.8]" />
         </button>
@@ -59,28 +59,39 @@ export function Header({
         <button
           type="button"
           onClick={() => onSelectTab?.(isLanding ? 'explore' : 'landing')}
-          className="hidden md:flex flex-col items-start focus:outline-none group"
+          className="hidden md:flex items-center gap-2.5 focus:outline-none group cursor-pointer"
         >
-          <span className="font-cinzel text-2xl font-bold tracking-[0.28em] text-[#e5c365] group-hover:text-[#f7e096] transition-colors select-none">
-            ADAMA
-          </span>
+          <img
+            src="/logo.png"
+            alt="Melka Adama Hotel"
+            className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#E59A1C]/30"
+          />
+          <div className="flex flex-col items-start leading-none">
+            <span className="font-serif-luxury text-lg font-bold tracking-[0.06em] text-[#F6CE55] group-hover:text-white transition-colors">
+              Melka Adama
+            </span>
+            <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-[#FFFFFF]/75 mt-0.5">
+              Dining &amp; Lounge
+            </span>
+          </div>
         </button>
       </div>
 
       {/* Center: Mobile Brand Title / Desktop Primary Navigation */}
-      <div className="flex flex-col items-center justify-center md:hidden">
+      <div className="flex items-center gap-2 md:hidden">
+        <img src="/logo.png" alt="Melka Adama" className="w-8 h-8 rounded-lg bg-white p-0.5 object-contain border border-[#E59A1C]/30" />
         <h1
           id="header-brand-logo"
-          className="font-cinzel text-xl md:text-2xl font-bold tracking-[0.28em] text-[#e5c365] select-none pl-1"
+          className="font-serif-luxury text-lg font-bold tracking-[0.06em] text-[#F6CE55] select-none"
         >
-          ADAMA
+          Melka Adama
         </h1>
       </div>
 
       {!isLanding && onSelectTab && (
         <nav
           aria-label="Desktop Navigation"
-          className="hidden md:flex items-center gap-1.5 bg-[#15120e]/90 border border-[#2a231b] rounded-full p-1"
+          className="hidden md:flex items-center gap-1 bg-[#3D4F24]/55 border border-[#5D7430]/50 rounded-full p-1"
         >
           {desktopTabs.map((tab) => {
             const Icon = tab.icon;
@@ -92,12 +103,12 @@ export function Header({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative px-4 py-2 rounded-full text-xs font-semibold tracking-wide flex items-center gap-2 transition-all cursor-pointer ${
+                className={`relative px-4 py-2 rounded-xl text-xs font-semibold tracking-wide flex items-center gap-2 transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#e5be52] text-[#0e0d0b] shadow-md'
+                    ? 'bg-[#3D4F24] text-white border border-white/25'
                     : hasUnsentCart
-                      ? 'text-[#f7e096] bg-[#251f15]/70 border border-[#e5be52]/40 hover:bg-[#2d2518]'
-                      : 'text-[#b5a590] hover:text-[#f5ebd6] hover:bg-[#1e1a14]'
+                      ? 'text-[#F6CE55] bg-[#1F2912] border border-white/20 hover:bg-[#3D4F24]'
+                      : 'text-white/80 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -106,15 +117,15 @@ export function Header({
                   <span
                     className={`px-1.5 py-0.5 min-w-[18px] text-[10px] font-bold rounded-full flex items-center justify-center ${
                       isActive
-                        ? 'bg-[#0e0d0b] text-[#e5be52]'
-                        : 'bg-[#e5be52] text-[#0e0d0b]'
+                        ? 'bg-[#1F2912] text-[#F6CE55]'
+                        : 'bg-[#E59A1C] text-[#1F2912]'
                     }`}
                   >
                     {tab.badge}
                   </span>
                 )}
                 {tab.hasDot && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 )}
               </button>
             );
@@ -127,17 +138,17 @@ export function Header({
         <button
           id="btn-table-indicator"
           onClick={onTableClick}
-          className={`px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${
+          className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer ${
             hasScannedQr
-              ? 'bg-[#1e1a14]/90 border-[#3d3427] text-[#d9c3a3] hover:border-[#d4af37]/60 hover:text-[#f7e096]'
-              : 'bg-[#e5be52] border-[#e5be52] text-[#0e0d0b] font-bold hover:bg-[#f3cc5e]'
+              ? 'bg-[#3D4F24] border-[#5D7430] text-white hover:border-white/50'
+              : 'bg-[#E59A1C] border-[#E59A1C] text-[#1F2912] font-bold hover:bg-white'
           }`}
           title={hasScannedQr ? 'View Scanned Location' : 'Scan Table or Room QR Code'}
         >
           {hasScannedQr ? (
             <>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{tableNumber}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="max-w-[96px] truncate">{tableNumber}</span>
             </>
           ) : (
             <>
@@ -154,14 +165,12 @@ export function Header({
             onClick={onOpenCart}
             aria-label="View Cart — unsent items"
             title="Unsent items in Cart — tap to submit order"
-            initial={{ scale: 0.85 }}
-            animate={{ scale: [1, 1.18, 1] }}
-            transition={{ duration: 0.35 }}
-            className="md:hidden relative p-2 text-[#e5c365] hover:text-[#f7e096] transition-colors active:scale-95"
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            className="md:hidden relative p-2 text-[#F6CE55] hover:text-white transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-5 h-5" />
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#e5be52] text-[#0e0d0b] text-[10px] font-bold rounded-full flex items-center justify-center shadow-md">
-              <span className="absolute inset-0 rounded-full bg-[#e5be52] animate-ping opacity-55 -z-10" />
+            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#E59A1C] text-[#1F2912] text-[10px] font-bold rounded-full flex items-center justify-center shadow-md tabular-nums">
               {cartCount}
             </span>
           </motion.button>

@@ -428,28 +428,28 @@ exports.replyServiceRequestEmail = catchAsync(async (req, res) => {
     throw new ApiError(400, 'No guest email address is available for this inquiry');
   }
 
-  const hotelName = request.hotel?.name || 'Adama Grand Hotel';
+  const hotelName = request.hotel?.name || 'Melka Adama Hotel';
   const senderDisplay = inquiry?.name || `${request.guest?.firstName || 'Valued'} ${request.guest?.lastName || 'Guest'}`.trim();
-  const replyFrom = process.env.SMTP_FROM || `${hotelName} <${request.hotel?.contactEmail || 'reservations@adama-hotel.com'}>`;
+  const replyFrom = process.env.SMTP_FROM || `${hotelName} <${request.hotel?.contactEmail || 'melkaadama2@gmail.com'}>`;
 
   const html = `
-    <div style="font-family: Arial, sans-serif; color: #111827; max-width: 600px; margin: 0 auto;">
-      <div style="background: #111317; color: #d4af37; padding: 20px;">
+    <div style="font-family: Arial, sans-serif; color: #1F2912; max-width: 600px; margin: 0 auto;">
+      <div style="background: #1F2912; border-bottom: 3px solid #E59A1C; color: #E59A1C; padding: 20px;">
         <h2 style="margin:0;">${escapeHtml(hotelName)}</h2>
-        <p style="margin:4px 0 0; color:#e5e7eb; font-size:13px;">Response to Your Inquiry</p>
+        <p style="margin:4px 0 0; color:#FAF9F5; font-size:13px;">Response to Your Inquiry</p>
       </div>
-      <div style="padding: 20px; border: 1px solid #e5e7eb; line-height: 1.6;">
+      <div style="padding: 20px; border: 1px solid #e5e7eb; background: #FAF9F5; line-height: 1.6;">
         <p>Dear ${escapeHtml(senderDisplay)},</p>
         <div style="white-space: pre-line; margin: 16px 0;">${escapeHtml(body.message)}</div>
         ${
           inquiry?.message
-            ? `<div style="margin-top: 20px; padding: 12px; background: #f9fafb; border-left: 3px solid #d4af37; font-size: 12px; color: #4b5563;">
+            ? `<div style="margin-top: 20px; padding: 12px; background: #ffffff; border-left: 3px solid #E59A1C; font-size: 12px; color: #3D4F24;">
                 <strong>Your original message:</strong><br/>
                 <span style="white-space: pre-line;">${escapeHtml(inquiry.message)}</span>
                </div>`
             : ''
         }
-        <p style="margin-top: 20px; font-size: 13px; color: #4b5563;">
+        <p style="margin-top: 20px; font-size: 13px; color: #3D4F24;">
           Warm regards,<br/>
           <strong>${escapeHtml(req.staff.name || 'Front Desk Team')}</strong><br/>
           ${escapeHtml(hotelName)}${request.hotel?.contactPhone ? ` • ${escapeHtml(request.hotel.contactPhone)}` : ''}

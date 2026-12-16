@@ -120,20 +120,20 @@ export const HrPayrollScreen: React.FC = () => {
   const dualToday = overview?.todayDual || formatDualDateDisplay(new Date());
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0F1114] text-slate-100">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F4F5F2] text-[#1F2912]">
       {/* Header & Tabs */}
-      <div className="px-6 py-4 bg-[#16191F] border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-4">
+      <div className="px-6 py-4 bg-white border-b border-[#3D4F24]/15 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-base font-bold text-white">
+          <h1 className="text-base font-bold text-[#1F2912]">
             Ethiopian Human Resource Management &amp; Payroll
           </h1>
-          <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
-            {dualToday.gregorian} • <span className="text-amber-400">{dualToday.ethiopian}</span> • Labour Proc. 1156/2019 &amp; Tax Proc. 1395/2025
+          <p className="text-[11px] text-[#5A634A] mt-0.5 font-mono">
+            {dualToday.gregorian} | <span className="text-[#C27B0E]">{dualToday.ethiopian}</span> | Labour Proc. 1156/2019 &amp; Tax Proc. 1395/2025
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1 bg-[#0F1114] p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center gap-1 bg-[#F4F5F2] p-1 rounded-xl border border-[#3D4F24]/15">
             {[
               canReadHr && { id: 'overview' as HrTab, label: 'Overview', icon: LayoutDashboard },
               canReadHr && { id: 'employees' as HrTab, label: 'Employees', icon: Users },
@@ -152,8 +152,8 @@ export const HrPayrollScreen: React.FC = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-amber-500 text-slate-950 shadow'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[#E59A1C] text-[#1F2912] shadow'
+                        : 'text-[#5A634A] hover:text-[#1F2912]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export const HrPayrollScreen: React.FC = () => {
           <button
             type="button"
             onClick={fetchHrData}
-            className={`p-2 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-300 cursor-pointer ${
+            className={`p-2 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/20 hover:bg-[#3D4F24]/10 text-[#3D4F24] cursor-pointer ${
               loading ? 'animate-spin' : ''
             }`}
             title="Refresh HR & Payroll Data"
@@ -183,14 +183,14 @@ export const HrPayrollScreen: React.FC = () => {
             {/* KPI Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
               {[
-                { label: 'Total Active Staff', val: overview.kpis.totalActiveStaff, color: 'text-white', border: 'border-slate-800' },
-                { label: 'Currently On-Duty', val: overview.kpis.currentlyOnDuty, color: 'text-emerald-400', border: 'border-emerald-500/25' },
-                { label: 'Pending Leaves', val: overview.kpis.pendingLeaveRequests, color: 'text-amber-400', border: 'border-amber-500/25' },
+                { label: 'Total Active Staff', val: overview.kpis.totalActiveStaff, color: 'text-[#1F2912]', border: 'border-[#3D4F24]/15' },
+                { label: 'Currently On-Duty', val: overview.kpis.currentlyOnDuty, color: 'text-[#5D7430]', border: 'border-emerald-500/25' },
+                { label: 'Pending Leaves', val: overview.kpis.pendingLeaveRequests, color: 'text-[#C27B0E]', border: 'border-amber-500/25' },
                 { label: 'Expiring Docs / Contracts', val: overview.kpis.expiringDocumentsCount + overview.kpis.expiringContractsCount, color: 'text-orange-400', border: 'border-orange-500/25' },
-                { label: 'Probation Ending (<15d)', val: overview.kpis.probationEndingSoonCount, color: 'text-blue-400', border: 'border-blue-500/25' },
+                { label: 'Probation Ending (<15d)', val: overview.kpis.probationEndingSoonCount, color: 'text-blue-700', border: 'border-blue-500/25' },
               ].map((k) => (
-                <div key={k.label} className={`p-4 rounded-xl bg-[#16191F] border ${k.border}`}>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                <div key={k.label} className={`p-4 rounded-xl bg-white border ${k.border}`}>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A634A] block">
                     {k.label}
                   </span>
                   <span className={`text-2xl font-extrabold font-mono mt-1.5 block ${k.color}`}>
@@ -202,21 +202,21 @@ export const HrPayrollScreen: React.FC = () => {
 
             {/* Alerts Grid */}
             <div className="grid lg:grid-cols-2 gap-6 text-xs">
-              <div className="bg-[#16191F] border border-slate-800 rounded-xl p-5 space-y-3">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-blue-400" />
+              <div className="bg-white border border-[#3D4F24]/15 rounded-xl p-5 space-y-3">
+                <h3 className="text-sm font-bold text-[#1F2912] flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-blue-700" />
                   60-Working-Day Probation Alerts (&lt;15 days)
                 </h3>
                 {overview.alerts.probationEndingSoon.length === 0 ? (
-                  <p className="text-slate-500">No employees reaching end of probation in the next 15 days.</p>
+                  <p className="text-[#5A634A]">No employees reaching end of probation in the next 15 days.</p>
                 ) : (
                   overview.alerts.probationEndingSoon.map((e) => (
-                    <div key={e.id} className="p-3 rounded-lg bg-[#121417] border border-slate-800 flex justify-between">
+                    <div key={e.id} className="p-3 rounded-lg bg-[#F4F5F2] border border-[#3D4F24]/15 flex justify-between">
                       <div>
-                        <span className="font-bold text-white">{e.fullName}</span>
-                        <span className="text-slate-400 block">{e.department.name} • {e.role.roleName}</span>
+                        <span className="font-bold text-[#1F2912]">{e.fullName}</span>
+                        <span className="text-[#5A634A] block">{e.department.name} | {e.role.roleName}</span>
                       </div>
-                      <span className="text-amber-300 font-mono">
+                      <span className="text-[#C27B0E] font-mono">
                         {e.probationEndDate ? formatDualDateDisplay(e.probationEndDate).gregorian : '—'}
                       </span>
                     </div>
@@ -224,31 +224,31 @@ export const HrPayrollScreen: React.FC = () => {
                 )}
               </div>
 
-              <div className="bg-[#16191F] border border-slate-800 rounded-xl p-5 space-y-3">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <div className="bg-white border border-[#3D4F24]/15 rounded-xl p-5 space-y-3">
+                <h3 className="text-sm font-bold text-[#1F2912] flex items-center gap-2">
                   <FileWarning className="w-4 h-4 text-orange-400" />
                   Expiring Health Certificates &amp; Fixed Contracts
                 </h3>
                 {overview.alerts.expiringDocuments.length === 0 && overview.alerts.expiringContracts.length === 0 ? (
-                  <p className="text-slate-500">All food-handler certificates, IDs, and contracts are up to date.</p>
+                  <p className="text-[#5A634A]">All food-handler certificates, IDs, and contracts are up to date.</p>
                 ) : (
                   <div className="space-y-2">
                     {overview.alerts.expiringDocuments.map((d) => (
-                      <div key={d.id} className="p-3 rounded-lg bg-[#121417] border border-orange-500/20 flex justify-between">
+                      <div key={d.id} className="p-3 rounded-lg bg-[#F4F5F2] border border-orange-500/20 flex justify-between">
                         <div>
-                          <span className="font-bold text-white">{d.employee.fullName}</span>
+                          <span className="font-bold text-[#1F2912]">{d.employee.fullName}</span>
                           <span className="text-orange-300 block">{d.documentType.replace(/_/g, ' ')}</span>
                         </div>
-                        <span className="font-mono text-slate-300">{d.expiryDate?.slice(0, 10)}</span>
+                        <span className="font-mono text-[#3D4F24]">{d.expiryDate?.slice(0, 10)}</span>
                       </div>
                     ))}
                     {overview.alerts.expiringContracts.map((c) => (
-                      <div key={c.id} className="p-3 rounded-lg bg-[#121417] border border-amber-500/20 flex justify-between">
+                      <div key={c.id} className="p-3 rounded-lg bg-[#F4F5F2] border border-[#E59A1C]/35 flex justify-between">
                         <div>
-                          <span className="font-bold text-white">{c.fullName}</span>
-                          <span className="text-amber-300 block">Fixed/Seasonal Contract Expiring</span>
+                          <span className="font-bold text-[#1F2912]">{c.fullName}</span>
+                          <span className="text-[#C27B0E] block">Fixed/Seasonal Contract Expiring</span>
                         </div>
-                        <span className="font-mono text-slate-300">{c.contractEndDate?.slice(0, 10)}</span>
+                        <span className="font-mono text-[#3D4F24]">{c.contractEndDate?.slice(0, 10)}</span>
                       </div>
                     ))}
                   </div>

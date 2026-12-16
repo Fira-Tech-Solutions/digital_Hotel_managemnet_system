@@ -57,58 +57,58 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({ booking, onClose, 
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#16191F] border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#121417]">
+      <div className="bg-white border border-[#3D4F24]/20 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3D4F24]/15 bg-[#F4F5F2]">
           <div className="flex items-center gap-2.5">
-            <Receipt className="w-5 h-5 text-blue-400" />
+            <Receipt className="w-5 h-5 text-blue-700" />
             <div>
-              <h2 className="text-sm font-bold text-white">Fiscal Checkout &amp; Settlement</h2>
-              <p className="text-[11px] text-slate-400">
-                Room {booking.room?.number || '—'} • {booking.guest.firstName} {booking.guest.lastName}
+              <h2 className="text-sm font-bold text-[#1F2912]">Fiscal Checkout &amp; Settlement</h2>
+              <p className="text-[11px] text-[#5A634A]">
+                Room {booking.room?.number || '—'} | {booking.guest.firstName} {booking.guest.lastName}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white cursor-pointer">
+          <button onClick={onClose} className="p-1.5 text-[#5A634A] hover:text-[#1F2912] cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleCheckout} className="p-6 space-y-4 text-xs">
           {error && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Fiscal Breakdown */}
-          <div className="p-4 rounded-xl bg-[#121417] border border-slate-800 space-y-2">
-            <div className="flex justify-between text-slate-400">
+          <div className="p-4 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 space-y-2">
+            <div className="flex justify-between text-[#5A634A]">
               <span>Base Room Rate</span>
-              <span className="font-mono text-white">{fmtMoney(booking.baseRoomRate, currency)}</span>
+              <span className="font-mono text-[#1F2912]">{fmtMoney(booking.baseRoomRate, currency)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-[#5A634A]">
               <span>Service Charge (10%)</span>
-              <span className="font-mono text-white">{fmtMoney(booking.serviceCharge, currency)}</span>
+              <span className="font-mono text-[#1F2912]">{fmtMoney(booking.serviceCharge, currency)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-[#5A634A]">
               <span>VAT (15% on Room + Service)</span>
-              <span className="font-mono text-white">{fmtMoney(booking.vatAmount, currency)}</span>
+              <span className="font-mono text-[#1F2912]">{fmtMoney(booking.vatAmount, currency)}</span>
             </div>
             {(booking.withholdingTaxAmount || 0) > 0 && (
-              <div className="flex justify-between text-amber-300">
+              <div className="flex justify-between text-[#C27B0E]">
                 <span>Corporate Withholding (2%)</span>
                 <span className="font-mono">-{fmtMoney(booking.withholdingTaxAmount, currency)}</span>
               </div>
             )}
-            <div className="flex justify-between pt-2 border-t border-slate-800 text-sm font-bold text-white">
+            <div className="flex justify-between pt-2 border-t border-[#3D4F24]/15 text-sm font-bold text-[#1F2912]">
               <span>Net Payable ({currency})</span>
-              <span className="font-mono text-amber-400">
+              <span className="font-mono text-[#C27B0E]">
                 {fmtMoney(booking.netPayableAmount || booking.totalPayable || booking.totalPrice, currency)}
               </span>
             </div>
             {booking.isCorporate && (
-              <p className="text-[11px] text-slate-400 pt-1">
+              <p className="text-[11px] text-[#5A634A] pt-1">
                 Corporate B2B: {booking.companyName} (TIN: {booking.companyTin})
               </p>
             )}
@@ -116,11 +116,11 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({ booking, onClose, 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-slate-400 mb-1">Settlement Channel</label>
+              <label className="block text-[11px] text-[#5A634A] mb-1">Settlement Channel</label>
               <select
                 value={paymentGatewayMethod}
                 onChange={(e) => setPaymentGatewayMethod(e.target.value)}
-                className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white"
+                className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912]"
               >
                 {currency === 'USD' ? (
                   <>
@@ -140,19 +140,19 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({ booking, onClose, 
               </select>
             </div>
             <div>
-              <label className="block text-[11px] text-slate-400 mb-1">Gateway / Bank Reference</label>
+              <label className="block text-[11px] text-[#5A634A] mb-1">Gateway / Bank Reference</label>
               <input
                 type="text"
                 value={paymentGatewayRef}
                 onChange={(e) => setPaymentGatewayRef(e.target.value)}
                 placeholder="Chapa / Bank Ref"
-                className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] text-slate-300 font-semibold mb-1">
+            <label className="block text-[11px] text-[#3D4F24] font-semibold mb-1">
               Fiscal Cash Register Receipt Number (FS #) *
             </label>
             <input
@@ -161,15 +161,15 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({ booking, onClose, 
               value={fsNumber}
               onChange={(e) => setFsNumber(e.target.value)}
               placeholder="e.g. FS-00048291"
-              className="w-full bg-[#0F1114] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+              className="w-full bg-[#F4F5F2] border border-[#3D4F24]/20 rounded-lg px-3 py-2 text-[#1F2912] font-mono"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#3D4F24]/15">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#3D4F24] font-semibold cursor-pointer"
             >
               Cancel
             </button>
