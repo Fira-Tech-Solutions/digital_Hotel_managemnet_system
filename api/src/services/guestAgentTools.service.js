@@ -276,17 +276,193 @@ async function checkRoomAvailability(rawArgs, ctx) {
 }
 
 // =========================================================================
+// 2b. prepareBookingForReview(...) -> populates draft & moves guest to Review & Pay (Step 3)
+// =========================================================================
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function resolveFlexibleRoomType(hotelId, roomTypeIdOrName) {
+  const raw = String(roomTypeIdOrName || '').trim();
+  if (UUID_REGEX.test(raw)) {
+    const byId = await prisma.roomType.findFirst({
+      where: { id: raw, hotelId, isActive: true },
+      include: {
+        rooms: { where: { isActive: true }, orderBy: [{ floor: 'asc' }, { number: 'asc' }] },
+      },
+    });
+    if (byId) return byId;
+  }
+  const allTypes = await prisma.roomType.findMany({
+    where: { hotelId, isActive: true },
+    include: {
+      rooms: { where: { isActive: true }, orderBy: [{ floor: 'asc' }, { number: 'asc' }] },
+    },
+  });
+  return (
+    allTypes.find((rt) => rt.name.toLowerCase() === raw.toLowerCase()) ||
+    allTypes.find((rt) => rt.name.toLowerCase().includes(raw.toLowerCase())) ||
+    null
+  );
+}
+
+function resolveFlexibleRoomIds(roomsList, rawRoomIds) {
+  if (!Array.isArray(rawRoomIds) || rawRoomIds.length === 0) return [];
+  const resolved = [];
+  for (const val of rawRoomIds) {
+    const clean = String(val || '').replace(/^room\s*#?/i, '').trim();
+    const match = roomsList.find(
+      (r) => r.id === clean || String(r.number).toLowerCase() === clean.toLowerCase()
+    );
+    if (match && !resolved.includes(match.id)) {
+      resolved.push(match.id);
+    }
+  }
+  return resolved;
+}
+
+const prepareBookingReviewSchema = z.object({
+  roomTypeId: z.string().min(1, 'roomTypeId or category name is required'),
+  checkInDate: z.string().min(8),
+  checkOutDate: z.string().min(8),
+  adults: z.coerce.number().int().min(1).max(12).default(2),
+  children: z.coerce.number().int().min(0).max(12).default(0),
+  guestType: z.enum(['DOMESTIC', 'FOREIGN_RESIDENT', 'INTERNATIONAL_TOURIST']).default('DOMESTIC'),
+  roomCount: z.coerce.number().int().min(1).max(20).optional().default(1),
+  roomIds: z.array(z.string()).optional(),
+  fullName: z.string().trim().min(2, 'Guest full name is required'),
+  phoneNumber: z.string().trim().min(7, 'Phone number is required'),
+  email: z.string().trim().email('Valid email address is required'),
+  paymentGatewayMethod: z
+    .enum(['CHAPA', 'TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER', 'CHAPA_USD', 'INTERNATIONAL_CARD'])
+    .optional(),
+  specialRequests: z.string().trim().optional().nullable(),
+});
+
+async function prepareBookingForReview(rawArgs, ctx) {
+  const args = prepareBookingReviewSchema.parse(rawArgs);
+  const lowerName = args.fullName.toLowerCase();
+  const lowerEmail = args.email.toLowerCase();
+  if (
+    /^(guest|user|unknown|n\/a|tbd|john doe|jane doe)$/i.test(lowerName) ||
+    /^(guest|user|test|example|placeholder)@example\.(com|org)$/i.test(lowerEmail) ||
+    /(\+251900000000|00000000)/.test(args.phoneNumber)
+  ) {
+    throw new ApiError(
+      400,
+      'Real guest details are required: ask the guest in 1 short sentence for their Full Name, Phone (+251...), and Email before calling prepareBookingForReview.'
+    );
+  }
+  await expireStalePendingBookings();
+
+  const hotel = await prisma.hotel.findFirst({ where: ctx?.hotelId ? { id: ctx.hotelId } : undefined });
+  if (!hotel) throw new ApiError(404, 'Hotel not configured');
+
+  const checkInIso = String(args.checkInDate).includes('T')
+    ? args.checkInDate
+    : `${args.checkInDate}T14:00:00.000Z`;
+  const checkOutIso = String(args.checkOutDate).includes('T')
+    ? args.checkOutDate
+    : `${args.checkOutDate}T11:00:00.000Z`;
+  const { checkIn, checkOut, nights } = computeNights(checkInIso, checkOutIso);
+
+  const roomType = await resolveFlexibleRoomType(hotel.id, args.roomTypeId);
+  if (!roomType) throw new ApiError(404, 'Selected room category not found');
+
+  const busyRoomIds = await getBusyRoomIds(prisma, {
+    hotelId: hotel.id,
+    roomTypeId: roomType.id,
+    checkIn,
+    checkOut,
+  });
+  const availableRooms = roomType.rooms.filter(
+    (r) => r.status !== 'OUT_OF_ORDER' && r.status !== 'MAINTENANCE' && !busyRoomIds.has(r.id)
+  );
+
+  const requestedCount = Math.max(1, Number(args.roomCount || 1));
+  const resolvedIds = resolveFlexibleRoomIds(availableRooms, args.roomIds);
+  let chosenRooms = [];
+  if (resolvedIds.length > 0) {
+    const availMap = new Map(availableRooms.map((r) => [r.id, r]));
+    for (const id of resolvedIds) {
+      if (availMap.has(id)) chosenRooms.push(availMap.get(id));
+    }
+  }
+  if (chosenRooms.length === 0) {
+    if (availableRooms.length < requestedCount) {
+      throw new ApiError(409, `Only ${availableRooms.length} room(s) available in ${roomType.name}.`);
+    }
+    chosenRooms = availableRooms.slice(0, requestedCount);
+  }
+
+  const effectiveCount = Math.max(1, chosenRooms.length || requestedCount);
+  const pricing = calculateBookingPricing({
+    roomType,
+    nights,
+    roomCount: effectiveCount,
+    guestType: args.guestType,
+    hotel,
+  });
+
+  const normalizedPhone = normalizePhoneInput(args.phoneNumber);
+  const reviewData = {
+    roomTypeId: roomType.id,
+    roomTypeName: roomType.name,
+    roomCount: effectiveCount,
+    roomNumbers: chosenRooms.map((r) => r.number),
+    checkInDate: args.checkInDate.slice(0, 10),
+    checkOutDate: args.checkOutDate.slice(0, 10),
+    nights,
+    adults: args.adults,
+    children: args.children,
+    guestType: args.guestType,
+    currency: pricing.currency,
+    totalPayable: pricing.totalPayable,
+    fullName: args.fullName,
+    phoneNumber: normalizedPhone,
+    email: args.email,
+  };
+
+  return {
+    toolData: reviewData,
+    richCards: [{ type: 'BOOKING_REVIEW_READY', data: reviewData }],
+    uiActions: [
+      {
+        type: 'PREFILL_BOOKING',
+        payload: {
+          checkInDate: reviewData.checkInDate,
+          checkOutDate: reviewData.checkOutDate,
+          adults: args.adults,
+          children: args.children,
+          guestType: args.guestType,
+          roomCount: effectiveCount,
+          selectedRoomTypeId: roomType.id,
+          selectedRoomIds: chosenRooms.map((r) => r.id),
+          fullName: args.fullName,
+          phoneNumber: normalizedPhone,
+          email: args.email,
+          paymentGatewayMethod:
+            args.paymentGatewayMethod ||
+            (args.guestType === 'INTERNATIONAL_TOURIST' ? 'CHAPA_USD' : 'CHAPA'),
+          specialRequests: args.specialRequests || '',
+          step: 3,
+          autoNavigate: true,
+        },
+      },
+    ],
+  };
+}
+
+// =========================================================================
 // 3. initiateRoomBooking(...)
 // =========================================================================
 const initiateRoomBookingSchema = z.object({
-  roomTypeId: z.string().uuid('Valid roomTypeId is required'),
+  roomTypeId: z.string().min(1, 'Valid roomTypeId or name is required'),
   checkInDate: z.string().min(8),
   checkOutDate: z.string().min(8),
   adults: z.coerce.number().int().min(1).max(12).default(1),
   children: z.coerce.number().int().min(0).max(12).default(0),
   guestType: z.enum(['DOMESTIC', 'FOREIGN_RESIDENT', 'INTERNATIONAL_TOURIST']).default('DOMESTIC'),
   roomCount: z.coerce.number().int().min(1).max(20).optional().default(1),
-  roomIds: z.array(z.string().uuid()).optional(),
+  roomIds: z.array(z.string()).optional(),
   fullName: z.string().trim().min(2, 'Guest full name is required'),
   dateOfBirth: z.string().optional().nullable(),
   isAdultConfirmed: z.boolean().optional().default(true),
@@ -338,10 +514,16 @@ async function initiateRoomBooking(rawArgs, ctx) {
     args.paymentGatewayMethod ||
     (args.guestType === 'INTERNATIONAL_TOURIST' ? 'CHAPA_USD' : 'CHAPA');
 
+  const hotel = await prisma.hotel.findFirst({ where: ctx?.hotelId ? { id: ctx.hotelId } : undefined });
+  if (!hotel) throw new ApiError(404, 'Hotel not configured');
+  const resolvedRoomType = await resolveFlexibleRoomType(hotel.id, args.roomTypeId);
+  if (!resolvedRoomType) throw new ApiError(404, 'Selected room category not found');
+  const resolvedRoomIds = resolveFlexibleRoomIds(resolvedRoomType.rooms, args.roomIds);
+
   const syntheticPayload = publicBookingSchema.parse({
-    roomTypeId: args.roomTypeId,
+    roomTypeId: resolvedRoomType.id,
     roomCount: args.roomCount || 1,
-    ...(args.roomIds && args.roomIds.length > 0 ? { roomIds: args.roomIds } : {}),
+    ...(resolvedRoomIds.length > 0 ? { roomIds: resolvedRoomIds } : {}),
     checkInDate: args.checkInDate,
     checkOutDate: args.checkOutDate,
     adults: args.adults,
@@ -1026,6 +1208,30 @@ const GEMINI_FUNCTION_DECLARATIONS = [
     },
   },
   {
+    name: 'prepareBookingForReview',
+    description:
+      'Validate selected room(s), dates, and guest contact details, prefill bookingDraftStore, and move the guest directly to the Review & Pay screen (Step 3). Call this right after gathering dates, room choice/room numbers, fullName, phoneNumber, and email.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        roomTypeId: { type: Type.STRING, description: 'RoomType UUID from checkRoomAvailability' },
+        checkInDate: { type: Type.STRING, description: 'YYYY-MM-DD' },
+        checkOutDate: { type: Type.STRING, description: 'YYYY-MM-DD' },
+        adults: { type: Type.INTEGER },
+        children: { type: Type.INTEGER },
+        guestType: { type: Type.STRING, description: 'DOMESTIC, FOREIGN_RESIDENT, or INTERNATIONAL_TOURIST' },
+        roomCount: { type: Type.INTEGER },
+        roomIds: { type: Type.ARRAY, items: { type: Type.STRING } },
+        fullName: { type: Type.STRING },
+        phoneNumber: { type: Type.STRING },
+        email: { type: Type.STRING },
+        paymentGatewayMethod: { type: Type.STRING },
+        specialRequests: { type: Type.STRING },
+      },
+      required: ['roomTypeId', 'checkInDate', 'checkOutDate', 'fullName', 'phoneNumber', 'email'],
+    },
+  },
+  {
     name: 'initiateRoomBooking',
     description:
       'Create a real PENDING_PAYMENT room reservation with a 20-minute inventory hold and Chapa checkout link. ONLY call with confirmedByGuest=true AFTER the guest has reviewed the itemized rate + VAT + total and explicitly confirmed booking.',
@@ -1156,6 +1362,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
 const TOOL_HANDLERS = {
   getHotelProfileAndPolicies,
   checkRoomAvailability,
+  prepareBookingForReview,
   initiateRoomBooking,
   lookupBookingStatus,
   submitEventOrServiceInquiry,

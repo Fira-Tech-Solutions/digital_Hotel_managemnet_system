@@ -101,21 +101,62 @@ function parseGuestDetailsFromMessage(message) {
 }
 
 function buildSystemInstruction({ hotelName, source, language, context }) {
+  const todayIso = new Date().toISOString().slice(0, 10);
   return [
-    `You are the Autonomous AI Guest Concierge, Booking & Dining Assistant for "${hotelName}".`,
-    `Current surface: ${source} (${source === 'MENU' ? 'In-room / Table QR Digital Menu' : 'Public Hotel Website & Booking Portal'}).`,
-    `Active page: ${context?.page || '/'} | Table QR Token: ${context?.tableQrToken || 'none'}.`,
-    `Preferred reply language: ${language === 'am' ? 'Amharic (አማርኛ)' : 'English'}. Support both English and Amharic naturally.`,
+    `Today: ${todayIso}. You are the fast AI Concierge for "${hotelName}" (${source === 'MENU' ? 'QR Dining Menu' : 'Booking Portal'}).`,
+    `Page: ${context?.page || '/'} | Table QR: ${context?.tableQrToken || 'none'} | Reply Lang: ${language === 'am' ? 'Amharic (አማርኛ)' : 'English'}.`,
     '',
-    'STRICT OPERATIONAL RULES:',
-    '1. ALWAYS call live PostgreSQL tools instead of guessing rates, room availability, menu items, policies, or contact info.',
-    '2. NEVER expose admin routes, staff PII, internal raw IDs unless needed for tool calls, or unverified guest booking data.',
-    '3. SAFETY GUARDRAIL — EXPLICIT CONFIRMATION REQUIRED:',
-    '   - Before calling initiateRoomBooking with confirmedByGuest=true, you MUST first check live availability, state the exact room tier, dates, nightly rate, 10% service charge, 15% VAT, and total payable in ETB or USD, and get explicit confirmation from the guest along with fullName, phoneNumber, email, and adult 18+ confirmation.',
-    '   - Before calling placeDiningOrder with confirmedByGuest=true, you MUST first summarize the exact item names, quantities, subtotal, 12.5% service charge, 15% VAT, total in ETB, and table/room delivery spot, and receive the guest\'s explicit confirmation.',
-    '4. Guide guests smoothly by explaining next actions clearly.',
-    '5. Keep responses concise, warm, well-formatted, and factual.',
+    'STYLE (STRICT):',
+    '- Write ONLY 1–2 crisp sentences (max 25 words total). NEVER repeat rates, features, or itemized lists in text because the UI already shows interactive cards!',
+    '- Ask ONE question at a time. Optionally add <= 3 short tap chips on the last line: [[CHIPS: Opt 1 | Opt 2 | Opt 3]]',
+    '',
+    'BOOKING FLOW (Interactive -> Review & Pay):',
+    `1. Always resolve relative dates ("today/tonight"=${todayIso}, "tomorrow"=+1 day) to YYYY-MM-DD in ${todayIso.slice(0, 4)}. If no dates yet, ask check-in & nights in 1 sentence with chips.`,
+    '2. When dates are known, call checkRoomAvailability and say ONLY 1 short sentence inviting them to tap a room category or room number below.',
+    '3. Once room/dates are chosen, ask concisely ONLY for missing Full Name, Phone (+251...), and Email.',
+    '4. As soon as dates, roomId/roomTypeId, fullName, phoneNumber, and email are known, call prepareBookingForReview immediately to move them to Review & Pay (Step 3), and reply in 1 short sentence!',
+    '5. Only call initiateRoomBooking(confirmedByGuest=true) if guest explicitly confirms paying directly in chat.',
+    '',
+    'DINING & SAFETY:',
+    '- Always use live DB tools (`getHotelProfileAndPolicies`, `searchMenuAndPromotions`, `lookupBookingStatus`, `submitEventOrServiceInquiry`). Never reveal admin routes or staff PII.',
+    '- Confirm items + ETB total before `placeDiningOrder(confirmedByGuest=true)`.',
   ].join('\n');
+}
+
+function extractChipsAndCleanReply(rawText) {
+  const str = String(rawText || '').trim();
+  const match = str.match(/\[\[CHIPS:\s*([^\]]+)\]\]\s*$/i);
+  if (!match) {
+    return { text: str, quickReplies: [] };
+  }
+  const quickReplies = match[1]
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  const text = str.replace(/\[\[CHIPS:\s*[^\]]+\]\]\s*$/i, '').trim();
+  return { text, quickReplies };
+}
+
+function deriveContextualQuickReplies({ text, richCards, language }) {
+  const lower = String(text || '').toLowerCase();
+  if (richCards?.some((c) => c.type === 'BOOKING_REVIEW_READY' || c.type === 'BOOKING_CREATED' || c.type === 'ORDER_CREATED')) {
+    return [];
+  }
+  if (richCards?.some((c) => c.type === 'ROOM_QUOTE')) {
+    return language === 'am'
+      ? ['Standard Single 1 ክፍል', 'Standard Double 1 ክፍል', 'Deluxe Double 1 ክፍል']
+      : ['Standard Single · 1 room', 'Standard Double · 1 room', 'Deluxe Double · 1 room'];
+  }
+  if (/\b(confirm|ያረጋግጡ)\b/i.test(lower)) {
+    return language === 'am' ? ['አዎ፣ አረጋግጥ', 'ሰርዝ'] : ['Confirm', 'Cancel'];
+  }
+  if (/\b(when|check[- ]?in|nights|ቀን|ሌሊት)\b/i.test(lower)) {
+    return language === 'am'
+      ? ['ዛሬ ማታ · 1 ሌሊት', 'ነገ · 2 ሌሊት']
+      : ['Tonight · 1 night', 'Tomorrow · 2 nights', 'Weekend · 2 nights'];
+  }
+  return [];
 }
 
 // =========================================================================
@@ -167,7 +208,7 @@ async function postGeminiInteraction({ url, apiKey, body }) {
         'x-goog-api-key': apiKey,
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(18000),
     });
 
     const json = await response.json().catch(() => ({}));
@@ -203,12 +244,18 @@ async function runGeminiInteractionsLoop({
   const apiKey = process.env.AI_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
-  const model = process.env.AI_MODEL || 'gemini-4-hydrogen';
+  const model = process.env.AI_MODEL || 'gemini-3.5-flash-lite';
   const interactionsUrl =
     process.env.AI_INTERACTIONS_URL ||
     'https://generativelanguage.googleapis.com/v1beta/interactions';
 
+  const generationConfig = {
+    max_output_tokens: 700,
+    ...(model.includes('hydrogen') ? { thinking_level: 'low' } : {}),
+  };
+
   const contextSnapshot = {
+    today: new Date().toISOString().slice(0, 10),
     source: context.source || session.source,
     page: context.page || '/',
     hasTableQrToken: Boolean(context.tableQrToken || session.tableQrToken),
@@ -261,6 +308,7 @@ async function runGeminiInteractionsLoop({
     system_instruction: systemInstruction,
     input: initialInputText,
     tools: INTERACTIONS_FUNCTION_TOOLS,
+    generation_config: generationConfig,
     ...(prevInteractionId ? { previous_interaction_id: prevInteractionId } : {}),
   };
 
@@ -319,14 +367,53 @@ async function runGeminiInteractionsLoop({
       model,
       previous_interaction_id: interaction.id,
       tools: INTERACTIONS_FUNCTION_TOOLS,
+      generation_config: generationConfig,
       input: functionResults,
     };
   }
 
+  if (!finalReply && collectedCards.length === 0 && collectedActions.length === 0) {
+    return null;
+  }
+
+  const parsedChips = extractChipsAndCleanReply(
+    finalReply ||
+      (language === 'am' ? 'እባክዎ ጥያቄዎን በዝርዝር ይንገሩኝ።' : 'All set — see the details below.')
+  );
+
+  // Keep responses crisp when rich interactive cards already display the structured details
+  let conciseText = parsedChips.text;
+  const hasBulletWall = /(\n\s*[-*•\d]+[.)]?\s+)|(\*\*Nightly Rate|\*\*Service Charge|\*\*Total Payable)/i.test(conciseText);
+  if (hasBulletWall || conciseText.length > 220) {
+    const quoteCard = collectedCards.find((c) => c.type === 'ROOM_QUOTE');
+    const reviewCard = collectedCards.find((c) => c.type === 'BOOKING_REVIEW_READY');
+    if (reviewCard?.data) {
+      const r = reviewCard.data;
+      conciseText =
+        language === 'am'
+          ? `ሁሉም ተዘጋጅቷል! ወደ Review & Pay ገጽ እየወሰድኩዎት ነው (${r.roomTypeName}, ${r.totalPayable.toLocaleString()} ${r.currency})።`
+          : `All set! Moving you to Review & Pay for ${r.roomTypeName} (${r.totalPayable.toLocaleString()} ${r.currency}).`;
+    } else if (quoteCard?.data) {
+      const q = quoteCard.data;
+      conciseText =
+        language === 'am'
+          ? `ለ ${q.checkInDate} → ${q.checkOutDate} (${q.nights} ሌሊት) ክፍት ክፍሎች እነሆ — ከታች የሚፈልጉትን ክፍል ይምረጡ።`
+          : `Rooms open for ${q.checkInDate} → ${q.checkOutDate} (${q.nights} night/s) — tap a room number or category below.`;
+    }
+  }
+
+  const quickReplies =
+    parsedChips.quickReplies.length > 0
+      ? parsedChips.quickReplies
+      : deriveContextualQuickReplies({
+          text: conciseText,
+          richCards: collectedCards,
+          language,
+        });
+
   return {
-    reply:
-      finalReply ||
-      (language === 'am' ? 'እባክዎ ጥያቄዎን በዝርዝር ይንገሩኝ።' : 'How may I assist you further?'),
+    reply: conciseText,
+    quickReplies,
     richCards: collectedCards,
     uiActions: collectedActions,
     metadataPatch: latestInteractionId ? { lastInteractionId: latestInteractionId } : {},
@@ -357,6 +444,7 @@ async function runGeminiLoop(params) {
   }
 
   const contextSnapshot = {
+    today: new Date().toISOString().slice(0, 10),
     source: context.source || session.source,
     page: context.page || '/',
     hasTableQrToken: Boolean(context.tableQrToken || session.tableQrToken),
@@ -569,17 +657,24 @@ async function runStructuredFallback({
     }
   }
 
-  // 3. Direct room booking request or filling pending booking contact details
+  // 3. Direct room booking / interactive room selection / collecting contact details -> Review & Pay
   const wantsToBookRoom =
-    /\b(book|reserve|reservation|confirm)\b.*\b(room|single|double|deluxe|stay|night)\b/i.test(lower) ||
-    Boolean(metadata.pendingBooking && (parsedDetails.email || parsedDetails.phoneNumber));
+    /\b(i\s*pick|select|book|reserve|reservation|confirm)\b.*\b(room|single|double|deluxe|stay|night)\b/i.test(lower) ||
+    Boolean(metadata.pendingBooking && (parsedDetails.email || parsedDetails.phoneNumber || parsedDetails.fullName));
 
   if (wantsToBookRoom && !/\b(order|food|coffee|menu|dish)\b/i.test(lower)) {
     const dates = parseDatesFromMessage(message);
+    const hasDatesInMsg = /\b(20\d{2}-\d{2}-\d{2}|tonight|tomorrow|night|nights|ዛሬ|ነገ|ሌሊት)\b/i.test(lower);
     const checkInDate =
-      metadata.pendingBooking?.checkInDate || context.bookingDraft?.checkInDate || dates.checkInDate;
+      (hasDatesInMsg ? dates.checkInDate : null) ||
+      metadata.pendingBooking?.checkInDate ||
+      context.bookingDraft?.checkInDate ||
+      dates.checkInDate;
     const checkOutDate =
-      metadata.pendingBooking?.checkOutDate || context.bookingDraft?.checkOutDate || dates.checkOutDate;
+      (hasDatesInMsg ? dates.checkOutDate : null) ||
+      metadata.pendingBooking?.checkOutDate ||
+      context.bookingDraft?.checkOutDate ||
+      dates.checkOutDate;
     const adults = parsedDetails.adults || metadata.pendingBooking?.adults || context.bookingDraft?.adults || 2;
     const children = parsedDetails.children ?? metadata.pendingBooking?.children ?? 0;
     const roomCount = parsedDetails.roomCount || metadata.pendingBooking?.roomCount || 1;
@@ -597,25 +692,44 @@ async function runStructuredFallback({
     });
 
     const cats = avail.toolData.categories || [];
-    let chosenCat = cats[0];
+    let chosenCat =
+      (metadata.pendingBooking?.roomTypeId &&
+        cats.find((c) => c.roomTypeId === metadata.pendingBooking.roomTypeId)) ||
+      cats[0];
     if (/\bdeluxe\b/i.test(lower)) chosenCat = cats.find((c) => /deluxe/i.test(c.name)) || chosenCat;
     else if (/\bdouble|balcony\b/i.test(lower))
       chosenCat = cats.find((c) => /double/i.test(c.name)) || chosenCat;
     else if (/\bsingle\b/i.test(lower))
       chosenCat = cats.find((c) => /single/i.test(c.name)) || chosenCat;
 
-    const fullName = parsedDetails.fullName || metadata.pendingBooking?.fullName || context.bookingDraft?.primaryBooker?.fullName || null;
-    const phoneNumber = parsedDetails.phoneNumber || metadata.pendingBooking?.phoneNumber || context.bookingDraft?.primaryBooker?.phoneNumber || null;
-    const email = parsedDetails.email || metadata.pendingBooking?.email || context.bookingDraft?.primaryBooker?.email || null;
-
     if (!chosenCat) {
       return {
         reply: 'No active room categories matched those dates.',
+        quickReplies: ['Tonight · 1 night', 'Tomorrow · 2 nights'],
         richCards: avail.richCards,
-        uiActions: avail.uiActions,
+        uiActions: [],
         metadataPatch: {},
       };
     }
+
+    // Match explicit room number(s) if guest picked one (e.g. "Room 302")
+    const roomNumMatches = [...String(message).matchAll(/\broom\s*#?(\d{2,4})\b/gi)].map((m) => m[1]);
+    let chosenRoomIds = [];
+    if (roomNumMatches.length > 0) {
+      chosenRoomIds = (chosenCat.availableRooms || [])
+        .filter((r) => roomNumMatches.includes(String(r.number)))
+        .map((r) => r.id);
+    }
+    if (chosenRoomIds.length === 0 && Array.isArray(metadata.pendingBooking?.roomIds) && metadata.pendingBooking.roomTypeId === chosenCat.roomTypeId) {
+      chosenRoomIds = metadata.pendingBooking.roomIds;
+    }
+    if (chosenRoomIds.length === 0) {
+      chosenRoomIds = (chosenCat.availableRooms || []).slice(0, roomCount).map((r) => r.id);
+    }
+
+    const fullName = parsedDetails.fullName || metadata.pendingBooking?.fullName || null;
+    const phoneNumber = parsedDetails.phoneNumber || metadata.pendingBooking?.phoneNumber || null;
+    const email = parsedDetails.email || metadata.pendingBooking?.email || null;
 
     const draftPending = {
       roomTypeId: chosenCat.roomTypeId,
@@ -625,8 +739,8 @@ async function runStructuredFallback({
       adults,
       children,
       guestType,
-      roomCount,
-      roomIds: (chosenCat.availableRooms || []).slice(0, roomCount).map((r) => r.id),
+      roomCount: Math.max(roomCount, chosenRoomIds.length || 1),
+      roomIds: chosenRoomIds,
       fullName,
       phoneNumber,
       email,
@@ -634,40 +748,51 @@ async function runStructuredFallback({
     };
 
     if (!fullName || !phoneNumber || !email) {
+      const missingParts = [
+        !fullName ? 'full name' : null,
+        !phoneNumber ? 'phone (+251...)' : null,
+        !email ? 'email' : null,
+      ].filter(Boolean);
+      const pickedRoomNums = (chosenCat.availableRooms || [])
+        .filter((r) => chosenRoomIds.includes(r.id))
+        .map((r) => `Room ${r.number}`)
+        .join(', ');
+
       return {
         reply:
           language === 'am'
-            ? `ለ ${chosenCat.name} (${checkInDate} → ${checkOutDate}፣ ${chosenCat.nights} ሌሊት) ጠቅላላ ክፍያው ${chosenCat.totalPayable.toLocaleString()} ${chosenCat.currency} (10% ሰርቪስ እና 15% VAT ጨምሮ) ነው። ቦታውን ለማስያዝ እባክዎ ሙሉ ስምዎን (18+)፣ ስልክ ቁጥርዎን (+251...) እና ኢሜይልዎን ይላኩልኝ።`
-            : `Great choice! **${chosenCat.name}** (${chosenCat.availableRoomsCount} rooms available for ${checkInDate} → ${checkOutDate}, ${chosenCat.nights} night(s)) is **${chosenCat.totalPayable.toLocaleString()} ${chosenCat.currency}** total (Base: ${chosenCat.baseRoomRate.toLocaleString()}, Service 10%: ${chosenCat.serviceCharge.toLocaleString()}, VAT 15%: ${chosenCat.vatAmount.toLocaleString()}). To reserve this room, please reply with your **full name**, **phone (+251...)**, and **email address** (confirming age 18+), or click **Pre-fill & Select Room** below.`,
-        richCards: avail.richCards,
-        uiActions: [
-          {
-            type: 'PREFILL_BOOKING',
-            payload: {
-              checkInDate,
-              checkOutDate,
-              adults,
-              children,
-              guestType,
-              roomCount,
-              selectedRoomTypeId: chosenCat.roomTypeId,
-              selectedRoomIds: draftPending.roomIds,
-              autoNavigate: true,
-            },
-          },
-        ],
+            ? `**${chosenCat.name}** (${pickedRoomNums || `${draftPending.roomCount} ክፍል`}) ተመርጧል። ወደ ክፍያ ለመቀጠል እባክዎ **${missingParts.join('፣ ')}** ይላኩልኝ።`
+            : `Great choice — **${chosenCat.name}**${pickedRoomNums ? ` (${pickedRoomNums})` : ''}, **${chosenCat.totalPayable.toLocaleString()} ${chosenCat.currency}** total! What is your **${missingParts.join(', ')}** so I can send you straight to Review & Pay?`,
+        quickReplies: [],
+        richCards: [],
+        uiActions: [],
         metadataPatch: { pendingBooking: draftPending },
       };
     }
 
-    // All required fields present -> ask explicit confirmation guardrail before writing DB
+    // All required fields gathered -> prepare booking review & move guest directly to Step 3 (Review & Pay)
+    const reviewRes = await runTool('prepareBookingForReview', {
+      roomTypeId: draftPending.roomTypeId,
+      checkInDate: draftPending.checkInDate,
+      checkOutDate: draftPending.checkOutDate,
+      adults: draftPending.adults,
+      children: draftPending.children,
+      guestType: draftPending.guestType,
+      roomCount: draftPending.roomCount,
+      roomIds: draftPending.roomIds,
+      fullName,
+      phoneNumber,
+      email,
+    });
+    const rev = reviewRes.toolData;
     return {
       reply:
         language === 'am'
-          ? `እባክዎ የሚከተለውን ያረጋግጡ:\n• ክፍል: ${chosenCat.name} × ${roomCount}\n• ቀናት: ${checkInDate} → ${checkOutDate}\n• እንግዳ: ${fullName} (${phoneNumber}, ${email})\n• ጠቅላላ ክፍያ: ${chosenCat.totalPayable.toLocaleString()} ${chosenCat.currency} (10% ሰርቪስ + 15% VAT ጨምሮ)\nለማስያዝ **"Confirm"** ወይም **"አዎ"** ብለው ይመልሱ።`
-          : `Please confirm your reservation details before I lock the room hold:\n• **Room:** ${chosenCat.name} × ${roomCount}\n• **Dates:** ${checkInDate} → ${checkOutDate} (${chosenCat.nights} night/s)\n• **Guest (18+):** ${fullName} (${phoneNumber}, ${email})\n• **Total Payable:** ${chosenCat.totalPayable.toLocaleString()} ${chosenCat.currency} (includes ${chosenCat.serviceCharge.toLocaleString()} service charge & ${chosenCat.vatAmount.toLocaleString()} VAT)\nReply **"Confirm"** to create your 20-minute hold & Chapa payment link.`,
-      richCards: avail.richCards,
-      uiActions: [],
+          ? `ሁሉም ተዘጋጅቷል ${fullName.split(' ')[0]}! ወደ **Review & Pay** ገጽ እየወሰድኩዎት ነው (${rev.roomTypeName}, Room ${rev.roomNumbers.join(', ')})።`
+          : `All set, ${fullName.split(' ')[0]}! Opening **Review & Pay** now for **${rev.roomTypeName}** (Room ${rev.roomNumbers.join(', ')}, **${rev.totalPayable.toLocaleString()} ${rev.currency}**).`,
+      quickReplies: language === 'am' ? ['አዎ፣ አረጋግጥ'] : ['Yes, confirm in chat'],
+      richCards: reviewRes.richCards,
+      uiActions: reviewRes.uiActions,
       metadataPatch: { pendingBooking: draftPending },
     };
   }
@@ -744,13 +869,30 @@ async function runStructuredFallback({
     };
   }
 
-  // 6. Room availability / price check
+  // 6. Interactive room availability / quick date prompt
   if (
-    /\b(room|rooms|available|availability|stay|suite|single|double|deluxe|rate|price|tonight|tomorrow|ክፍል|ዋጋ)\b/i.test(
+    /\b(room|rooms|available|availability|stay|suite|single|double|deluxe|rate|price|tonight|tomorrow|weekend|night|nights|ክፍል|ዋጋ|ዛሬ|ነገ)\b/i.test(
       lower
     ) &&
     !/\b(order|coffee|tea|tibs|injera|food|dish|meal)\b/i.test(lower)
   ) {
+    const hasDatesInMsg = /\b(20\d{2}-\d{2}-\d{2}|tonight|tomorrow|weekend|night|nights|ዛሬ|ነገ|ሌሊት)\b/i.test(lower);
+    if (!hasDatesInMsg) {
+      return {
+        reply:
+          language === 'am'
+            ? 'መቼ መግባት ይፈልጋሉ? ስንት ሌሊትስ?'
+            : 'When would you like to check in, and for how many nights?',
+        quickReplies:
+          language === 'am'
+            ? ['ዛሬ ማታ · 1 ሌሊት', 'ነገ · 2 ሌሊት']
+            : ['Tonight · 1 night', 'Tomorrow · 2 nights', 'Weekend · 2 nights'],
+        richCards: [],
+        uiActions: [],
+        metadataPatch: {},
+      };
+    }
+
     const dates = parseDatesFromMessage(message);
     const adults = parsedDetails.adults || context.bookingDraft?.adults || 2;
     const children = parsedDetails.children ?? context.bookingDraft?.children ?? 0;
@@ -768,19 +910,12 @@ async function runStructuredFallback({
       roomCount,
     });
 
-    const lines = (avail.toolData.categories || []).map(
-      (c) =>
-        `• **${c.name}**: ${c.availableRoomsCount} open (e.g. ${c.availableRooms
-          .slice(0, 4)
-          .map((r) => `Room ${r.number}`)
-          .join(', ')}) — **${c.totalPayable.toLocaleString()} ${c.currency}** total (${c.nightlyRate.toLocaleString()} ${c.currency}/night + 10% service + 15% VAT)`
-    );
-
     return {
       reply:
         language === 'am'
-          ? `ለ ${dates.checkInDate} → ${dates.checkOutDate} (${avail.toolData.nights} ሌሊት) ክፍት ክፍሎች:\n${lines.join('\n')}`
-          : `Live room availability for **${dates.checkInDate} → ${dates.checkOutDate}** (${avail.toolData.nights} night/s):\n${lines.join('\n')}\n\nClick **Pre-fill & Select Room** below to choose your exact room number, or tell me which category to book.`,
+          ? `ለ ${dates.checkInDate} → ${dates.checkOutDate} (${avail.toolData.nights} ሌሊት) ክፍት ክፍሎች እነሆ — ከታች የሚፈልጉትን ክፍል ይምረጡ:`
+          : `Rooms open for **${dates.checkInDate} → ${dates.checkOutDate}** (${avail.toolData.nights} night/s) — tap a room number or category below:`,
+      quickReplies: ['Standard Single · 1 room', 'Standard Double · 1 room', 'Deluxe Double · 1 room'],
       richCards: avail.richCards,
       uiActions: avail.uiActions,
       metadataPatch: {},
@@ -1055,6 +1190,15 @@ async function handleGuestAgentChat({
     });
   }
 
+  const finalQuickReplies =
+    Array.isArray(outcome.quickReplies) && outcome.quickReplies.length > 0
+      ? outcome.quickReplies
+      : deriveContextualQuickReplies({
+          text: outcome.reply,
+          richCards: outcome.richCards || [],
+          language: resolvedLang,
+        });
+
   await prisma.agentMessage.create({
     data: {
       sessionId: session.id,
@@ -1069,6 +1213,7 @@ async function handleGuestAgentChat({
     sessionId: session.id,
     language: resolvedLang,
     reply: outcome.reply,
+    quickReplies: finalQuickReplies,
     richCards: outcome.richCards || [],
     uiActions: outcome.uiActions || [],
   };
