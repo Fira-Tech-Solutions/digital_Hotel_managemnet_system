@@ -486,12 +486,19 @@ export default function BookingConfirmationPage() {
                   <CheckCircle2 className={`w-5 h-5 ${isConfirmed ? 'text-emerald-400' : 'text-gold'}`} />
                   <h2 className="font-display text-2xl text-ivory font-semibold">
                     {booking.roomType?.name || 'Reservation'}
+                    {(booking.roomCount || 1) > 1 ? ` (${booking.roomCount} Rooms)` : ''}
                   </h2>
                 </div>
-                {booking.room?.number && (
+                {booking.assignedRooms && booking.assignedRooms.length > 0 ? (
                   <span className="px-3 py-1 bg-gold/10 border border-gold/30 text-gold text-xs font-mono">
-                    Suite / Room #{booking.room.number}
+                    Room{booking.assignedRooms.length > 1 ? 's' : ''} #{booking.assignedRooms.map((r) => r.number).join(', #')}
                   </span>
+                ) : (
+                  booking.room?.number && (
+                    <span className="px-3 py-1 bg-gold/10 border border-gold/30 text-gold text-xs font-mono">
+                      Room #{booking.room.number}
+                    </span>
+                  )
                 )}
               </div>
 
@@ -533,7 +540,10 @@ export default function BookingConfirmationPage() {
                 </div>
 
                 <div className="flex justify-between py-1">
-                  <span className="text-ivory/50">Base Room Rate ({booking.nights} nights)</span>
+                  <span className="text-ivory/50">
+                    Base Room Rate ({booking.nights} {booking.nights === 1 ? 'night' : 'nights'}
+                    {(booking.roomCount || 1) > 1 ? ` × ${booking.roomCount} rooms` : ''})
+                  </span>
                   <span className="font-mono text-ivory">{formatBookingMoney(booking.baseRoomRate, cur)}</span>
                 </div>
                 <div className="flex justify-between py-1">

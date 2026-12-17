@@ -375,6 +375,10 @@ async function verifyAndFinalizePayment(txRef) {
           guest: { select: { id: true, firstName: true, lastName: true, fullName: true, email: true, phone: true } },
           roomType: { select: { id: true, name: true } },
           room: { select: { id: true, number: true } },
+          bookingRooms: {
+            include: { room: { select: { id: true, number: true, floor: true } } },
+            orderBy: { room: { number: 'asc' } },
+          },
         },
       });
     }
@@ -538,6 +542,10 @@ async function verifyAndFinalizePayment(txRef) {
           },
           roomType: { select: { id: true, name: true } },
           room: { select: { id: true, number: true } },
+          bookingRooms: {
+            include: { room: { select: { id: true, number: true, floor: true } } },
+            orderBy: { room: { number: 'asc' } },
+          },
         };
         if (claim.count === 1) {
           const existingBooking = await db.booking.findUnique({ where: { id: tx.orderId } });

@@ -85,14 +85,24 @@ async function generateBookingTicketPdf({ booking, verificationUrl }) {
     let y = 180;
     doc.fillColor('#374151').font('Helvetica-Bold').fontSize(10).text('GUEST & STAY DETAILS', 48, y);
     y += 18;
+    const assignedRoomNumbers =
+      Array.isArray(booking.bookingRooms) && booking.bookingRooms.length > 0
+        ? booking.bookingRooms.map((br) => br.room?.number).filter(Boolean)
+        : booking.room?.number
+          ? [booking.room.number]
+          : [];
+    const roomCount = Math.max(1, Number(booking.roomCount || assignedRoomNumbers.length || 1));
+
     const stayRows = [
       ['Primary Booker', guestName],
       ['Phone / Email', `${booking.guest?.phone || '—'} • ${booking.guest?.email || '—'}`],
       ['Guest Classification', `${booking.guestType || 'DOMESTIC'} (${currency})`],
       [
         'Accommodation',
-        `${booking.roomType?.name || 'Suite'}${
-          booking.room?.number ? ` • Assigned Room ${booking.room.number}` : ''
+        `${booking.roomType?.name || 'Room'}${roomCount > 1 ? ` (${roomCount} rooms)` : ''}${
+          assignedRoomNumbers.length > 0
+            ? ` • Room${assignedRoomNumbers.length > 1 ? 's' : ''} #${assignedRoomNumbers.join(', #')}`
+            : ''
         }`,
       ],
       [
@@ -137,7 +147,9 @@ async function generateBookingTicketPdf({ booking, verificationUrl }) {
 
     const receiptRows = [
       [
-        `Base Room Rate (${formatMoney(booking.nightlyRate, currency)} × ${booking.nights || 1} nights)`,
+        `Base Room Rate (${formatMoney(booking.nightlyRate, currency)} × ${booking.nights || 1} night${
+          (booking.nights || 1) > 1 ? 's' : ''
+        }${roomCount > 1 ? ` × ${roomCount} rooms` : ''})`,
         formatMoney(booking.baseRoomRate, currency),
       ],
       ['Service Charge (10%)', formatMoney(booking.serviceCharge, currency)],
