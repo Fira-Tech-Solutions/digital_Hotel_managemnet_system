@@ -13,6 +13,7 @@ import { FilterModal } from './components/FilterModal';
 import { SidebarDrawer } from './components/SidebarDrawer';
 import { TableModal } from './components/TableModal';
 import { PaymentCallbackView } from './components/PaymentCallbackView';
+import { AgentConciergeDrawer } from './components/AgentConciergeDrawer';
 import { MENU_ITEMS } from './data/menuData';
 import {
   Dish,
@@ -822,6 +823,25 @@ export default function App() {
     setPriceSort('all');
   };
 
+  const handleAgentOrderCreated = useCallback(
+    (apiOrder: ApiOrder) => {
+      if (!apiOrder?.id) return;
+      const mapped = mapApiOrderToOrder(
+        apiOrder,
+        apiOrder.locationName || apiOrder.table?.number || tableNumber,
+        suiteNumber
+      );
+      setCurrentOrder(mapped);
+      if (apiOrder.guestSessionId) {
+        setGuestSessionId(apiOrder.guestSessionId);
+      }
+      trackedOrderIdRef.current = apiOrder.id;
+      trackOrder(apiOrder.id);
+      setCart([]);
+    },
+    [tableNumber, suiteNumber]
+  );
+
   return (
     <div className="h-[100dvh] w-full bg-[#090807] text-[#eae5db] flex justify-center overflow-hidden overscroll-none selection:bg-[#d4af37]/30 selection:text-[#f7e096]">
       <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-[#0e0d0b] relative flex flex-col shadow-2xl overflow-hidden border-x border-[#1c1813] md:border-x-0">
@@ -1020,6 +1040,19 @@ export default function App() {
           onClose={() => setIsTableModalOpen(false)}
           scannedLocation={scannedLocation}
           onLocationResolved={handleLocationResolved}
+        />
+
+        <AgentConciergeDrawer
+          hotelName={scannedLocation?.hotelName || 'Dembel View International Hotel'}
+          currentTab={currentTab}
+          scannedLocation={scannedLocation}
+          cart={cart}
+          dishes={menuDishes}
+          hasScannedQr={hasScannedQr}
+          onRequestScanQr={() => setIsTableModalOpen(true)}
+          onAddToCart={handleAddToCart}
+          onNavigateTab={(tab) => setCurrentTab(tab)}
+          onOrderCreated={handleAgentOrderCreated}
         />
       </div>
     </div>

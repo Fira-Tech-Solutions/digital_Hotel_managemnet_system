@@ -18,6 +18,25 @@ const orderInclude = {
   },
 };
 
+function enrichOrderForDispatch(order, menuItemMap) {
+  return {
+    ...order,
+    items: (order.items || []).map((it) => {
+      const mi = menuItemMap.get(it.menuItemId);
+      const deptCode = mi?.department?.code ? String(mi.department.code).toUpperCase() : null;
+      const catName = mi?.category?.name ? String(mi.category.name).toLowerCase() : '';
+      const isDrink =
+        deptCode === 'BAR' ||
+        /bar|drink|beverage|cocktail|wine|coffee|tea|juice|lounge/.test(catName);
+      return {
+        ...it,
+        departmentCode: deptCode || (isDrink ? 'BAR' : 'KITCHEN'),
+        categoryType: isDrink ? 'drink' : 'food',
+      };
+    }),
+  };
+}
+
 // ==========================================================
 // GUEST — submit an order
 // ==========================================================
@@ -36,33 +55,47 @@ const createOrderSchema = z.object({
   items: z.array(orderItemSchema).min(1),
 });
 
-// POST /api/public/orders
-exports.createOrder = catchAsync(async (req, res) => {
-  const data = createOrderSchema.parse(req.body);
-
-  const table = await prisma.table.findUnique({ where: { id: data.tableId } });
-  if (!table || !table.isActive) throw new ApiError(404, 'Invalid table');
+/**
+ * Shared server-authoritative order creation helper used by both
+ * POST /api/public/orders and the Autonomous Guest Concierge agent.
+ */
+async function createOrderCore({
+  tableId,
+  notes,
+  familyPlanCode,
+  items,
+  guestId = null,
+  bookingId = null,
+  markPaid = false,
+}) {
+  const table = await prisma.table.findUnique({ where: { id: tableId } });
+  if (!table || !table.isActive) throw new ApiError(404, 'Invalid or inactive table/location');
 
   // Fetch all referenced menu items + options in one go, validate & price server-side.
   // NEVER trust client-submitted prices — always recompute from the DB.
-  const menuItemIds = [...new Set(data.items.map((i) => i.menuItemId))];
+  const menuItemIds = [...new Set(items.map((i) => i.menuItemId))];
   const menuItems = await prisma.menuItem.findMany({
     where: { id: { in: menuItemIds } },
-    include: { customizationGroups: { include: { options: true } } },
+    include: {
+      category: { select: { name: true } },
+      department: { select: { code: true, name: true } },
+      customizationGroups: { include: { options: true } },
+    },
   });
   const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
 
   let subtotal = 0;
   const orderItemsData = [];
 
-  for (const line of data.items) {
+  for (const line of items) {
     const menuItem = menuItemMap.get(line.menuItemId);
     if (!menuItem || !menuItem.isAvailable) {
       throw new ApiError(400, `"${menuItem?.name || 'An item'}" is no longer available`);
     }
 
     const allOptions = menuItem.customizationGroups.flatMap((g) => g.options);
-    const selectedOptions = allOptions.filter((o) => line.optionIds.includes(o.id));
+    const selectedOptionIds = Array.isArray(line.optionIds) ? line.optionIds : [];
+    const selectedOptions = allOptions.filter((o) => selectedOptionIds.includes(o.id));
 
     const optionsTotal = selectedOptions.reduce((sum, o) => sum + Number(o.priceDelta), 0);
     const lineTotal = (Number(menuItem.price) + optionsTotal) * line.quantity;
@@ -85,8 +118,8 @@ exports.createOrder = catchAsync(async (req, res) => {
   }
 
   let familyPlan = null;
-  if (data.familyPlanCode) {
-    const normalizedCode = data.familyPlanCode.trim().toUpperCase();
+  if (familyPlanCode) {
+    const normalizedCode = familyPlanCode.trim().toUpperCase();
     familyPlan = await prisma.familyPlan.findUnique({ where: { code: normalizedCode } });
     if (!familyPlan || !familyPlan.isActive || familyPlan.hotelId !== table.hotelId) {
       throw new ApiError(400, 'Family plan code is invalid or inactive');
@@ -110,23 +143,48 @@ exports.createOrder = catchAsync(async (req, res) => {
     data: {
       hotelId: table.hotelId,
       tableId: table.id,
+      guestId: guestId || null,
+      bookingId: bookingId || null,
       familyPlanId: familyPlan ? familyPlan.id : null,
       familyPlanCode: familyPlan ? familyPlan.code : null,
       locationName: locationLabel,
       locationType: table.locationType || 'RESTAURANT_TABLE',
       floor: table.floor ?? null,
-      notes: data.notes,
+      notes,
       subtotal: totals.subtotal,
       discountAmount: totals.discountAmount,
       serviceCharge: totals.serviceCharge,
       vatAmount: totals.vatAmount,
       total: totals.total,
       currency: totals.currency,
-      paymentStatus: 'PENDING',
+      paymentStatus: markPaid ? 'COMPLETED' : 'PENDING',
+      ...(markPaid ? { paidAt: new Date() } : {}),
       guestSessionId,
       items: { create: orderItemsData },
     },
     include: orderInclude,
+  });
+
+  return {
+    order,
+    enrichedOrder: enrichOrderForDispatch(order, menuItemMap),
+    totals,
+    table,
+    familyPlan,
+  };
+}
+
+exports.orderInclude = orderInclude;
+exports.createOrderCore = createOrderCore;
+
+// POST /api/public/orders
+exports.createOrder = catchAsync(async (req, res) => {
+  const data = createOrderSchema.parse(req.body);
+  const { order } = await createOrderCore({
+    tableId: data.tableId,
+    notes: data.notes,
+    familyPlanCode: data.familyPlanCode,
+    items: data.items,
   });
 
   // Note: Kitchen dispatch (emitNewOrder) is intentionally deferred until

@@ -1,74 +1,576 @@
-import { useState } from 'react';
-import { X, MessageSquare } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  X,
+  MessageSquare,
+  Send,
+  Loader2,
+  BedDouble,
+  ExternalLink,
+  RotateCcw,
+  Sparkles,
+  CheckCircle2,
+  UtensilsCrossed,
+  ArrowRight,
+} from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useHotel } from '../../context/HotelContext';
+import {
+  sendConciergeChat,
+  AgentRichCard,
+  AgentUiAction,
+} from '../../lib/api';
+import {
+  loadBookingDraft,
+  saveBookingDraft,
+} from '../../store/bookingDraftStore';
 
-const services = [
-  { label: 'Room Service', href: '/dining', icon: '🍽' },
-  { label: 'Restaurant', href: '/dining', icon: '🍷' },
-  { label: 'Spa & Wellness', href: '/wellness', icon: '✨' },
-  { label: 'Housekeeping', href: '/contact', icon: '🧹' },
-  { label: 'Airport Transfer', href: '/services', icon: '🚗' },
-  { label: 'Experiences', href: '/experiences', icon: '🌟' },
-  { label: 'Events', href: '/events', icon: '🎉' },
-  { label: 'Contact Concierge', href: '/contact', icon: '📞' },
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  richCards?: AgentRichCard[];
+  uiActions?: AgentUiAction[];
+}
+
+const SESSION_STORAGE_KEY = 'hms_portfolio_agent_session_id';
+
+const QUICK_PROMPTS_EN = [
+  'Check room availability',
+  'Book a conference / event',
+  'Find my booking',
 ];
 
+const QUICK_PROMPTS_AM = [
+  'ዛሬ ክፍት ክፍል አለ?',
+  'የስብሰባ አዳራሽ እና ኬተሪንግ',
+  'ቦታዬን ፈልግልኝ',
+];
+
+function formatFormattedText(text: string): React.ReactNode {
+  return String(text || '')
+    .split('\n')
+    .map((line, lineIdx) => {
+      const segments = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+      return (
+        <span key={lineIdx} className="block leading-relaxed">
+          {segments.map((seg, i) => {
+            if (seg.startsWith('**') && seg.endsWith('**')) {
+              return (
+                <strong key={i} className="font-semibold text-inherit">
+                  {seg.slice(2, -2)}
+                </strong>
+              );
+            }
+            if (seg.startsWith('`') && seg.endsWith('`')) {
+              return (
+                <code
+                  key={i}
+                  className="px-1.5 py-0.5 rounded bg-[#162436]/10 text-[#162436] font-mono text-[11px]"
+                >
+                  {seg.slice(1, -1)}
+                </code>
+              );
+            }
+            return <React.Fragment key={i}>{seg}</React.Fragment>;
+          })}
+        </span>
+      );
+    });
+}
+
 export function ConciergeButton() {
+  const { hotel } = useHotel();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [isOpen, setIsOpen] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'am'>('en');
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem(SESSION_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: 'welcome',
+      role: 'assistant',
+      content:
+        'Hello! I am your 24/7 AI Concierge. I can check live room numbers & rates, pre-fill or book a room with Chapa payment, look up reservations, or submit conference & catering requests.',
+    },
+  ]);
+
+  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen, loading]);
+
+  const applyPrefillBooking = (payload: any, shouldNavigate = true) => {
+    const { draft } = loadBookingDraft(payload.selectedRoomTypeId || undefined);
+    const fullName = String(payload.fullName || '').trim();
+    const parts = fullName ? fullName.split(/\s+/) : [];
+    const updated = {
+      ...draft,
+      checkInDate: payload.checkInDate || draft.checkInDate,
+      checkOutDate: payload.checkOutDate || draft.checkOutDate,
+      adults: Number(payload.adults || draft.adults || 2),
+      children: Number(payload.children ?? draft.children ?? 0),
+      guestType: payload.guestType || draft.guestType,
+      selectedRoomTypeId: payload.selectedRoomTypeId || draft.selectedRoomTypeId,
+      roomCount: Math.max(1, Number(payload.roomCount || draft.roomCount || 1)),
+      selectedRoomIds: Array.isArray(payload.selectedRoomIds)
+        ? payload.selectedRoomIds
+        : draft.selectedRoomIds,
+      primaryBooker: {
+        ...draft.primaryBooker,
+        firstName: parts[0] || draft.primaryBooker.firstName,
+        lastName: parts.slice(1).join(' ') || draft.primaryBooker.lastName,
+        fullName: fullName || draft.primaryBooker.fullName,
+        phoneNumber: payload.phoneNumber || draft.primaryBooker.phoneNumber,
+        email: payload.email || draft.primaryBooker.email,
+      },
+      currentCheckoutStep: payload.step ?? 1,
+    };
+    saveBookingDraft(updated);
+    window.dispatchEvent(new Event('hms:booking-draft-updated'));
+    if (shouldNavigate) {
+      navigate('/booking');
+    }
+  };
+
+  const executeUiActions = (actions: AgentUiAction[]) => {
+    for (const action of actions) {
+      if (action.type === 'PREFILL_BOOKING' && action.payload) {
+        applyPrefillBooking(action.payload, Boolean(action.payload.autoNavigate));
+      } else if (action.type === 'NAVIGATE' && action.payload?.path) {
+        navigate(action.payload.path);
+      }
+    }
+  };
+
+  const handleSend = async (overrideText?: string) => {
+    const trimmed = String(overrideText ?? input).trim();
+    if (!trimmed || loading) return;
+
+    setError(null);
+    if (!overrideText) setInput('');
+
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      content: trimmed,
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setLoading(true);
+
+    try {
+      const { draft } = loadBookingDraft();
+      const res = await sendConciergeChat({
+        sessionId,
+        message: trimmed,
+        language,
+        context: {
+          source: 'PORTFOLIO',
+          page: location.pathname,
+          bookingDraft: {
+            checkInDate: draft.checkInDate,
+            checkOutDate: draft.checkOutDate,
+            adults: draft.adults,
+            children: draft.children,
+            roomCount: draft.roomCount,
+            selectedRoomTypeId: draft.selectedRoomTypeId,
+            guestType: draft.guestType,
+          },
+        },
+      });
+
+      if (res.success && res.data) {
+        const data = res.data;
+        if (data.sessionId) {
+          setSessionId(data.sessionId);
+          try {
+            sessionStorage.setItem(SESSION_STORAGE_KEY, data.sessionId);
+          } catch {
+            // ignore
+          }
+        }
+        const assistantMsg: ChatMessage = {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          content: data.reply,
+          richCards: data.richCards,
+          uiActions: data.uiActions,
+        };
+        setMessages((prev) => [...prev, assistantMsg]);
+        if (Array.isArray(data.uiActions) && data.uiActions.length > 0) {
+          executeUiActions(data.uiActions);
+        }
+      }
+    } catch (err: any) {
+      setError(err.message || 'Unable to reach Concierge right now.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSessionId(null);
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setMessages([
+      {
+        id: 'welcome-reset',
+        role: 'assistant',
+        content:
+          language === 'am'
+            ? 'አዲስ ውይይት ተጀምሯል። ክፍል መፈለግ፣ ማስያዝ ወይም ስለ ሆቴላችን መጠየቅ ይችላሉ።'
+            : 'Started a fresh session. How can I assist with your stay or event today?',
+      },
+    ]);
+    setError(null);
+  };
+
+  const hotelName = hotel?.name || 'Dembel View International Hotel';
+  const hotelLogo = hotel?.logoUrl || '/logo.svg';
+  const quickPrompts = language === 'am' ? QUICK_PROMPTS_AM : QUICK_PROMPTS_EN;
 
   return (
     <>
-      {/* Floating button */}
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3 bg-gold text-primary text-[10px] font-semibold tracking-[0.15em] uppercase shadow-lg shadow-gold/20 hover:bg-gold-light transition-all duration-300 hover:scale-105"
-        aria-label="Open concierge"
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#162436] text-white border border-[#E89B4B]/45 text-xs font-semibold tracking-[0.1em] uppercase shadow-xl hover:bg-[#274060] transition-colors duration-200 cursor-pointer"
+        aria-label="Ask Concierge"
       >
-        <MessageSquare className="w-4 h-4" />
-        Concierge
+        <Sparkles className="w-4 h-4 text-[#E89B4B]" />
+        <span>Ask Concierge</span>
       </button>
 
-      {/* Panel */}
       <div
-        className={`fixed inset-0 z-[90] flex items-end sm:items-center justify-end sm:justify-end p-0 sm:p-6 transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[90] flex justify-end transition-opacity duration-200 ${
           isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
-        <div className="absolute inset-0 bg-primary/60 backdrop-blur-sm" onClick={() => setIsOpen(false)} />
-        <div className={`relative z-10 w-full sm:w-96 bg-surface border border-white/5 shadow-2xl transition-transform duration-300 ${
-          isOpen ? 'translate-y-0' : 'translate-y-full sm:translate-y-0 sm:scale-95'
-        }`}>
+        <div
+          className="absolute inset-0 bg-[#162436]/60 backdrop-blur-sm"
+          onClick={() => setIsOpen(false)}
+        />
+        <aside
+          aria-label="Hotel AI Concierge Drawer"
+          className={`relative z-10 w-full sm:w-[420px] h-full bg-white border-l border-[#DCE2EA] shadow-2xl flex flex-col transition-transform duration-300 ${
+            isOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
-            <div>
-              <h3 className="font-display text-lg text-ivory font-semibold">Concierge</h3>
-              <p className="text-ivory/30 text-xs">How may we assist?</p>
+          <div className="flex items-center justify-between px-5 py-4 bg-[#162436] text-white shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={hotelLogo}
+                alt={hotelName}
+                className="w-9 h-9 rounded-lg bg-white p-0.5 object-contain shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="font-display text-base text-[#E89B4B] font-semibold truncate">
+                  {hotelName}
+                </h3>
+                <p className="text-white/75 text-[11px] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
+                  24/7 AI Guest Concierge
+                </p>
+              </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-ivory/40 hover:text-ivory transition-colors" aria-label="Close">
-              <X className="w-5 h-5" />
-            </button>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setLanguage((l) => (l === 'en' ? 'am' : 'en'))}
+                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                title="Switch English / Amharic"
+              >
+                {language === 'am' ? 'EN' : 'አማ'}
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                title="New conversation"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Close Concierge"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
-          {/* Services */}
-          <div className="p-4 space-y-1">
-            {services.map((service) => (
-              <Link
-                key={service.label}
-                to={service.href}
-                onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-ivory/60 hover:text-ivory hover:bg-white/5 transition-colors text-sm"
+          {/* Quick-prompt chips */}
+          <div className="px-4 py-2.5 bg-[#F4F6F9] border-b border-[#DCE2EA] flex items-center gap-2 overflow-x-auto shrink-0">
+            {quickPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={loading}
+                onClick={() => handleSend(prompt)}
+                className="px-3 py-1.5 rounded-full bg-white border border-[#DCE2EA] hover:border-[#C26D1F] text-[#162436] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0"
               >
-                <span className="text-base">{service.icon}</span>
-                {service.label}
-              </Link>
+                {prompt}
+              </button>
             ))}
           </div>
 
-          {/* Footer */}
-          <div className="px-6 py-4 border-t border-white/5">
-            <p className="text-ivory/20 text-xs text-center">Available 24 hours for hotel guests</p>
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+              >
+                <div
+                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs sm:text-[13px] ${
+                    msg.role === 'user'
+                      ? 'bg-[#162436] text-white rounded-br-sm'
+                      : 'bg-[#F4F6F9] text-[#0F172A] border border-[#DCE2EA] rounded-bl-sm'
+                  }`}
+                >
+                  {formatFormattedText(msg.content)}
+                </div>
+
+                {/* Rich Cards */}
+                {Array.isArray(msg.richCards) &&
+                  msg.richCards.map((card, idx) => {
+                    if (card.type === 'ROOM_QUOTE' && card.data?.categories) {
+                      return (
+                        <div
+                          key={`rc-${idx}`}
+                          className="mt-2.5 w-full space-y-2"
+                        >
+                          {card.data.categories.map((cat: any) => (
+                            <div
+                              key={cat.roomTypeId}
+                              className="p-3.5 rounded-xl bg-white border border-[#DCE2EA] shadow-sm space-y-2"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <p className="text-xs font-bold text-[#162436] flex items-center gap-1.5">
+                                    <BedDouble className="w-3.5 h-3.5 text-[#C26D1F]" />
+                                    {cat.name}
+                                  </p>
+                                  <p className="text-[11px] text-[#475569] mt-0.5 tabular-nums">
+                                    {cat.availableRoomsCount} open ({cat.nights} night{cat.nights > 1 ? 's' : ''})
+                                    {Array.isArray(cat.availableRooms) && cat.availableRooms.length > 0
+                                      ? ` • Rooms: ${cat.availableRooms
+                                          .slice(0, 4)
+                                          .map((r: any) => r.number)
+                                          .join(', ')}`
+                                      : ''}
+                                  </p>
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <p className="text-xs font-bold text-[#C26D1F] tabular-nums">
+                                    {Number(cat.totalPayable).toLocaleString()} {cat.currency}
+                                  </p>
+                                  <p className="text-[10px] text-[#475569]">incl. 10% + 15% VAT</p>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  applyPrefillBooking(
+                                    {
+                                      checkInDate: card.data.checkInDate,
+                                      checkOutDate: card.data.checkOutDate,
+                                      adults: card.data.adults,
+                                      children: card.data.children,
+                                      guestType: card.data.guestType,
+                                      roomCount: card.data.roomCount,
+                                      selectedRoomTypeId: cat.roomTypeId,
+                                      selectedRoomIds: (cat.availableRooms || [])
+                                        .slice(0, card.data.roomCount || 1)
+                                        .map((r: any) => r.id),
+                                      step: 1,
+                                    },
+                                    true
+                                  );
+                                  setIsOpen(false);
+                                }}
+                                className="w-full py-2 px-3 rounded-lg bg-[#162436] hover:bg-[#274060] text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <span>Pre-fill & Select Room</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    }
+
+                    if (card.type === 'BOOKING_CREATED' && card.data) {
+                      const b = card.data;
+                      return (
+                        <div
+                          key={`bc-${idx}`}
+                          className="mt-2.5 w-full p-4 rounded-xl bg-[#F4F6F9] border border-[#C26D1F]/40 space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#162436]">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              Hold Created: {b.bookingReference}
+                            </span>
+                            <span className="px-2 py-0.5 rounded bg-[#C26D1F]/15 text-[#C26D1F] text-[10px] font-bold">
+                              20m Hold
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#475569] tabular-nums">
+                            {b.roomTypeName} × {b.roomCount}
+                            {Array.isArray(b.assignedRooms) && b.assignedRooms.length > 0
+                              ? ` (Room${b.assignedRooms.length > 1 ? 's' : ''} ${b.assignedRooms.join(', ')})`
+                              : ''}
+                            {' • '}
+                            {b.checkInDate} → {b.checkOutDate}
+                          </p>
+                          <p className="text-xs font-bold text-[#0F172A] tabular-nums">
+                            Total Payable: {Number(b.totalPayable).toLocaleString()} {b.currency}
+                          </p>
+                          {b.checkoutPaymentUrl && (
+                            <a
+                              href={b.checkoutPaymentUrl}
+                              target="_top"
+                              className="w-full py-2.5 px-3 rounded-xl bg-[#C26D1F] hover:bg-[#A55916] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                            >
+                              <span>Complete Payment via Chapa / Telebirr</span>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                          {b.manageUrl && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigate(b.manageUrl);
+                                setIsOpen(false);
+                              }}
+                              className="w-full py-2 px-3 rounded-lg bg-white border border-[#DCE2EA] hover:border-[#162436] text-[#162436] text-[11px] font-semibold cursor-pointer"
+                            >
+                              View Reservation & Ticket
+                            </button>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    if (card.type === 'MENU_ITEMS' && Array.isArray(card.data?.items)) {
+                      return (
+                        <div key={`mi-${idx}`} className="mt-2.5 w-full space-y-1.5">
+                          {card.data.items.slice(0, 4).map((item: any) => (
+                            <div
+                              key={item.id}
+                              className="p-2.5 rounded-xl bg-white border border-[#DCE2EA] flex items-center justify-between gap-2"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-[#162436] truncate flex items-center gap-1.5">
+                                  <UtensilsCrossed className="w-3 h-3 text-[#C26D1F] shrink-0" />
+                                  {item.name}
+                                </p>
+                                <p className="text-[10px] text-[#475569] truncate">
+                                  {item.category} • ~{item.prepTimeMins || 15} mins
+                                </p>
+                              </div>
+                              <span className="text-xs font-bold text-[#C26D1F] shrink-0 tabular-nums">
+                                {Number(item.price).toLocaleString()} ETB
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    }
+
+                    return null;
+                  })}
+
+                {/* Standalone OPEN_PAYMENT_URL UI action fallback if not already rendered inside card */}
+                {Array.isArray(msg.uiActions) &&
+                  !msg.richCards?.some((c) => c.type === 'BOOKING_CREATED') &&
+                  msg.uiActions
+                    .filter((a) => a.type === 'OPEN_PAYMENT_URL' && a.payload?.url)
+                    .map((a, idx) => (
+                      <a
+                        key={`pa-${idx}`}
+                        href={a.payload.url}
+                        target="_top"
+                        className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C26D1F] text-white text-xs font-bold shadow-sm hover:bg-[#A55916]"
+                      >
+                        <span>{a.payload.label || 'Complete Payment via Chapa / Telebirr'}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    ))}
+              </div>
+            ))}
+
+            {loading && (
+              <div className="flex items-center gap-2 text-xs text-[#475569] bg-[#F4F6F9] border border-[#DCE2EA] rounded-2xl px-4 py-2.5 w-fit">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C26D1F]" />
+                <span>Checking live hotel data...</span>
+              </div>
+            )}
+
+            {error && (
+              <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                {error}
+              </div>
+            )}
+
+            <div ref={scrollEndRef} />
           </div>
-        </div>
+
+          {/* Input composer */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="p-3.5 border-t border-[#DCE2EA] bg-[#F4F6F9] shrink-0"
+          >
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  language === 'am'
+                    ? 'ስለ ክፍሎች፣ ዋጋ ወይም ዝግጅት ይጠይቁ...'
+                    : 'Ask about rooms, rates, events, or bookings...'
+                }
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2EA] text-xs sm:text-sm text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="p-2.5 rounded-xl bg-[#C26D1F] hover:bg-[#A55916] disabled:opacity-45 text-white transition-colors cursor-pointer shrink-0"
+                aria-label="Send message"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-[10px] text-[#475569] text-center mt-2 tabular-nums">
+              {hotel?.contactPhone || '+251 93 030 3712'} • Check-in 14:00 | Check-out 11:00
+            </p>
+          </form>
+        </aside>
       </div>
     </>
   );
