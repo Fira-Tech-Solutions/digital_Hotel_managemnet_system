@@ -14,7 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import {
-  sendConciergeChat,
+  streamConciergeChat,
   AgentRichCard,
   AgentUiAction,
   ApiOrder,
@@ -31,6 +31,7 @@ interface AgentConciergeDrawerProps {
   hasScannedQr: boolean;
   onRequestScanQr: () => void;
   onAddToCart: (item: CartItem) => void;
+  onSyncCart?: (items: any[], openCheckout: boolean) => void;
   onNavigateTab: (tab: TabType) => void;
   onOrderCreated: (apiOrder: ApiOrder) => void;
 }
@@ -99,6 +100,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
   hasScannedQr,
   onRequestScanQr,
   onAddToCart,
+  onSyncCart,
   onNavigateTab,
   onOrderCreated,
 }) => {
@@ -159,30 +161,42 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
     });
   };
 
-  const executeActions = (richCards: AgentRichCard[], uiActions: AgentUiAction[]) => {
-    const orderCard = richCards.find((c) => c.type === 'ORDER_CREATED');
-    if (orderCard?.data?.apiOrder) {
-      onOrderCreated(orderCard.data.apiOrder);
-    }
-
-    for (const action of uiActions) {
-      if (action.type === 'ADD_TO_MENU_CART' && action.payload) {
-        const items = Array.isArray(action.payload.items) ? action.payload.items : [action.payload];
+  const executeUiAction = (action: AgentUiAction) => {
+    if (action.type === 'SYNC_CART_AND_CHECKOUT' && action.payload) {
+      const items = Array.isArray(action.payload.items) ? action.payload.items : [];
+      const openCheckout = Boolean(action.payload.openCheckout);
+      if (onSyncCart) {
+        onSyncCart(items, openCheckout);
+      } else {
         for (const it of items) {
-          if (it?.id || it?.menuItemId) {
+          if (it?.menuItemId || it?.id) {
             addRecommendedDishToCart(
-              { ...it, id: it.id || it.menuItemId },
-              it.quantity || 1,
-              it.optionIds || []
+              { ...it, id: it.menuItemId || it.id, price: it.unitPrice },
+              it.quantity || 1
             );
           }
         }
-      } else if (action.type === 'NAVIGATE' && action.payload?.tab) {
-        if (action.payload.order) {
-          onOrderCreated(action.payload.order);
-        }
-        onNavigateTab(action.payload.tab as TabType);
+        if (openCheckout) onNavigateTab('cart');
       }
+      if (openCheckout) {
+        window.setTimeout(() => setIsOpen(false), 500);
+      }
+    } else if (action.type === 'ADD_TO_MENU_CART' && action.payload) {
+      const items = Array.isArray(action.payload.items) ? action.payload.items : [action.payload];
+      for (const it of items) {
+        if (it?.id || it?.menuItemId) {
+          addRecommendedDishToCart(
+            { ...it, id: it.id || it.menuItemId },
+            it.quantity || 1,
+            it.optionIds || []
+          );
+        }
+      }
+    } else if (action.type === 'NAVIGATE' && action.payload?.tab) {
+      if (action.payload.order) {
+        onOrderCreated(action.payload.order);
+      }
+      onNavigateTab(action.payload.tab as TabType);
     }
   };
 
@@ -193,55 +207,94 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
     setError(null);
     if (!overrideText) setInput('');
 
+    const streamMsgId = `a-${Date.now() + 1}`;
     setMessages((prev) => [
       ...prev,
       { id: `u-${Date.now()}`, role: 'user', content: trimmed },
+      { id: streamMsgId, role: 'assistant', content: '', quickReplies: [], richCards: [], uiActions: [] },
     ]);
     setLoading(true);
 
     try {
-      const res = await sendConciergeChat({
-        sessionId,
-        message: trimmed,
-        language,
-        context: {
-          source: 'MENU',
-          page: currentTab,
-          tableQrToken: scannedLocation?.qrToken || null,
-          currentCart: cart.map((c) => ({
-            menuItemId: c.dish.id,
-            name: c.dish.name,
-            quantity: c.quantity,
-            unitPrice: c.unitPrice,
-          })),
-        },
-      });
-
-      if (res.success && res.data) {
-        const data = res.data;
-        if (data.sessionId) {
-          setSessionId(data.sessionId);
-          try {
-            sessionStorage.setItem(SESSION_STORAGE_KEY, data.sessionId);
-          } catch {
-            // ignore
-          }
-        }
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: 'assistant',
-            content: data.reply,
-            quickReplies: data.quickReplies,
-            richCards: data.richCards,
-            uiActions: data.uiActions,
+      const cartPayload = cart.map((c) => ({
+        menuItemId: c.dish.id,
+        name: c.dish.name,
+        quantity: c.quantity,
+        unitPrice: c.unitPrice,
+      }));
+      await streamConciergeChat(
+        {
+          sessionId,
+          message: trimmed,
+          language,
+          context: {
+            source: 'MENU',
+            page: currentTab,
+            tableQrToken: scannedLocation?.qrToken || null,
+            currentCart: cartPayload,
+            cartState: cartPayload,
           },
-        ]);
-        executeActions(data.richCards || [], data.uiActions || []);
-      }
+        },
+        {
+          onSession: (s) => {
+            if (s.sessionId) {
+              setSessionId(s.sessionId);
+              try {
+                sessionStorage.setItem(SESSION_STORAGE_KEY, s.sessionId);
+              } catch {
+                // ignore
+              }
+            }
+          },
+          onDelta: (deltaText) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === streamMsgId ? { ...m, content: `${m.content}${deltaText}` } : m
+              )
+            );
+          },
+          onCard: (card) => {
+            if (card.type === 'ORDER_CREATED' && card.data?.apiOrder) {
+              onOrderCreated(card.data.apiOrder);
+            }
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === streamMsgId ? { ...m, richCards: [...(m.richCards || []), card] } : m
+              )
+            );
+          },
+          onAction: (action) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === streamMsgId ? { ...m, uiActions: [...(m.uiActions || []), action] } : m
+              )
+            );
+            executeUiAction(action);
+          },
+          onQuickReplies: (quickReplies) => {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === streamMsgId ? { ...m, quickReplies } : m))
+            );
+          },
+          onDone: (doneData) => {
+            if (doneData?.reply) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === streamMsgId && !m.content.trim()
+                    ? { ...m, content: doneData.reply }
+                    : m
+                )
+              );
+            }
+          },
+          onError: (streamErr) => {
+            setError(streamErr.message || 'Unable to reach Dining Concierge.');
+          },
+        }
+      );
     } catch (err: any) {
       setError(err.message || 'Unable to reach Dining Concierge.');
+      setMessages((prev) => prev.filter((m) => !(m.id === streamMsgId && !m.content.trim())));
     } finally {
       setLoading(false);
     }
@@ -499,10 +552,10 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
               </div>
             ))}
 
-            {loading && (
+            {loading && !messages[messages.length - 1]?.content && (
               <div className="flex items-center gap-2 text-xs text-[#475569] bg-[#F4F6F9] border border-[#DCE2EA] rounded-2xl px-4 py-2.5 w-fit">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C26D1F]" />
-                <span>Checking live menu & kitchen...</span>
+                <span>Connecting...</span>
               </div>
             )}
 
