@@ -279,10 +279,7 @@ const publicInquirySchema = z.object({
   source: z.string().trim().optional(),
 });
 
-// POST /api/public/inquiries  (Contact, Events, Wellness, Concierge website inquiries)
-exports.createPublicInquiry = catchAsync(async (req, res) => {
-  const body = publicInquirySchema.parse(req.body);
-
+async function createPublicInquiryCore(body) {
   const hotel = await prisma.hotel.findFirst({ select: { id: true } });
   if (!hotel) throw new ApiError(404, 'Hotel not configured yet');
 
@@ -292,7 +289,9 @@ exports.createPublicInquiry = catchAsync(async (req, res) => {
   const firstName = body.firstName?.trim() || derivedFirst || 'Guest';
   const lastName = body.lastName?.trim() || rest.join(' ') || 'Inquiry';
 
-  const normalizedEmail = body.email.toLowerCase();
+  const normalizedEmail = body.email
+    ? body.email.toLowerCase()
+    : `concierge-${String(body.phone || Date.now()).replace(/[^a-zA-Z0-9]/g, '')}@guest.local`;
   const phoneVal = body.phone?.trim() || null;
   const subjectVal = body.subject?.trim() || 'Website Inquiry';
   const messageVal = body.message.trim();
@@ -359,6 +358,16 @@ exports.createPublicInquiry = catchAsync(async (req, res) => {
   };
 
   emitServiceRequestNew({ ...request, contactInquiry });
+
+  return { request, contactInquiry };
+}
+
+exports.createPublicInquiryCore = createPublicInquiryCore;
+
+// POST /api/public/inquiries  (Contact, Events, Wellness, Concierge website inquiries)
+exports.createPublicInquiry = catchAsync(async (req, res) => {
+  const body = publicInquirySchema.parse(req.body);
+  const { request, contactInquiry } = await createPublicInquiryCore(body);
 
   res.status(201).json({
     success: true,

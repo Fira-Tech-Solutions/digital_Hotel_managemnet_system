@@ -234,3 +234,40 @@ export function getPaymentStatus(txRef: string) {
     `/api/payments/status/${encodeURIComponent(txRef)}`
   );
 }
+
+// --- Autonomous Guest AI Concierge ---
+
+export interface AgentRichCard {
+  type: 'ROOM_QUOTE' | 'MENU_ITEMS' | 'BOOKING_CREATED' | 'ORDER_CREATED';
+  data: any;
+}
+
+export interface AgentUiAction {
+  type: 'NAVIGATE' | 'PREFILL_BOOKING' | 'ADD_TO_MENU_CART' | 'OPEN_PAYMENT_URL';
+  payload: any;
+}
+
+export interface AgentChatResponse {
+  sessionId: string;
+  language: 'en' | 'am';
+  reply: string;
+  richCards: AgentRichCard[];
+  uiActions: AgentUiAction[];
+}
+
+export function sendConciergeChat(payload: {
+  sessionId?: string | null;
+  message: string;
+  language?: 'en' | 'am' | 'auto';
+  context?: {
+    source?: 'PORTFOLIO' | 'MENU';
+    page?: string;
+    tableQrToken?: string | null;
+    currentCart?: any[];
+  };
+}) {
+  return request<{ success: boolean; data: AgentChatResponse }>('/api/public/agent/chat', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

@@ -1675,3 +1675,13 @@ exports.verifyPublicLookupOtp = catchAsync(async (req, res) => {
     },
   });
 });
+
+exports._internal = {
+  computeNights,
+  getBusyRoomIds,
+  createReservationCore,
+  serializeBookingResponse,
+  buildBookingMagicLinks,
+  matchGuestContact,
+  normalizePhoneE164,
+};
