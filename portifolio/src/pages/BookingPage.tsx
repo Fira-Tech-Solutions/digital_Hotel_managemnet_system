@@ -252,6 +252,32 @@ export default function BookingPage() {
     });
   }, [step, selectedRoom, roomCount, selectedRoomIds, guestType, isCorporate, withholdingTaxApplicable, formData, privacyAccepted, termsAccepted, confirmation]);
 
+  // Sync live updates when the AI Concierge executes PREFILL_BOOKING while on /booking
+  useEffect(() => {
+    const handleDraftSync = () => {
+      const { draft } = loadBookingDraft();
+      setFormData((prev) => ({
+        ...prev,
+        checkIn: draft.checkInDate || prev.checkIn,
+        checkOut: draft.checkOutDate || prev.checkOut,
+        adults: String(draft.adults || 1),
+        children: String(draft.children || 0),
+        firstName: draft.primaryBooker.firstName || prev.firstName,
+        lastName: draft.primaryBooker.lastName || prev.lastName,
+        phone: draft.primaryBooker.phoneNumber || prev.phone,
+        email: draft.primaryBooker.email || prev.email,
+        notes: draft.primaryBooker.specialRequests || prev.notes,
+      }));
+      if (draft.selectedRoomTypeId) setSelectedRoom(draft.selectedRoomTypeId);
+      setRoomCount(Math.max(1, draft.roomCount || 1));
+      setSelectedRoomIds(Array.isArray(draft.selectedRoomIds) ? draft.selectedRoomIds : []);
+      if (draft.guestType) setGuestType(draft.guestType);
+      setDraftRestoredNotice(true);
+    };
+    window.addEventListener('hms:booking-draft-updated', handleDraftSync);
+    return () => window.removeEventListener('hms:booking-draft-updated', handleDraftSync);
+  }, []);
+
   const handleResetDraft = () => {
     clearBookingDraft();
     const fresh = createEmptyBookingDraft(rooms[0]?.id || null);

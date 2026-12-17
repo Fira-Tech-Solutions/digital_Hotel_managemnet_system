@@ -195,10 +195,9 @@ exports.deleteTable = catchAsync(async (req, res) => {
   res.json({ success: true, message: 'Table removed' });
 });
 
-// GET /api/public/tables/:qrToken  -> resolves either a Table QR or a Location (Room/Facility) QR
-// to detailed location metadata + hotel context for the guest menu app.
-exports.resolveTableByToken = catchAsync(async (req, res) => {
-  const token = req.params.qrToken;
+async function resolveTableOrLocationTokenCore(tokenParam) {
+  const token = String(tokenParam || '').trim();
+  if (!token) throw new ApiError(400, 'QR token is required');
 
   const table = await prisma.table.findUnique({
     where: { qrToken: token },
@@ -211,20 +210,17 @@ exports.resolveTableByToken = catchAsync(async (req, res) => {
     }
 
     const label = formatLocationLabel(table.number, table.locationType);
-    return res.json({
-      success: true,
-      data: {
-        tableId: table.id,
-        tableNumber: table.number,
-        label,
-        locationType: table.locationType,
-        floor: table.floor,
-        zone: table.zone,
-        area: table.area,
-        capacity: table.capacity,
-        hotel: table.hotel,
-      },
-    });
+    return {
+      tableId: table.id,
+      tableNumber: table.number,
+      label,
+      locationType: table.locationType,
+      floor: table.floor,
+      zone: table.zone,
+      area: table.area,
+      capacity: table.capacity,
+      hotel: table.hotel,
+    };
   }
 
   // Fallback: check Location QR codes (hotel rooms, bar tables, pool, lobby)
@@ -257,22 +253,28 @@ exports.resolveTableByToken = catchAsync(async (req, res) => {
     });
   }
 
-  return res.json({
-    success: true,
-    data: {
-      tableId: backingTable.id,
-      locationId: location.id,
-      tableNumber: location.name,
-      label: location.name,
-      locationType: location.type,
-      floor: location.floor,
-      roomNumber: location.roomNumber,
-      zone: location.area || location.type.replace(/_/g, ' '),
-      area: location.area,
-      capacity: location.capacity,
-      hotel: location.hotel,
-    },
-  });
+  return {
+    tableId: backingTable.id,
+    locationId: location.id,
+    tableNumber: location.name,
+    label: location.name,
+    locationType: location.type,
+    floor: location.floor,
+    roomNumber: location.roomNumber,
+    zone: location.area || location.type.replace(/_/g, ' '),
+    area: location.area,
+    capacity: location.capacity,
+    hotel: location.hotel,
+  };
+}
+
+exports.resolveTableOrLocationTokenCore = resolveTableOrLocationTokenCore;
+
+// GET /api/public/tables/:qrToken  -> resolves either a Table QR or a Location (Room/Facility) QR
+// to detailed location metadata + hotel context for the guest menu app.
+exports.resolveTableByToken = catchAsync(async (req, res) => {
+  const resolved = await resolveTableOrLocationTokenCore(req.params.qrToken);
+  return res.json({ success: true, data: resolved });
 });
 
 // GET /api/public/venues  -> active dining/event/facility spots for portfolio showcase

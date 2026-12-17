@@ -10,6 +10,7 @@ const stationController = require('../controllers/stationController');
 const roomController = require('../controllers/roomController');
 const publicBookingRoutes = require('./publicBookingRoutes');
 const serviceRequestController = require('../controllers/serviceRequestController');
+const guestAgentController = require('../controllers/guestAgentController');
 
 // Hotel profile + theme (used by public website AND menu app for branding)
 router.get('/hotel', hotelController.getPublicHotel);
@@ -34,5 +35,8 @@ router.post('/family-plans/verify', familyPlanController.verifyFamilyPlan);
 // Orders (guest submits + polls status)
 router.post('/orders', orderController.createOrder);
 router.get('/orders/:id', orderController.getPublicOrder);
+
+// Autonomous AI Guest Concierge (multi-turn Q&A, live availability, booking & ordering)
+router.post('/agent/chat', guestAgentController.chatWithConcierge);
 
 module.exports = router;

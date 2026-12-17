@@ -64,7 +64,9 @@ function createApp() {
 
   // Rate limit order submission + payment init + login specifically to prevent abuse
   const strictLimiter = rateLimit({ windowMs: 60 * 1000, max: 20 });
+  const agentLimiter = rateLimit({ windowMs: 60 * 1000, max: 35 });
   app.use('/api/public/orders', strictLimiter);
+  app.use('/api/public/agent/chat', agentLimiter);
   app.use('/api/public/bookings/initiate', strictLimiter);
   app.use('/api/bookings/initiate', strictLimiter);
   app.use('/api/bookings/public/lookup', strictLimiter);
