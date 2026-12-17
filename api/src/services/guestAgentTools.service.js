@@ -1229,7 +1229,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   {
     name: 'getHotelProfileAndPolicies',
     description:
-      'Fetch live hotel profile, Wenji Mazoria/Adama address, phones, check-in/out times, Wi-Fi/parking/conference facilities, room tiers, and tax/currency rules from PostgreSQL.',
+      'Fetch live hotel profile, hotel address, phones, check-in/out times, Wi-Fi/parking/conference facilities, room tiers, and tax/currency rules from PostgreSQL.',
     parameters: {
       type: Type.OBJECT,
       properties: {},

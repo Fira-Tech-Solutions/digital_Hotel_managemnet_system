@@ -86,7 +86,7 @@ function buildPreloadedSystemPrompt({ snapshot, source, page, language, context 
       `MISSING BOOKING SLOTS: ${missingSlots.length ? missingSlots.join(', ') : 'NONE — ready!'}`,
       'BOOKING SLOT RULES:',
       '- Required slots: checkInDate, checkOutDate, roomTypeId, adults, guestType (DOMESTIC=Ethiopian, FOREIGN_RESIDENT=Resident, INTERNATIONAL_TOURIST=International), fullName, phoneNumber (+251...). Assume primary guest is 18+ unless stated otherwise.',
-      '- Smart room default: if guest says e.g. "2 adults" without naming a room tier, suggest & default roomTypeId to Standard Double Room with Balcony (or Standard Single for 1 adult) and ask ONLY for missing full name, phone (+251...), and residency in 1-2 short sentences.',
+      '- Smart room default: if guest says e.g. "2 adults" without naming a room tier, suggest & default roomTypeId to an available Standard Double/Single Room from live inventory and ask ONLY for missing full name, phone (+251...), and residency in 1-2 short sentences.',
       '- Do NOT ask separately for email or age once checkInDate, checkOutDate, roomTypeId, adults, guestType, fullName, and phoneNumber are known!',
       '- Only call checkRoomAvailability/lookupBookingStatus/submitEventOrServiceInquiry when needed.',
       '- As SOON as checkInDate, checkOutDate, roomTypeId, adults, guestType, fullName, and phoneNumber are known, reply in 1 short sentence AND append EXACTLY on the last line:',

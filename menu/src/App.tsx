@@ -1118,7 +1118,7 @@ export default function App() {
         />
 
         <AgentConciergeDrawer
-          hotelName={scannedLocation?.hotelName || 'Dembel View International Hotel'}
+          hotelName={scannedLocation?.hotelName || 'Melka Adama Hotel'}
           currentTab={currentTab}
           scannedLocation={scannedLocation}
           cart={cart}

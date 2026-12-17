@@ -6,10 +6,9 @@ import {
   BedDouble,
   ExternalLink,
   RotateCcw,
-  Sparkles,
+  MessageSquare,
   CheckCircle2,
   UtensilsCrossed,
-  ArrowRight,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useHotel } from '../../context/HotelContext';
@@ -65,7 +64,7 @@ function formatFormattedText(text: string): React.ReactNode {
               return (
                 <code
                   key={i}
-                  className="px-1.5 py-0.5 rounded bg-[#162436]/10 text-[#162436] font-mono text-[11px]"
+                  className="px-1.5 py-0.5 rounded bg-[#3D4F24]/10 text-[#3D4F24] font-mono text-[11px]"
                 >
                   {seg.slice(1, -1)}
                 </code>
@@ -307,8 +306,8 @@ export function ConciergeButton() {
     setError(null);
   };
 
-  const hotelName = hotel?.name || 'Dembel View International Hotel';
-  const hotelLogo = hotel?.logoUrl || '/logo.svg';
+  const hotelName = hotel?.name || 'Melka Adama Hotel';
+  const hotelLogo = hotel?.logoUrl || '/logo.png';
   const quickPrompts = language === 'am' ? QUICK_PROMPTS_AM : QUICK_PROMPTS_EN;
 
   return (
@@ -316,10 +315,10 @@ export function ConciergeButton() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#162436] text-white border border-[#E89B4B]/45 text-xs font-semibold tracking-[0.1em] uppercase shadow-xl hover:bg-[#274060] transition-colors duration-200 cursor-pointer"
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#3D4F24] text-white border border-white/20 text-xs font-semibold tracking-[0.1em] uppercase shadow-xl hover:bg-[#5D7430] transition-colors duration-200 cursor-pointer"
         aria-label="Ask Concierge"
       >
-        <Sparkles className="w-4 h-4 text-[#E89B4B]" />
+        <MessageSquare className="w-4 h-4 text-[#F6CE55]" />
         <span>Ask Concierge</span>
       </button>
 
@@ -329,17 +328,17 @@ export function ConciergeButton() {
         }`}
       >
         <div
-          className="absolute inset-0 bg-[#162436]/60 backdrop-blur-sm"
+          className="absolute inset-0 bg-[#1F2912]/60 backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
         />
         <aside
           aria-label="Hotel AI Concierge Drawer"
-          className={`relative z-10 w-full sm:w-[420px] h-full bg-white border-l border-[#DCE2EA] shadow-2xl flex flex-col transition-transform duration-300 ${
+          className={`relative z-10 w-full sm:w-[420px] h-full bg-white border-l border-[#E2E5DE] shadow-2xl flex flex-col transition-transform duration-300 ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 bg-[#162436] text-white shrink-0">
+          <div className="flex items-center justify-between px-5 py-4 bg-[#1F2912] text-white shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src={hotelLogo}
@@ -347,7 +346,7 @@ export function ConciergeButton() {
                 className="w-9 h-9 rounded-lg bg-white p-0.5 object-contain shrink-0"
               />
               <div className="min-w-0">
-                <h3 className="font-display text-base text-[#E89B4B] font-semibold truncate">
+                <h3 className="font-display text-base text-[#F6CE55] font-semibold truncate">
                   {hotelName}
                 </h3>
                 <p className="text-white/75 text-[11px] flex items-center gap-1.5">
@@ -386,14 +385,14 @@ export function ConciergeButton() {
           </div>
 
           {/* Quick-prompt bar */}
-          <div className="px-4 py-2 bg-[#F4F6F9] border-b border-[#DCE2EA] flex items-center gap-2 overflow-x-auto shrink-0">
+          <div className="px-4 py-2 bg-[#F4F5F2] border-b border-[#E2E5DE] flex items-center gap-2 overflow-x-auto shrink-0">
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 disabled={loading}
                 onClick={() => handleSend(prompt)}
-                className="px-3 py-1 rounded-full bg-white border border-[#DCE2EA] hover:border-[#C26D1F] text-[#162436] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                className="px-3 py-1 rounded-full bg-white border border-[#E2E5DE] hover:border-[#3D4F24] text-[#1F2912] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0"
               >
                 {prompt}
               </button>
@@ -414,8 +413,8 @@ export function ConciergeButton() {
                   <div
                     className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-xs sm:text-[13px] ${
                       msg.role === 'user'
-                        ? 'bg-[#162436] text-white rounded-br-sm'
-                        : 'bg-[#F4F6F9] text-[#0F172A] border border-[#DCE2EA] rounded-bl-sm'
+                        ? 'bg-[#3D4F24] text-white rounded-br-sm'
+                        : 'bg-[#F4F5F2] text-[#1F2912] border border-[#E2E5DE] rounded-bl-sm'
                     }`}
                   >
                     {formatFormattedText(msg.content)}
@@ -431,7 +430,7 @@ export function ConciergeButton() {
                             key={qr}
                             type="button"
                             onClick={() => handleSend(qr)}
-                            className="px-3 py-1.5 rounded-full bg-[#162436]/5 hover:bg-[#162436] text-[#162436] hover:text-white border border-[#162436]/20 text-[11px] font-semibold transition-colors cursor-pointer"
+                            className="px-3 py-1.5 rounded-full bg-[#F4F5F2] hover:bg-[#3D4F24] text-[#1F2912] hover:text-white border border-[#3D4F24]/20 text-[11px] font-semibold transition-colors cursor-pointer"
                           >
                             {qr}
                           </button>
@@ -448,23 +447,23 @@ export function ConciergeButton() {
                             {card.data.categories.map((cat: any) => (
                               <div
                                 key={cat.roomTypeId}
-                                className="p-3 rounded-xl bg-white border border-[#DCE2EA] shadow-sm space-y-2"
+                                className="p-3 rounded-xl bg-white border border-[#E2E5DE] shadow-sm space-y-2"
                               >
                                 <div className="flex items-start justify-between gap-2">
                                   <div>
-                                    <p className="text-xs font-bold text-[#162436] flex items-center gap-1.5">
-                                      <BedDouble className="w-3.5 h-3.5 text-[#C26D1F]" />
+                                    <p className="text-xs font-bold text-[#1F2912] flex items-center gap-1.5">
+                                      <BedDouble className="w-3.5 h-3.5 text-[#3D4F24]" />
                                       {cat.name}
                                     </p>
-                                    <p className="text-[11px] text-[#475569] mt-0.5 tabular-nums">
-                                      {cat.availableRoomsCount} open · {cat.nights} night{cat.nights > 1 ? 's' : ''}
+                                    <p className="text-[11px] text-[#5A634A] mt-0.5 tabular-nums">
+                                      {cat.availableRoomsCount} open | {cat.nights} night{cat.nights > 1 ? 's' : ''}
                                     </p>
                                   </div>
                                   <div className="text-right shrink-0">
-                                    <p className="text-xs font-bold text-[#C26D1F] tabular-nums">
+                                    <p className="text-xs font-bold text-[#3D4F24] tabular-nums">
                                       {Number(cat.totalPayable).toLocaleString()} {cat.currency}
                                     </p>
-                                    <p className="text-[10px] text-[#475569]">incl. taxes</p>
+                                    <p className="text-[10px] text-[#5A634A]">incl. taxes</p>
                                   </div>
                                 </div>
 
@@ -481,7 +480,7 @@ export function ConciergeButton() {
                                             `I pick ${cat.name} (1 room, Room ${rm.number}) for ${card.data.checkInDate} to ${card.data.checkOutDate}`
                                           )
                                         }
-                                        className="px-2.5 py-1 rounded-lg bg-[#F4F6F9] hover:bg-[#162436] text-[#162436] hover:text-white border border-[#DCE2EA] text-[11px] font-semibold tabular-nums transition-colors cursor-pointer"
+                                        className="px-2.5 py-1 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24] text-[#1F2912] hover:text-white border border-[#E2E5DE] text-[11px] font-semibold tabular-nums transition-colors cursor-pointer"
                                       >
                                         Room {rm.number}
                                       </button>
@@ -498,10 +497,9 @@ export function ConciergeButton() {
                                         `I pick ${cat.name} (${card.data.roomCount || 1} room) for ${card.data.checkInDate} to ${card.data.checkOutDate}`
                                       )
                                     }
-                                    className="flex-1 py-1.5 px-3 rounded-lg bg-[#162436] hover:bg-[#274060] disabled:opacity-40 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                                    className="flex-1 py-1.5 px-3 rounded-lg bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-40 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                                   >
                                     <span>Select in Chat</span>
-                                    <ArrowRight className="w-3 h-3" />
                                   </button>
                                   <button
                                     type="button"
@@ -524,7 +522,7 @@ export function ConciergeButton() {
                                       );
                                       setIsOpen(false);
                                     }}
-                                    className="py-1.5 px-2.5 rounded-lg bg-[#F4F6F9] hover:bg-[#DCE2EA] text-[#162436] text-[11px] font-medium cursor-pointer"
+                                    className="py-1.5 px-2.5 rounded-lg bg-[#F4F5F2] hover:bg-[#E2E5DE] text-[#1F2912] text-[11px] font-medium cursor-pointer"
                                   >
                                     Edit on Page
                                   </button>
@@ -543,16 +541,16 @@ export function ConciergeButton() {
                             className="mt-2 w-full p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-500/30 space-y-2"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#162436]">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2912]">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                                 Ready for Review &amp; Pay
                               </span>
-                              <span className="text-xs font-bold text-[#C26D1F] tabular-nums">
+                              <span className="text-xs font-bold text-[#3D4F24] tabular-nums">
                                 {Number(r.totalPayable).toLocaleString()} {r.currency}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[#475569] tabular-nums">
-                              {r.roomTypeName} · Room {Array.isArray(r.roomNumbers) ? r.roomNumbers.join(', ') : ''} · {r.checkInDate} → {r.checkOutDate}
+                            <p className="text-[11px] text-[#5A634A] tabular-nums">
+                              {r.roomTypeName} | Room {Array.isArray(r.roomNumbers) ? r.roomNumbers.join(', ') : ''} | {r.checkInDate} to {r.checkOutDate}
                             </p>
                             <button
                               type="button"
@@ -560,10 +558,9 @@ export function ConciergeButton() {
                                 navigate('/booking?step=review');
                                 setIsOpen(false);
                               }}
-                              className="w-full py-2 px-3 rounded-lg bg-[#C26D1F] hover:bg-[#A55916] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                              className="w-full py-2 px-3 rounded-lg bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <span>Open Review &amp; Pay</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         );
@@ -574,33 +571,33 @@ export function ConciergeButton() {
                         return (
                           <div
                             key={`bc-${idx}`}
-                            className="mt-2 w-full p-4 rounded-xl bg-[#F4F6F9] border border-[#C26D1F]/40 space-y-2.5"
+                            className="mt-2 w-full p-4 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/25 space-y-2.5"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#162436]">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2912]">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                                 Hold Created: {b.bookingReference}
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-[#C26D1F]/15 text-[#C26D1F] text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded bg-[#E59A1C]/20 text-[#1F2912] text-[10px] font-bold">
                                 20m Hold
                               </span>
                             </div>
-                            <p className="text-[11px] text-[#475569] tabular-nums">
+                            <p className="text-[11px] text-[#5A634A] tabular-nums">
                               {b.roomTypeName} × {b.roomCount}
                               {Array.isArray(b.assignedRooms) && b.assignedRooms.length > 0
                                 ? ` (Room${b.assignedRooms.length > 1 ? 's' : ''} ${b.assignedRooms.join(', ')})`
                                 : ''}
-                              {' • '}
-                              {b.checkInDate} → {b.checkOutDate}
+                              {' | '}
+                              {b.checkInDate} to {b.checkOutDate}
                             </p>
-                            <p className="text-xs font-bold text-[#0F172A] tabular-nums">
+                            <p className="text-xs font-bold text-[#1F2912] tabular-nums">
                               Total Payable: {Number(b.totalPayable).toLocaleString()} {b.currency}
                             </p>
                             {b.checkoutPaymentUrl && (
                               <a
                                 href={b.checkoutPaymentUrl}
                                 target="_top"
-                                className="w-full py-2.5 px-3 rounded-xl bg-[#C26D1F] hover:bg-[#A55916] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                                className="w-full py-2.5 px-3 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
                               >
                                 <span>Complete Payment via Chapa / Telebirr</span>
                                 <ExternalLink className="w-3.5 h-3.5" />
@@ -613,9 +610,9 @@ export function ConciergeButton() {
                                   navigate(b.manageUrl);
                                   setIsOpen(false);
                                 }}
-                                className="w-full py-2 px-3 rounded-lg bg-white border border-[#DCE2EA] hover:border-[#162436] text-[#162436] text-[11px] font-semibold cursor-pointer"
+                                className="w-full py-2 px-3 rounded-lg bg-white border border-[#E2E5DE] hover:border-[#3D4F24] text-[#1F2912] text-[11px] font-semibold cursor-pointer"
                               >
-                                View Reservation & Ticket
+                                View Reservation &amp; Ticket
                               </button>
                             )}
                           </div>
@@ -628,18 +625,18 @@ export function ConciergeButton() {
                             {card.data.items.slice(0, 4).map((item: any) => (
                               <div
                                 key={item.id}
-                                className="p-2.5 rounded-xl bg-white border border-[#DCE2EA] flex items-center justify-between gap-2"
+                                className="p-2.5 rounded-xl bg-white border border-[#E2E5DE] flex items-center justify-between gap-2"
                               >
                                 <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-[#162436] truncate flex items-center gap-1.5">
-                                    <UtensilsCrossed className="w-3 h-3 text-[#C26D1F] shrink-0" />
+                                  <p className="text-xs font-semibold text-[#1F2912] truncate flex items-center gap-1.5">
+                                    <UtensilsCrossed className="w-3 h-3 text-[#3D4F24] shrink-0" />
                                     {item.name}
                                   </p>
-                                  <p className="text-[10px] text-[#475569] truncate">
-                                    {item.category} • ~{item.prepTimeMins || 15} mins
+                                  <p className="text-[10px] text-[#5A634A] truncate">
+                                    {item.category} | ~{item.prepTimeMins || 15} mins
                                   </p>
                                 </div>
-                                <span className="text-xs font-bold text-[#C26D1F] shrink-0 tabular-nums">
+                                <span className="text-xs font-bold text-[#3D4F24] shrink-0 tabular-nums">
                                   {Number(item.price).toLocaleString()} ETB
                                 </span>
                               </div>
@@ -661,7 +658,7 @@ export function ConciergeButton() {
                           key={`pa-${idx}`}
                           href={a.payload.url}
                           target="_top"
-                          className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C26D1F] text-white text-xs font-bold shadow-sm hover:bg-[#A55916]"
+                          className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold shadow-sm transition-colors"
                         >
                           <span>{a.payload.label || 'Complete Payment via Chapa / Telebirr'}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -672,8 +669,8 @@ export function ConciergeButton() {
             })}
 
             {loading && !messages[messages.length - 1]?.content && (
-              <div className="flex items-center gap-2 text-xs text-[#475569] bg-[#F4F6F9] border border-[#DCE2EA] rounded-2xl px-4 py-2.5 w-fit">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C26D1F]" />
+              <div className="flex items-center gap-2 text-xs text-[#5A634A] bg-[#F4F5F2] border border-[#E2E5DE] rounded-2xl px-4 py-2.5 w-fit">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#3D4F24]" />
                 <span>Connecting...</span>
               </div>
             )}
@@ -693,7 +690,7 @@ export function ConciergeButton() {
               e.preventDefault();
               handleSend();
             }}
-            className="p-3.5 border-t border-[#DCE2EA] bg-[#F4F6F9] shrink-0"
+            className="p-3.5 border-t border-[#E2E5DE] bg-[#F4F5F2] shrink-0"
           >
             <div className="flex items-center gap-2">
               <input
@@ -705,19 +702,19 @@ export function ConciergeButton() {
                     ? 'አጭር መልስ ይጻፉ...'
                     : 'Type a quick reply...'
                 }
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2EA] text-xs sm:text-sm text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E5DE] text-xs sm:text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="p-2.5 rounded-xl bg-[#C26D1F] hover:bg-[#A55916] disabled:opacity-45 text-white transition-colors cursor-pointer shrink-0"
+                className="p-2.5 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-45 text-white transition-colors cursor-pointer shrink-0"
                 aria-label="Send message"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-[10px] text-[#475569] text-center mt-2 tabular-nums">
-              {hotel?.contactPhone || '+251 93 030 3712'} • Check-in 14:00 | Check-out 11:00
+            <p className="text-[10px] text-[#5A634A] text-center mt-2 tabular-nums">
+              {hotel?.contactPhone || '+251 96 992 9292'} | Check-in 14:00 | Check-out 11:00
             </p>
           </form>
         </aside>
