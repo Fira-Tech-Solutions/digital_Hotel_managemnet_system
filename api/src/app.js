@@ -67,6 +67,7 @@ function createApp() {
   const agentLimiter = rateLimit({ windowMs: 60 * 1000, max: 35 });
   app.use('/api/public/orders', strictLimiter);
   app.use('/api/public/agent/chat', agentLimiter);
+  app.use('/api/public/agent/stream', agentLimiter);
   app.use('/api/public/bookings/initiate', strictLimiter);
   app.use('/api/bookings/initiate', strictLimiter);
   app.use('/api/bookings/public/lookup', strictLimiter);

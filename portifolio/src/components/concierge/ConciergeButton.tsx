@@ -14,7 +14,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useHotel } from '../../context/HotelContext';
 import {
-  sendConciergeChat,
+  streamConciergeChat,
   AgentRichCard,
   AgentUiAction,
 } from '../../lib/api';
@@ -112,52 +112,74 @@ export function ConciergeButton() {
     }
   }, [messages, isOpen, loading]);
 
-  const applyPrefillBooking = (payload: any, shouldNavigate = true) => {
-    const { draft } = loadBookingDraft(payload.selectedRoomTypeId || undefined);
-    const fullName = String(payload.fullName || '').trim();
+  const applyBookingReviewDraft = (draftPayload: any, stepOverride = 3, shouldNavigate = true) => {
+    const src = draftPayload?.bookingDraft || draftPayload;
+    const { draft } = loadBookingDraft(src.selectedRoomTypeId || undefined);
+    const fullName = String(
+      src.primaryBooker?.fullName || src.fullName || ''
+    ).trim();
     const parts = fullName ? fullName.split(/\s+/) : [];
-    const targetStep = typeof payload.step === 'number' ? payload.step : 1;
+    const targetStep =
+      typeof stepOverride === 'number'
+        ? stepOverride
+        : typeof src.currentCheckoutStep === 'number'
+          ? src.currentCheckoutStep
+          : 1;
     const updated = {
       ...draft,
-      checkInDate: payload.checkInDate || draft.checkInDate,
-      checkOutDate: payload.checkOutDate || draft.checkOutDate,
-      adults: Number(payload.adults || draft.adults || 2),
-      children: Number(payload.children ?? draft.children ?? 0),
-      guestType: payload.guestType || draft.guestType,
-      selectedRoomTypeId: payload.selectedRoomTypeId || draft.selectedRoomTypeId,
-      roomCount: Math.max(1, Number(payload.roomCount || draft.roomCount || 1)),
-      selectedRoomIds: Array.isArray(payload.selectedRoomIds)
-        ? payload.selectedRoomIds
+      checkInDate: src.checkInDate || draft.checkInDate,
+      checkOutDate: src.checkOutDate || draft.checkOutDate,
+      adults: Number(src.adults || draft.adults || 2),
+      children: Number(src.children ?? draft.children ?? 0),
+      guestType: src.guestType || draft.guestType,
+      selectedRoomTypeId: src.selectedRoomTypeId || draft.selectedRoomTypeId,
+      roomCount: Math.max(1, Number(src.roomCount || draft.roomCount || 1)),
+      selectedRoomIds: Array.isArray(src.selectedRoomIds)
+        ? src.selectedRoomIds
         : draft.selectedRoomIds,
       primaryBooker: {
         ...draft.primaryBooker,
-        firstName: parts[0] || draft.primaryBooker.firstName,
-        lastName: parts.slice(1).join(' ') || draft.primaryBooker.lastName,
+        ...(src.primaryBooker || {}),
+        firstName: src.primaryBooker?.firstName || parts[0] || draft.primaryBooker.firstName,
+        lastName:
+          src.primaryBooker?.lastName ||
+          parts.slice(1).join(' ') ||
+          draft.primaryBooker.lastName,
         fullName: fullName || draft.primaryBooker.fullName,
-        phoneNumber: payload.phoneNumber || draft.primaryBooker.phoneNumber,
-        email: payload.email || draft.primaryBooker.email,
-        specialRequests: payload.specialRequests ?? draft.primaryBooker.specialRequests,
-        paymentGatewayMethod: payload.paymentGatewayMethod || draft.primaryBooker.paymentGatewayMethod,
+        phoneNumber: src.primaryBooker?.phoneNumber || src.phoneNumber || draft.primaryBooker.phoneNumber,
+        email: src.primaryBooker?.email ?? src.email ?? draft.primaryBooker.email,
+        isAdult: true,
+        specialRequests:
+          src.primaryBooker?.specialRequests ?? src.specialRequests ?? draft.primaryBooker.specialRequests,
+        paymentGatewayMethod:
+          src.primaryBooker?.paymentGatewayMethod ||
+          src.paymentGatewayMethod ||
+          draft.primaryBooker.paymentGatewayMethod,
       },
       currentCheckoutStep: targetStep,
     };
     saveBookingDraft(updated);
     window.dispatchEvent(new Event('hms:booking-draft-updated'));
     if (shouldNavigate) {
-      navigate('/booking');
+      navigate(targetStep >= 3 ? '/booking?step=review' : '/booking');
       if (targetStep >= 3) {
-        window.setTimeout(() => setIsOpen(false), 650);
+        window.setTimeout(() => setIsOpen(false), 500);
       }
     }
   };
 
-  const executeUiActions = (actions: AgentUiAction[]) => {
-    for (const action of actions) {
-      if (action.type === 'PREFILL_BOOKING' && action.payload) {
-        applyPrefillBooking(action.payload, Boolean(action.payload.autoNavigate));
-      } else if (action.type === 'NAVIGATE' && action.payload?.path) {
-        navigate(action.payload.path);
-      }
+  const applyPrefillBooking = (payload: any, shouldNavigate = true) => {
+    const targetStep = typeof payload.step === 'number' ? payload.step : 1;
+    applyBookingReviewDraft(payload, targetStep, shouldNavigate);
+  };
+
+  const executeUiAction = (action: AgentUiAction) => {
+    if (action.type === 'GO_TO_BOOKING_REVIEW' && action.payload) {
+      applyBookingReviewDraft(action.payload, 3, true);
+    } else if (action.type === 'PREFILL_BOOKING' && action.payload) {
+      applyPrefillBooking(action.payload, Boolean(action.payload.autoNavigate));
+    } else if (action.type === 'NAVIGATE' && action.payload?.path) {
+      navigate(action.payload.path);
     }
   };
 
@@ -173,55 +195,92 @@ export function ConciergeButton() {
       role: 'user',
       content: trimmed,
     };
-    setMessages((prev) => [...prev, userMsg]);
+    const streamMsgId = `a-${Date.now() + 1}`;
+    const placeholderMsg: ChatMessage = {
+      id: streamMsgId,
+      role: 'assistant',
+      content: '',
+      quickReplies: [],
+      richCards: [],
+      uiActions: [],
+    };
+    setMessages((prev) => [...prev, userMsg, placeholderMsg]);
     setLoading(true);
 
     try {
       const { draft } = loadBookingDraft();
-      const res = await sendConciergeChat({
-        sessionId,
-        message: trimmed,
-        language,
-        context: {
-          source: 'PORTFOLIO',
-          page: location.pathname,
-          bookingDraft: {
-            checkInDate: draft.checkInDate,
-            checkOutDate: draft.checkOutDate,
-            adults: draft.adults,
-            children: draft.children,
-            roomCount: draft.roomCount,
-            selectedRoomTypeId: draft.selectedRoomTypeId,
-            guestType: draft.guestType,
+      await streamConciergeChat(
+        {
+          sessionId,
+          message: trimmed,
+          language,
+          context: {
+            source: 'PORTFOLIO',
+            page: location.pathname,
+            bookingDraft: draft,
           },
         },
-      });
-
-      if (res.success && res.data) {
-        const data = res.data;
-        if (data.sessionId) {
-          setSessionId(data.sessionId);
-          try {
-            sessionStorage.setItem(SESSION_STORAGE_KEY, data.sessionId);
-          } catch {
-            // ignore
-          }
+        {
+          onSession: (s) => {
+            if (s.sessionId) {
+              setSessionId(s.sessionId);
+              try {
+                sessionStorage.setItem(SESSION_STORAGE_KEY, s.sessionId);
+              } catch {
+                // ignore
+              }
+            }
+          },
+          onDelta: (deltaText) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === streamMsgId ? { ...m, content: `${m.content}${deltaText}` } : m
+              )
+            );
+          },
+          onCard: (card) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === streamMsgId
+                  ? { ...m, richCards: [...(m.richCards || []), card] }
+                  : m
+              )
+            );
+          },
+          onAction: (action) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === streamMsgId
+                  ? { ...m, uiActions: [...(m.uiActions || []), action] }
+                  : m
+              )
+            );
+            executeUiAction(action);
+          },
+          onQuickReplies: (quickReplies) => {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === streamMsgId ? { ...m, quickReplies } : m))
+            );
+          },
+          onDone: (doneData) => {
+            if (doneData?.reply) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === streamMsgId && !m.content.trim()
+                    ? { ...m, content: doneData.reply }
+                    : m
+                )
+              );
+            }
+          },
+          onError: (streamErr) => {
+            setError(streamErr.message || 'Unable to reach Concierge right now.');
+          },
         }
-        const assistantMsg: ChatMessage = {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content: data.reply,
-          quickReplies: data.quickReplies,
-          richCards: data.richCards,
-          uiActions: data.uiActions,
-        };
-        setMessages((prev) => [...prev, assistantMsg]);
-        if (Array.isArray(data.uiActions) && data.uiActions.length > 0) {
-          executeUiActions(data.uiActions);
-        }
-      }
+      );
     } catch (err: any) {
       setError(err.message || 'Unable to reach Concierge right now.');
+      setMessages((prev) => prev.filter((m) => !(m.id === streamMsgId && !m.content.trim())));
     } finally {
       setLoading(false);
     }
@@ -498,7 +557,7 @@ export function ConciergeButton() {
                             <button
                               type="button"
                               onClick={() => {
-                                navigate('/booking');
+                                navigate('/booking?step=review');
                                 setIsOpen(false);
                               }}
                               className="w-full py-2 px-3 rounded-lg bg-[#C26D1F] hover:bg-[#A55916] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
@@ -612,10 +671,10 @@ export function ConciergeButton() {
               );
             })}
 
-            {loading && (
+            {loading && !messages[messages.length - 1]?.content && (
               <div className="flex items-center gap-2 text-xs text-[#475569] bg-[#F4F6F9] border border-[#DCE2EA] rounded-2xl px-4 py-2.5 w-fit">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C26D1F]" />
-                <span>Thinking...</span>
+                <span>Connecting...</span>
               </div>
             )}
 

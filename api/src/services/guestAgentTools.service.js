@@ -330,7 +330,8 @@ const prepareBookingReviewSchema = z.object({
   roomIds: z.array(z.string()).optional(),
   fullName: z.string().trim().min(2, 'Guest full name is required'),
   phoneNumber: z.string().trim().min(7, 'Phone number is required'),
-  email: z.string().trim().email('Valid email address is required'),
+  email: z.string().trim().email('Valid email address is required').optional().or(z.literal('')).nullable(),
+  isAdultConfirmed: z.boolean().optional().default(true),
   paymentGatewayMethod: z
     .enum(['CHAPA', 'TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER', 'CHAPA_USD', 'INTERNATIONAL_CARD'])
     .optional(),
@@ -340,15 +341,15 @@ const prepareBookingReviewSchema = z.object({
 async function prepareBookingForReview(rawArgs, ctx) {
   const args = prepareBookingReviewSchema.parse(rawArgs);
   const lowerName = args.fullName.toLowerCase();
-  const lowerEmail = args.email.toLowerCase();
+  const lowerEmail = String(args.email || '').toLowerCase();
   if (
     /^(guest|user|unknown|n\/a|tbd|john doe|jane doe)$/i.test(lowerName) ||
-    /^(guest|user|test|example|placeholder)@example\.(com|org)$/i.test(lowerEmail) ||
+    (lowerEmail && /^(guest|user|test|example|placeholder)@example\.(com|org)$/i.test(lowerEmail)) ||
     /(\+251900000000|00000000)/.test(args.phoneNumber)
   ) {
     throw new ApiError(
       400,
-      'Real guest details are required: ask the guest in 1 short sentence for their Full Name, Phone (+251...), and Email before calling prepareBookingForReview.'
+      'Real guest details are required: ask the guest in 1 short sentence for their Full Name, Phone (+251...), and Residency before calling prepareBookingForReview.'
     );
   }
   await expireStalePendingBookings();
@@ -403,11 +404,20 @@ async function prepareBookingForReview(rawArgs, ctx) {
   });
 
   const normalizedPhone = normalizePhoneInput(args.phoneNumber);
+  const nameParts = args.fullName.trim().split(/\s+/);
+  const firstName = nameParts[0] || '';
+  const lastName = nameParts.slice(1).join(' ') || firstName;
+  const gatewayMethod =
+    args.paymentGatewayMethod ||
+    (args.guestType === 'INTERNATIONAL_TOURIST' ? 'CHAPA_USD' : 'CHAPA');
+  const nationality = args.guestType === 'INTERNATIONAL_TOURIST' ? 'International' : 'Ethiopian';
+
   const reviewData = {
     roomTypeId: roomType.id,
     roomTypeName: roomType.name,
     roomCount: effectiveCount,
     roomNumbers: chosenRooms.map((r) => r.number),
+    selectedRoomIds: chosenRooms.map((r) => r.id),
     checkInDate: args.checkInDate.slice(0, 10),
     checkOutDate: args.checkOutDate.slice(0, 10),
     nights,
@@ -415,16 +425,56 @@ async function prepareBookingForReview(rawArgs, ctx) {
     children: args.children,
     guestType: args.guestType,
     currency: pricing.currency,
+    nightlyRate: pricing.nightlyRate,
+    baseRoomRate: pricing.baseRoomRate,
+    serviceCharge: pricing.serviceCharge,
+    vatAmount: pricing.vatAmount,
     totalPayable: pricing.totalPayable,
     fullName: args.fullName,
     phoneNumber: normalizedPhone,
-    email: args.email,
+    email: args.email || '',
+  };
+
+  const completeBookingDraft = {
+    checkInDate: reviewData.checkInDate,
+    checkOutDate: reviewData.checkOutDate,
+    adults: args.adults,
+    children: args.children,
+    selectedRoomTypeId: roomType.id,
+    roomCount: effectiveCount,
+    selectedRoomIds: chosenRooms.map((r) => r.id),
+    guestType: args.guestType,
+    primaryBooker: {
+      firstName,
+      lastName,
+      fullName: args.fullName,
+      dateOfBirth: DEFAULT_ADULT_PLACEHOLDER_DOB,
+      nationality,
+      phoneNumber: normalizedPhone,
+      email: args.email || '',
+      isAdult: Boolean(args.isAdultConfirmed ?? true),
+      specialRequests: args.specialRequests || '',
+      paymentGatewayMethod: gatewayMethod,
+    },
+    currentCheckoutStep: 3,
   };
 
   return {
     toolData: reviewData,
     richCards: [{ type: 'BOOKING_REVIEW_READY', data: reviewData }],
     uiActions: [
+      {
+        type: 'GO_TO_BOOKING_REVIEW',
+        payload: {
+          bookingDraft: completeBookingDraft,
+          quote: {
+            roomTypeId: roomType.id,
+            roomTypeName: roomType.name,
+            roomNumbers: reviewData.roomNumbers,
+            ...pricing,
+          },
+        },
+      },
       {
         type: 'PREFILL_BOOKING',
         payload: {
@@ -438,10 +488,8 @@ async function prepareBookingForReview(rawArgs, ctx) {
           selectedRoomIds: chosenRooms.map((r) => r.id),
           fullName: args.fullName,
           phoneNumber: normalizedPhone,
-          email: args.email,
-          paymentGatewayMethod:
-            args.paymentGatewayMethod ||
-            (args.guestType === 'INTERNATIONAL_TOURIST' ? 'CHAPA_USD' : 'CHAPA'),
+          email: args.email || '',
+          paymentGatewayMethod: gatewayMethod,
           specialRequests: args.specialRequests || '',
           step: 3,
           autoNavigate: true,
@@ -1210,11 +1258,11 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   {
     name: 'prepareBookingForReview',
     description:
-      'Validate selected room(s), dates, and guest contact details, prefill bookingDraftStore, and move the guest directly to the Review & Pay screen (Step 3). Call this right after gathering dates, room choice/room numbers, fullName, phoneNumber, and email.',
+      'Validate selected room(s), dates, and guest contact details, prefill bookingDraftStore, and move the guest directly to Review & Pay (Step 3). Call as soon as dates, roomTypeId, fullName, phoneNumber, and guestType are known.',
     parameters: {
       type: Type.OBJECT,
       properties: {
-        roomTypeId: { type: Type.STRING, description: 'RoomType UUID from checkRoomAvailability' },
+        roomTypeId: { type: Type.STRING, description: 'RoomType UUID or category name' },
         checkInDate: { type: Type.STRING, description: 'YYYY-MM-DD' },
         checkOutDate: { type: Type.STRING, description: 'YYYY-MM-DD' },
         adults: { type: Type.INTEGER },
@@ -1225,10 +1273,11 @@ const GEMINI_FUNCTION_DECLARATIONS = [
         fullName: { type: Type.STRING },
         phoneNumber: { type: Type.STRING },
         email: { type: Type.STRING },
+        isAdultConfirmed: { type: Type.BOOLEAN },
         paymentGatewayMethod: { type: Type.STRING },
         specialRequests: { type: Type.STRING },
       },
-      required: ['roomTypeId', 'checkInDate', 'checkOutDate', 'fullName', 'phoneNumber', 'email'],
+      required: ['roomTypeId', 'checkInDate', 'checkOutDate', 'fullName', 'phoneNumber'],
     },
   },
   {
@@ -1322,6 +1371,31 @@ const GEMINI_FUNCTION_DECLARATIONS = [
     },
   },
   {
+    name: 'syncMenuCart',
+    description:
+      'Add/sync requested dishes or beverages from the pre-loaded menu directly into the guest live cart on the Menu app and optionally open the checkout drawer.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        items: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              menuItemId: { type: Type.STRING },
+              name: { type: Type.STRING },
+              quantity: { type: Type.INTEGER },
+              notes: { type: Type.STRING },
+            },
+            required: ['quantity'],
+          },
+        },
+        openCheckout: { type: Type.BOOLEAN },
+      },
+      required: ['items'],
+    },
+  },
+  {
     name: 'placeDiningOrder',
     description:
       'Place a real food/beverage Order for the guest table or room, emit live Socket.IO ticket to kitchen/bar & admin LiveOrdersScreen, and return Chapa link if online payment chosen. ONLY set confirmedByGuest=true AFTER guest confirmed items and itemized ETB total.',
@@ -1359,6 +1433,17 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
 ];
 
+async function syncMenuCart(rawArgs, ctx) {
+  const { getCachedHotelSnapshot } = require('./guestAgentCache.service');
+  const snapshot = await getCachedHotelSnapshot();
+  const action = resolveSyncCartPayload(rawArgs, snapshot?.menuItems || []);
+  return {
+    toolData: action.payload,
+    richCards: [],
+    uiActions: [action],
+  };
+}
+
 const TOOL_HANDLERS = {
   getHotelProfileAndPolicies,
   checkRoomAvailability,
@@ -1367,6 +1452,7 @@ const TOOL_HANDLERS = {
   lookupBookingStatus,
   submitEventOrServiceInquiry,
   searchMenuAndPromotions,
+  syncMenuCart,
   placeDiningOrder,
 };
 
@@ -1441,9 +1527,58 @@ const INTERACTIONS_FUNCTION_TOOLS = GEMINI_FUNCTION_DECLARATIONS.map((fn) => ({
   parameters: toJsonSchema(fn.parameters),
 }));
 
+function resolveSyncCartPayload(rawPayload, menuItems = []) {
+  const rawItems = Array.isArray(rawPayload?.items) ? rawPayload.items : [];
+  const matched = [];
+  for (const entry of rawItems) {
+    const qty = Math.max(1, parseInt(entry?.quantity, 10) || 1);
+    const idCandidate = String(entry?.menuItemId || entry?.id || '').trim();
+    const nameCandidate = String(entry?.name || entry?.query || '').toLowerCase().trim();
+
+    let found = idCandidate ? menuItems.find((m) => m.id === idCandidate) : null;
+    if (!found && nameCandidate) {
+      found =
+        menuItems.find((m) => m.name.toLowerCase() === nameCandidate) ||
+        menuItems.find((m) => m.name.toLowerCase().includes(nameCandidate)) ||
+        menuItems.find((m) =>
+          nameCandidate
+            .split(/\s+/)
+            .filter((w) => w.length >= 3)
+            .some((w) => m.name.toLowerCase().includes(w))
+        );
+    }
+    if (found) {
+      matched.push({
+        menuItemId: found.id,
+        name: found.name,
+        category: found.category,
+        unitPrice: Number(found.price),
+        quantity: qty,
+        notes: entry?.notes || entry?.itemNotes || '',
+        imageUrl: found.imageUrl || null,
+        prepTimeMins: found.prepTimeMins ?? 15,
+      });
+    }
+  }
+
+  const subtotal = matched.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const totals = computeOrderTotals(subtotal, 0);
+
+  return {
+    type: 'SYNC_CART_AND_CHECKOUT',
+    payload: {
+      items: matched,
+      openCheckout: Boolean(rawPayload?.openCheckout),
+      totals,
+    },
+  };
+}
+
 module.exports = {
   GEMINI_FUNCTION_DECLARATIONS,
   INTERACTIONS_FUNCTION_TOOLS,
   TOOL_HANDLERS,
   executeAgentTool,
+  prepareBookingForReview,
+  resolveSyncCartPayload,
 };
