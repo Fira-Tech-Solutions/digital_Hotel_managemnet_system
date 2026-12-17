@@ -1,11 +1,17 @@
+const dns = require('dns');
 const { GoogleGenAI } = require('@google/genai');
 const prisma = require('../utils/prisma');
 const ApiError = require('../utils/ApiError');
 const { computeOrderTotals, roundCurrency } = require('../utils/pricing');
 const {
   GEMINI_FUNCTION_DECLARATIONS,
+  INTERACTIONS_FUNCTION_TOOLS,
   executeAgentTool,
 } = require('./guestAgentTools.service');
+
+if (typeof dns.setDefaultResultOrder === 'function') {
+  dns.setDefaultResultOrder('ipv4first');
+}
 
 const AMHARIC_CHAR_REGEX = /[\u1200-\u137F]/;
 
@@ -113,9 +119,79 @@ function buildSystemInstruction({ hotelName, source, language, context }) {
 }
 
 // =========================================================================
-// Gemini @google/genai Function-Calling Orchestrator
+// Gemini Interactions API (v1beta/interactions) + generateContent Orchestrator
 // =========================================================================
-async function runGeminiLoop({
+function extractInteractionText(interaction) {
+  if (!interaction || typeof interaction !== 'object') return '';
+  if (typeof interaction.output_text === 'string' && interaction.output_text.trim()) {
+    return interaction.output_text.trim();
+  }
+  const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
+  const textParts = [];
+  for (const step of steps) {
+    if (step.type === 'model_output' && Array.isArray(step.content)) {
+      for (const part of step.content) {
+        if (typeof part?.text === 'string' && part.text.trim()) {
+          textParts.push(part.text.trim());
+        }
+      }
+    } else if (step.type === 'text' && typeof step.text === 'string') {
+      textParts.push(step.text.trim());
+    }
+  }
+  if (textParts.length > 0) return textParts.join('\n').trim();
+
+  const outputs = Array.isArray(interaction.outputs) ? interaction.outputs : [];
+  return outputs
+    .filter((o) => o?.type === 'text' && typeof o.text === 'string')
+    .map((o) => o.text.trim())
+    .join('\n')
+    .trim();
+}
+
+function extractInteractionFunctionCalls(interaction) {
+  const steps = Array.isArray(interaction?.steps) ? interaction.steps : [];
+  const stepCalls = steps.filter((s) => s?.type === 'function_call');
+  if (stepCalls.length > 0) return stepCalls;
+  const outputs = Array.isArray(interaction?.outputs) ? interaction.outputs : [];
+  return outputs.filter((o) => o?.type === 'function_call');
+}
+
+async function postGeminiInteraction({ url, apiKey, body }) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(45000),
+    });
+
+    const json = await response.json().catch(() => ({}));
+    if (response.ok) {
+      return json;
+    }
+
+    const errMsg = json?.error?.message || `Interactions API HTTP ${response.status}`;
+    lastError = new Error(errMsg);
+    const isTransient =
+      response.status === 429 ||
+      response.status === 503 ||
+      /high demand|temporarily|try again/i.test(errMsg);
+
+    if (isTransient && attempt === 0) {
+      await new Promise((r) => setTimeout(r, 1200));
+      continue;
+    }
+    throw lastError;
+  }
+  throw lastError;
+}
+
+async function runGeminiInteractionsLoop({
   hotel,
   session,
   historyMessages,
@@ -127,6 +203,146 @@ async function runGeminiLoop({
   const apiKey = process.env.AI_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
+  const model = process.env.AI_MODEL || 'gemini-4-hydrogen';
+  const interactionsUrl =
+    process.env.AI_INTERACTIONS_URL ||
+    'https://generativelanguage.googleapis.com/v1beta/interactions';
+
+  const contextSnapshot = {
+    source: context.source || session.source,
+    page: context.page || '/',
+    hasTableQrToken: Boolean(context.tableQrToken || session.tableQrToken),
+    cartItemsCount: Array.isArray(context.currentCart) ? context.currentCart.length : 0,
+    bookingDraftDates: context.bookingDraft
+      ? {
+          checkInDate: context.bookingDraft.checkInDate,
+          checkOutDate: context.bookingDraft.checkOutDate,
+          adults: context.bookingDraft.adults,
+          roomCount: context.bookingDraft.roomCount,
+        }
+      : null,
+  };
+
+  const prevInteractionId = session.metadata?.lastInteractionId || null;
+  let initialInputText = `${message}\n\n[RUNTIME_CONTEXT: ${JSON.stringify(contextSnapshot)}]`;
+  if (!prevInteractionId && historyMessages.length > 0) {
+    const transcript = historyMessages
+      .slice(-6)
+      .filter((m) => m.role === 'user' || m.role === 'assistant')
+      .map((m) => `${m.role === 'assistant' ? 'Assistant' : 'Guest'}: ${m.content}`)
+      .join('\n');
+    if (transcript) {
+      initialInputText = `Prior conversation:\n${transcript}\n\nGuest: ${initialInputText}`;
+    }
+  }
+
+  const systemInstruction = buildSystemInstruction({
+    hotelName: hotel.name,
+    source: context.source || session.source,
+    language,
+    context,
+  });
+
+  const collectedCards = [];
+  const collectedActions = [];
+  let finalReply = '';
+  let latestInteractionId = prevInteractionId;
+
+  const toolCtx = {
+    hotelId: hotel.id,
+    tableQrToken: context.tableQrToken || session.tableQrToken || null,
+    origin: reqMeta.origin,
+    ip: reqMeta.ip,
+    userAgent: reqMeta.userAgent,
+  };
+
+  let currentBody = {
+    model,
+    system_instruction: systemInstruction,
+    input: initialInputText,
+    tools: INTERACTIONS_FUNCTION_TOOLS,
+    ...(prevInteractionId ? { previous_interaction_id: prevInteractionId } : {}),
+  };
+
+  for (let step = 0; step < 5; step += 1) {
+    const interaction = await postGeminiInteraction({
+      url: interactionsUrl,
+      apiKey,
+      body: currentBody,
+    });
+
+    if (interaction?.id) {
+      latestInteractionId = interaction.id;
+    }
+
+    const functionCalls = extractInteractionFunctionCalls(interaction);
+    if (functionCalls.length === 0 || interaction?.status === 'completed') {
+      finalReply = extractInteractionText(interaction);
+      if (functionCalls.length === 0) break;
+    }
+
+    const functionResults = [];
+    for (const fc of functionCalls) {
+      const mergedArgs = { ...(fc.arguments || fc.args || {}) };
+      if (fc.name === 'placeDiningOrder' && !mergedArgs.tableQrToken && toolCtx.tableQrToken) {
+        mergedArgs.tableQrToken = toolCtx.tableQrToken;
+      }
+
+      try {
+        const res = await executeAgentTool({
+          name: fc.name,
+          args: mergedArgs,
+          sessionId: session.id,
+          hotelId: hotel.id,
+          ctx: toolCtx,
+        });
+        if (Array.isArray(res.richCards)) collectedCards.push(...res.richCards);
+        if (Array.isArray(res.uiActions)) collectedActions.push(...res.uiActions);
+        functionResults.push({
+          type: 'function_result',
+          call_id: fc.id,
+          name: fc.name,
+          result: JSON.stringify({ ok: true, data: res.toolData }),
+        });
+      } catch (err) {
+        functionResults.push({
+          type: 'function_result',
+          call_id: fc.id,
+          name: fc.name,
+          is_error: true,
+          result: JSON.stringify({ ok: false, error: err.message || 'Tool execution failed' }),
+        });
+      }
+    }
+
+    currentBody = {
+      model,
+      previous_interaction_id: interaction.id,
+      tools: INTERACTIONS_FUNCTION_TOOLS,
+      input: functionResults,
+    };
+  }
+
+  return {
+    reply:
+      finalReply ||
+      (language === 'am' ? 'እባክዎ ጥያቄዎን በዝርዝር ይንገሩኝ።' : 'How may I assist you further?'),
+    richCards: collectedCards,
+    uiActions: collectedActions,
+    metadataPatch: latestInteractionId ? { lastInteractionId: latestInteractionId } : {},
+  };
+}
+
+async function runGeminiLoop(params) {
+  const apiKey = process.env.AI_API_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const mode = (process.env.AI_API_MODE || 'interactions').toLowerCase();
+  if (mode !== 'generatecontent') {
+    return runGeminiInteractionsLoop(params);
+  }
+
+  const { hotel, session, historyMessages, message, language, context, reqMeta } = params;
   const model = process.env.AI_MODEL || 'gemini-2.5-flash';
   const ai = new GoogleGenAI({ apiKey });
 
