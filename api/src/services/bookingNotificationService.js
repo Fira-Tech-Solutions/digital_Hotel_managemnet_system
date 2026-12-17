@@ -89,9 +89,24 @@ async function dispatchPostPaymentDelivery(bookingId) {
       guest: true,
       roomType: true,
       room: true,
+      bookingRooms: {
+        include: { room: { select: { id: true, number: true, floor: true } } },
+        orderBy: { room: { number: 'asc' } },
+      },
     },
   });
   if (!booking) return { alreadyDispatched: false, error: 'Booking not found' };
+
+  const assignedRoomNumbers =
+    Array.isArray(booking.bookingRooms) && booking.bookingRooms.length > 0
+      ? booking.bookingRooms.map((br) => br.room?.number).filter(Boolean)
+      : booking.room?.number
+        ? [booking.room.number]
+        : [];
+  const roomCount = Math.max(1, Number(booking.roomCount || assignedRoomNumbers.length || 1));
+  const roomSummaryLabel = `${booking.roomType?.name || 'Room'}${
+    roomCount > 1 ? ` (${roomCount} rooms)` : ''
+  }${assignedRoomNumbers.length > 0 ? ` — Room${assignedRoomNumbers.length > 1 ? 's' : ''} #${assignedRoomNumbers.join(', #')}` : ''}`;
 
   const { confirmationUrl, manageUrl } = buildBookingMagicLinks(booking);
   const hotelName = booking.hotel?.name || 'Dembel View International Hotel';
@@ -129,7 +144,7 @@ async function dispatchPostPaymentDelivery(bookingId) {
           <p>Your reservation is confirmed! You can access your digital e-ticket, QR code, and pre-check-in KYC without creating an account using your private magic link:</p>
           <p><a href="${manageUrl}" style="display:inline-block;padding:12px 20px;background:#162436;color:#FFFFFF;border:1px solid #C26D1F;border-radius:8px;text-decoration:none;font-weight:bold;">View Booking &amp; Download Ticket</a></p>
           <table style="width:100%; border-collapse:collapse; margin-top:16px; font-size:13px;">
-            <tr><td style="padding:6px 0;color:#475569;">Room Type</td><td style="text-align:right;font-weight:bold;">${booking.roomType?.name || 'Suite'}</td></tr>
+            <tr><td style="padding:6px 0;color:#475569;">Accommodation</td><td style="text-align:right;font-weight:bold;">${roomSummaryLabel}</td></tr>
             <tr><td style="padding:6px 0;color:#475569;">Dates</td><td style="text-align:right;">${checkInStr} to ${checkOutStr}</td></tr>
             <tr><td style="padding:6px 0;color:#475569;">Base Room Rate</td><td style="text-align:right;">${formatMoney(booking.baseRoomRate, currency)}</td></tr>
             <tr><td style="padding:6px 0;color:#475569;">Service Charge (10%)</td><td style="text-align:right;">${formatMoney(booking.serviceCharge, currency)}</td></tr>
@@ -165,7 +180,7 @@ async function dispatchPostPaymentDelivery(bookingId) {
   }
 
   // SMS / WhatsApp Magic Link Delivery
-  const smsBody = `${hotelName}: Booking ${booking.confirmationCode} CONFIRMED (${checkInStr} to ${checkOutStr}, ${totalFormatted}). View QR Ticket & Receipt: ${confirmationUrl}`;
+  const smsBody = `${hotelName}: Booking ${booking.confirmationCode} CONFIRMED (${roomSummaryLabel}, ${checkInStr} to ${checkOutStr}, ${totalFormatted}). View QR Ticket & Receipt: ${confirmationUrl}`;
   const smsResult = await sendSmsMessage({
     to: booking.guest?.phone,
     message: smsBody,

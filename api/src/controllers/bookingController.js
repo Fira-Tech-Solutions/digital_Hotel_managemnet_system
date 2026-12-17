@@ -106,6 +106,12 @@ const bookingStandardInclude = {
   room: {
     select: { id: true, number: true, floor: true, status: true },
   },
+  bookingRooms: {
+    include: {
+      room: { select: { id: true, number: true, floor: true, status: true } },
+    },
+    orderBy: { room: { number: 'asc' } },
+  },
   occupyingGuests: {
     orderBy: [{ isPrimaryOccupant: 'desc' }, { createdAt: 'asc' }],
   },
@@ -133,8 +139,18 @@ function serializeBookingResponse(booking, { includeAccessToken = false } = {}) 
       delete safe.accessToken;
     }
   }
+  const assignedRooms =
+    Array.isArray(safe.bookingRooms) && safe.bookingRooms.length > 0
+      ? safe.bookingRooms.map((br) => br.room).filter(Boolean)
+      : safe.room
+        ? [safe.room]
+        : [];
+  const roomCount = Math.max(1, Number(safe.roomCount || assignedRooms.length || 1));
+
   return {
     ...safe,
+    roomCount,
+    assignedRooms,
     nightlyRate: Number(safe.nightlyRate || 0),
     baseRoomRate: Number(safe.baseRoomRate || 0),
     serviceCharge: Number(safe.serviceCharge || 0),
@@ -176,18 +192,38 @@ async function generateUniqueBookingReference() {
   return `HTL-${year}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
-function activeAvailabilityWhere({ hotelId, roomTypeId, checkIn, checkOut }) {
+function activeAvailabilityWhere({ hotelId, roomTypeId, checkIn, checkOut, excludeBookingId }) {
   const now = new Date();
   return {
     hotelId,
-    roomTypeId,
-    roomId: { not: null },
+    ...(roomTypeId ? { roomTypeId } : {}),
+    ...(excludeBookingId ? { id: { not: excludeBookingId } } : {}),
     OR: [
       { status: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] } },
       { status: 'PENDING_PAYMENT', expiresAt: { gt: now } },
     ],
     AND: [{ checkInDate: { lt: checkOut } }, { checkOutDate: { gt: checkIn } }],
   };
+}
+
+async function getBusyRoomIds(db, { hotelId, roomTypeId, checkIn, checkOut, excludeBookingId }) {
+  const busyBookings = await db.booking.findMany({
+    where: activeAvailabilityWhere({ hotelId, roomTypeId, checkIn, checkOut, excludeBookingId }),
+    select: {
+      roomId: true,
+      bookingRooms: { select: { roomId: true } },
+    },
+  });
+  const busyRoomIds = new Set();
+  for (const b of busyBookings) {
+    if (b.roomId) busyRoomIds.add(b.roomId);
+    if (Array.isArray(b.bookingRooms)) {
+      for (const br of b.bookingRooms) {
+        if (br.roomId) busyRoomIds.add(br.roomId);
+      }
+    }
+  }
+  return busyRoomIds;
 }
 
 async function upsertPublicGuestProfile(hotelId, body) {
@@ -261,22 +297,34 @@ exports.quotePublicBooking = catchAsync(async (req, res) => {
 
   const roomType = await prisma.roomType.findFirst({
     where: { id: body.roomTypeId, hotelId: hotel.id, isActive: true },
-    include: { rooms: { where: { isActive: true } } },
+    include: {
+      rooms: {
+        where: { isActive: true },
+        orderBy: [{ floor: 'asc' }, { number: 'asc' }],
+      },
+    },
   });
   if (!roomType) throw new ApiError(404, 'Selected room type is not available');
 
-  const busyBookings = await prisma.booking.findMany({
-    where: activeAvailabilityWhere({ hotelId: hotel.id, roomTypeId: roomType.id, checkIn, checkOut }),
-    select: { roomId: true },
+  const busyRoomIds = await getBusyRoomIds(prisma, {
+    hotelId: hotel.id,
+    roomTypeId: roomType.id,
+    checkIn,
+    checkOut,
   });
-  const busyRoomIds = new Set(busyBookings.map((b) => b.roomId));
-  const availableRoomsCount = roomType.rooms.filter(
-    (r) => r.status !== 'OUT_OF_ORDER' && r.status !== 'MAINTENANCE' && !busyRoomIds.has(r.id)
-  ).length;
+  const availableRooms = roomType.rooms
+    .filter((r) => r.status !== 'OUT_OF_ORDER' && r.status !== 'MAINTENANCE' && !busyRoomIds.has(r.id))
+    .map((r) => ({ id: r.id, number: r.number, floor: r.floor ?? null }));
+  const availableRoomsCount = availableRooms.length;
+  const effectiveRoomCount =
+    Array.isArray(body.roomIds) && body.roomIds.length > 0
+      ? body.roomIds.length
+      : Math.max(1, Number(body.roomCount || 1));
 
   const pricing = calculateBookingPricing({
     roomType,
     nights,
+    roomCount: effectiveRoomCount,
     guestType: body.guestType,
     hotel,
     isCorporate: body.isCorporate,
@@ -289,6 +337,7 @@ exports.quotePublicBooking = catchAsync(async (req, res) => {
       roomTypeId: roomType.id,
       roomTypeName: roomType.name,
       availableRoomsCount,
+      availableRooms,
       ...pricing,
     },
   });
@@ -304,32 +353,25 @@ async function createReservationCore(req, { pendingPaymentHold = false } = {}) {
 
   const roomType = await prisma.roomType.findFirst({
     where: { id: body.roomTypeId, hotelId: hotel.id, isActive: true },
-    include: { rooms: { where: { isActive: true }, orderBy: { number: 'asc' } } },
+    include: {
+      rooms: {
+        where: { isActive: true },
+        orderBy: [{ floor: 'asc' }, { number: 'asc' }],
+      },
+    },
   });
   if (!roomType) throw new ApiError(404, 'Selected room type is not available');
 
-  let assignedRoomId = null;
-  if (roomType.rooms.length > 0) {
-    const busyBookings = await prisma.booking.findMany({
-      where: activeAvailabilityWhere({ hotelId: hotel.id, roomTypeId: roomType.id, checkIn, checkOut }),
-      select: { roomId: true },
-    });
-    const busyRoomIds = new Set(busyBookings.map((b) => b.roomId));
-    const availableRoom = roomType.rooms.find(
-      (r) => r.status !== 'OUT_OF_ORDER' && r.status !== 'MAINTENANCE' && !busyRoomIds.has(r.id)
-    );
-    if (!availableRoom) {
-      throw new ApiError(
-        409,
-        `All ${roomType.name} units are booked or held for those dates. Please select another room or date range.`
-      );
-    }
-    assignedRoomId = availableRoom.id;
-  }
+  const requestedRoomIds = Array.isArray(body.roomIds) ? body.roomIds.filter(Boolean) : [];
+  const requestedRoomCount =
+    requestedRoomIds.length > 0
+      ? requestedRoomIds.length
+      : Math.max(1, Number(body.roomCount || 1));
 
   const pricing = calculateBookingPricing({
     roomType,
     nights,
+    roomCount: requestedRoomCount,
     guestType: body.guestType,
     hotel,
     isCorporate: body.isCorporate,
@@ -342,48 +384,107 @@ async function createReservationCore(req, { pendingPaymentHold = false } = {}) {
   const accessToken = generateAccessToken();
   const expiresAt = pendingPaymentHold ? new Date(now.getTime() + 20 * 60 * 1000) : null;
 
-  const booking = await prisma.booking.create({
-    data: {
-      hotelId: hotel.id,
-      guestId: guest.id,
-      roomId: assignedRoomId,
-      roomTypeId: roomType.id,
-      status: pendingPaymentHold ? 'PENDING_PAYMENT' : 'PENDING',
-      expiresAt,
-      accessToken,
-      checkInDate: checkIn,
-      checkOutDate: checkOut,
-      adults: body.adults,
-      children: body.children,
-      nights,
-      guestType: body.guestType,
-      currency: pricing.currency,
-      fxRateApplied: pricing.fxRateApplied,
-      nightlyRate: pricing.nightlyRate,
-      baseRoomRate: pricing.baseRoomRate,
-      serviceCharge: pricing.serviceCharge,
-      vatAmount: pricing.vatAmount,
-      withholdingTaxAmount: pricing.withholdingTaxAmount,
-      totalPayable: pricing.totalPayable,
-      netPayableAmount: pricing.netPayableAmount,
-      totalPrice: pricing.totalPayable,
-      isCorporate: Boolean(body.isCorporate),
-      companyName: body.isCorporate ? body.companyName : null,
-      companyTin: body.isCorporate ? body.companyTin : null,
-      vatRegistrationNumber: body.isCorporate ? body.vatRegistrationNumber || null : null,
-      withholdingTaxApplicable: pricing.withholdingTaxApplicable,
-      authorizationLetterUrl: body.isCorporate ? body.authorizationLetterUrl || null : null,
-      paymentGatewayMethod: body.paymentGatewayMethod || pricing.supportedGateways[0],
-      privacyPolicyAcceptedAt: now,
-      termsAcceptedAt: now,
-      cancellationPolicySnapshot: pricing.cancellationPolicySnapshot,
-      specialRequests: body.specialRequests || null,
-      confirmationCode,
-      notes: pendingPaymentHold
-        ? 'No-signup checkout initiated (20-minute room hold)'
-        : 'Submitted via online Ethiopian-compliant reservation portal',
-    },
-    include: bookingStandardInclude,
+  const booking = await prisma.$transaction(async (db) => {
+    let assignedRooms = [];
+    if (roomType.rooms.length > 0) {
+      const busyRoomIds = await getBusyRoomIds(db, {
+        hotelId: hotel.id,
+        roomTypeId: roomType.id,
+        checkIn,
+        checkOut,
+      });
+
+      const availableRooms = roomType.rooms.filter(
+        (r) => r.status !== 'OUT_OF_ORDER' && r.status !== 'MAINTENANCE' && !busyRoomIds.has(r.id)
+      );
+
+      if (requestedRoomIds.length > 0) {
+        const roomMap = new Map(roomType.rooms.map((r) => [r.id, r]));
+        const availableSet = new Set(availableRooms.map((r) => r.id));
+        const unavailableNumbers = [];
+        for (const rid of requestedRoomIds) {
+          const rm = roomMap.get(rid);
+          if (!rm) {
+            throw new ApiError(400, `Selected room does not belong to ${roomType.name}.`);
+          }
+          if (!availableSet.has(rid)) {
+            unavailableNumbers.push(rm.number);
+          } else {
+            assignedRooms.push(rm);
+          }
+        }
+        if (unavailableNumbers.length > 0) {
+          throw new ApiError(
+            409,
+            `Room${unavailableNumbers.length > 1 ? 's' : ''} ${unavailableNumbers.join(', ')} ${
+              unavailableNumbers.length > 1 ? 'are' : 'is'
+            } no longer available for those dates. Please pick another room number.`
+          );
+        }
+      } else {
+        if (availableRooms.length < requestedRoomCount) {
+          throw new ApiError(
+            409,
+            availableRooms.length === 0
+              ? `All ${roomType.name} units are booked or held for those dates. Please select another room or date range.`
+              : `Only ${availableRooms.length} ${roomType.name} room(s) available for those dates, but ${requestedRoomCount} requested.`
+          );
+        }
+        assignedRooms = availableRooms.slice(0, requestedRoomCount);
+      }
+    }
+
+    return db.booking.create({
+      data: {
+        hotelId: hotel.id,
+        guestId: guest.id,
+        roomId: assignedRooms[0]?.id || null,
+        roomCount: assignedRooms.length || requestedRoomCount,
+        roomTypeId: roomType.id,
+        status: pendingPaymentHold ? 'PENDING_PAYMENT' : 'PENDING',
+        expiresAt,
+        accessToken,
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+        adults: body.adults,
+        children: body.children,
+        nights,
+        guestType: body.guestType,
+        currency: pricing.currency,
+        fxRateApplied: pricing.fxRateApplied,
+        nightlyRate: pricing.nightlyRate,
+        baseRoomRate: pricing.baseRoomRate,
+        serviceCharge: pricing.serviceCharge,
+        vatAmount: pricing.vatAmount,
+        withholdingTaxAmount: pricing.withholdingTaxAmount,
+        totalPayable: pricing.totalPayable,
+        netPayableAmount: pricing.netPayableAmount,
+        totalPrice: pricing.totalPayable,
+        isCorporate: Boolean(body.isCorporate),
+        companyName: body.isCorporate ? body.companyName : null,
+        companyTin: body.isCorporate ? body.companyTin : null,
+        vatRegistrationNumber: body.isCorporate ? body.vatRegistrationNumber || null : null,
+        withholdingTaxApplicable: pricing.withholdingTaxApplicable,
+        authorizationLetterUrl: body.isCorporate ? body.authorizationLetterUrl || null : null,
+        paymentGatewayMethod: body.paymentGatewayMethod || pricing.supportedGateways[0],
+        privacyPolicyAcceptedAt: now,
+        termsAcceptedAt: now,
+        cancellationPolicySnapshot: pricing.cancellationPolicySnapshot,
+        specialRequests: body.specialRequests || null,
+        confirmationCode,
+        notes: pendingPaymentHold
+          ? 'No-signup checkout initiated (20-minute room hold)'
+          : 'Submitted via online Ethiopian-compliant reservation portal',
+        ...(assignedRooms.length > 0
+          ? {
+              bookingRooms: {
+                create: assignedRooms.map((r) => ({ roomId: r.id })),
+              },
+            }
+          : {}),
+      },
+      include: bookingStandardInclude,
+    });
   });
 
   let finalBooking = booking;
@@ -707,6 +808,7 @@ exports.checkInBooking = catchAsync(async (req, res) => {
     include: {
       guest: true,
       room: true,
+      bookingRooms: { select: { roomId: true } },
       roomType: { include: { rooms: { where: { isActive: true }, orderBy: { number: 'asc' } } } },
     },
   });
@@ -773,7 +875,7 @@ exports.checkInBooking = catchAsync(async (req, res) => {
     checkedInByStaffId: req.staff.id,
   });
 
-  const { updatedBooking, updatedRoom } = await prisma.$transaction(async (db) => {
+  const { updatedBooking, updatedRooms } = await prisma.$transaction(async (db) => {
     await db.occupyingGuest.deleteMany({ where: { bookingId: booking.id } });
 
     await db.occupyingGuest.create({
@@ -799,13 +901,22 @@ exports.checkInBooking = catchAsync(async (req, res) => {
       },
     });
 
-    let roomAfter = null;
-    if (targetRoomId) {
-      roomAfter = await db.room.update({
-        where: { id: targetRoomId },
+    const roomIdsToOccupy = new Set();
+    if (targetRoomId) roomIdsToOccupy.add(targetRoomId);
+    if (Array.isArray(booking.bookingRooms)) {
+      for (const br of booking.bookingRooms) {
+        if (br.roomId) roomIdsToOccupy.add(br.roomId);
+      }
+    }
+
+    const updatedRooms = [];
+    for (const rid of roomIdsToOccupy) {
+      const rm = await db.room.update({
+        where: { id: rid },
         data: { status: 'OCCUPIED' },
         include: { roomType: { select: { id: true, name: true } } },
       });
+      updatedRooms.push(rm);
     }
 
     const updated = await db.booking.update({
@@ -822,7 +933,7 @@ exports.checkInBooking = catchAsync(async (req, res) => {
       include: bookingStandardInclude,
     });
 
-    return { updatedBooking: updated, updatedRoom: roomAfter };
+    return { updatedBooking: updated, updatedRooms };
   });
 
   logAudit({
@@ -846,8 +957,8 @@ exports.checkInBooking = catchAsync(async (req, res) => {
 
   const safeBooking = serializeBookingResponse(updatedBooking);
   emitBookingUpdated(safeBooking);
-  if (updatedRoom) {
-    emitRoomStatusChanged(updatedRoom);
+  for (const rm of updatedRooms) {
+    emitRoomStatusChanged(rm);
   }
 
   res.json({ success: true, data: safeBooking });
@@ -860,7 +971,7 @@ exports.checkOutBooking = catchAsync(async (req, res) => {
 
   const booking = await prisma.booking.findFirst({
     where: { id, hotelId: req.staff.hotelId },
-    include: { guest: true, room: true },
+    include: { guest: true, room: true, bookingRooms: { select: { roomId: true } } },
   });
   if (!booking) throw new ApiError(404, 'Booking not found');
 
@@ -869,14 +980,23 @@ exports.checkOutBooking = catchAsync(async (req, res) => {
   }
 
   const now = new Date();
-  const { updatedBooking, updatedRoom } = await prisma.$transaction(async (db) => {
-    let roomAfter = null;
-    if (booking.roomId) {
-      roomAfter = await db.room.update({
-        where: { id: booking.roomId },
+  const { updatedBooking, updatedRooms } = await prisma.$transaction(async (db) => {
+    const roomIdsToDirty = new Set();
+    if (booking.roomId) roomIdsToDirty.add(booking.roomId);
+    if (Array.isArray(booking.bookingRooms)) {
+      for (const br of booking.bookingRooms) {
+        if (br.roomId) roomIdsToDirty.add(br.roomId);
+      }
+    }
+
+    const dirtyRooms = [];
+    for (const rid of roomIdsToDirty) {
+      const rm = await db.room.update({
+        where: { id: rid },
         data: { status: 'DIRTY' },
         include: { roomType: { select: { id: true, name: true } } },
       });
+      dirtyRooms.push(rm);
     }
 
     if (body.markPaid && booking.paymentStatus !== 'COMPLETED') {
@@ -909,7 +1029,7 @@ exports.checkOutBooking = catchAsync(async (req, res) => {
       include: bookingStandardInclude,
     });
 
-    return { updatedBooking: updated, updatedRoom: roomAfter };
+    return { updatedBooking: updated, updatedRooms: dirtyRooms };
   });
 
   logAudit({
@@ -930,8 +1050,8 @@ exports.checkOutBooking = catchAsync(async (req, res) => {
 
   const safeBooking = serializeBookingResponse(updatedBooking);
   emitBookingUpdated(safeBooking);
-  if (updatedRoom) {
-    emitRoomStatusChanged(updatedRoom);
+  for (const rm of updatedRooms) {
+    emitRoomStatusChanged(rm);
   }
 
   res.json({ success: true, data: safeBooking });
@@ -958,6 +1078,7 @@ exports.overrideBookingRate = catchAsync(async (req, res) => {
   const pricing = calculateBookingPricing({
     roomType: booking.roomType,
     nights,
+    roomCount: booking.roomCount || 1,
     guestType: booking.guestType,
     hotel: hotel || {},
     isCorporate: booking.isCorporate,
@@ -1027,6 +1148,7 @@ exports.updateBookingStatus = catchAsync(async (req, res) => {
     where: { id, hotelId: req.staff.hotelId },
     include: {
       guest: true,
+      bookingRooms: { select: { roomId: true } },
       occupyingGuests: { select: { id: true } },
     },
   });
@@ -1055,13 +1177,22 @@ exports.updateBookingStatus = catchAsync(async (req, res) => {
     include: bookingStandardInclude,
   });
 
-  if (nextStatus === 'CHECKED_OUT' && booking.roomId) {
-    const dirtyRoom = await prisma.room.update({
-      where: { id: booking.roomId },
-      data: { status: 'DIRTY' },
-      include: { roomType: { select: { id: true, name: true } } },
-    });
-    emitRoomStatusChanged(dirtyRoom);
+  if (nextStatus === 'CHECKED_OUT') {
+    const roomIdsToDirty = new Set();
+    if (booking.roomId) roomIdsToDirty.add(booking.roomId);
+    if (Array.isArray(booking.bookingRooms)) {
+      for (const br of booking.bookingRooms) {
+        if (br.roomId) roomIdsToDirty.add(br.roomId);
+      }
+    }
+    for (const rid of roomIdsToDirty) {
+      const dirtyRoom = await prisma.room.update({
+        where: { id: rid },
+        data: { status: 'DIRTY' },
+        include: { roomType: { select: { id: true, name: true } } },
+      });
+      emitRoomStatusChanged(dirtyRoom);
+    }
   }
 
   logAudit({

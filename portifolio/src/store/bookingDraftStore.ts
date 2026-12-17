@@ -9,6 +9,8 @@ export interface BookingDraftState {
   adults: number;
   children: number;
   selectedRoomTypeId: string | null;
+  roomCount: number;
+  selectedRoomIds: string[];
   selectedRatePlanId: string | null;
   guestType: GuestResidencyType;
   primaryBooker: {
@@ -54,6 +56,8 @@ export function createEmptyBookingDraft(preselectedRoomTypeId?: string | null): 
     adults: 2,
     children: 0,
     selectedRoomTypeId: preselectedRoomTypeId || null,
+    roomCount: 1,
+    selectedRoomIds: [],
     selectedRatePlanId: 'STANDARD_FLEXIBLE',
     guestType: 'DOMESTIC',
     primaryBooker: {
@@ -129,6 +133,8 @@ export function loadBookingDraft(preselectedRoomTypeId?: string | null): {
       ...fallback,
       ...parsed,
       selectedRoomTypeId: preselectedRoomTypeId || parsed.selectedRoomTypeId || null,
+      roomCount: Math.max(1, Number(parsed.roomCount) || 1),
+      selectedRoomIds: Array.isArray(parsed.selectedRoomIds) ? parsed.selectedRoomIds : [],
       primaryBooker: {
         ...fallback.primaryBooker,
         ...(parsed.primaryBooker || {}),

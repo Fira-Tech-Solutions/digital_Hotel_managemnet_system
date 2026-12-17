@@ -4,10 +4,69 @@ const ApiError = require('../utils/ApiError');
 const catchAsync = require('../utils/catchAsync');
 const { logAudit } = require('../utils/audit');
 const { emitRoomStatusChanged, emitRoomsUpdated } = require('../sockets');
+const { expireStalePendingBookings } = require('../services/bookingExpirationJob');
 
-function formatPublicRoomType(rt) {
+async function getBusyRoomIdsForDates({ hotelId, checkIn, checkOut }) {
+  const now = new Date();
+  const overlapping = await prisma.booking.findMany({
+    where: {
+      hotelId,
+      OR: [
+        { status: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] } },
+        { status: 'PENDING_PAYMENT', expiresAt: { gt: now } },
+      ],
+      AND: [{ checkInDate: { lt: checkOut } }, { checkOutDate: { gt: checkIn } }],
+    },
+    select: {
+      roomId: true,
+      bookingRooms: { select: { roomId: true } },
+    },
+  });
+
+  const busy = new Set();
+  for (const b of overlapping) {
+    if (b.roomId) busy.add(b.roomId);
+    if (Array.isArray(b.bookingRooms)) {
+      for (const br of b.bookingRooms) {
+        if (br.roomId) busy.add(br.roomId);
+      }
+    }
+  }
+  return busy;
+}
+
+function parseOptionalStayDates(query = {}) {
+  if (!query.checkIn || !query.checkOut) return null;
+  const checkInRaw = String(query.checkIn).includes('T')
+    ? String(query.checkIn)
+    : `${query.checkIn}T14:00:00.000Z`;
+  const checkOutRaw = String(query.checkOut).includes('T')
+    ? String(query.checkOut)
+    : `${query.checkOut}T11:00:00.000Z`;
+  const checkIn = new Date(checkInRaw);
+  const checkOut = new Date(checkOutRaw);
+  if (Number.isNaN(checkIn.getTime()) || Number.isNaN(checkOut.getTime()) || checkOut <= checkIn) {
+    return null;
+  }
+  return { checkIn, checkOut };
+}
+
+function formatPublicRoomType(rt, busyRoomIds = null) {
   const rooms = Array.isArray(rt.rooms) ? rt.rooms : [];
-  const availableRoomsCount = rooms.filter((r) => r.status === 'READY' || r.status === 'INSPECTED').length;
+  const availableRoomsList = rooms
+    .filter((r) => {
+      if (r.status === 'OUT_OF_ORDER' || r.status === 'MAINTENANCE') return false;
+      if (busyRoomIds) {
+        return !busyRoomIds.has(r.id);
+      }
+      return r.status === 'READY' || r.status === 'INSPECTED';
+    })
+    .map((r) => ({
+      id: r.id,
+      number: r.number,
+      floor: r.floor ?? null,
+    }));
+
   return {
     id: rt.id,
     name: rt.name,
@@ -21,40 +80,55 @@ function formatPublicRoomType(rt) {
     images: rt.images || [],
     sortOrder: rt.sortOrder,
     totalRoomsCount: rooms.length,
-    availableRoomsCount,
+    availableRoomsCount: availableRoomsList.length,
+    availableRooms: availableRoomsList,
   };
 }
 
-// GET /api/public/rooms  (for portfolio & public booking pages)
+// GET /api/public/rooms?checkIn=&checkOut=  (for portfolio & public booking pages)
 exports.getPublicRoomTypes = catchAsync(async (req, res) => {
+  await expireStalePendingBookings();
   const hotel = await prisma.hotel.findFirst({ select: { id: true } });
   if (!hotel) throw new ApiError(404, 'Hotel not configured yet');
+
+  const stayDates = parseOptionalStayDates(req.query);
+  const busyRoomIds = stayDates
+    ? await getBusyRoomIdsForDates({ hotelId: hotel.id, ...stayDates })
+    : null;
 
   const roomTypes = await prisma.roomType.findMany({
     where: { hotelId: hotel.id, isActive: true },
     include: {
       rooms: {
         where: { isActive: true },
-        select: { id: true, status: true },
+        select: { id: true, number: true, floor: true, status: true },
+        orderBy: [{ floor: 'asc' }, { number: 'asc' }],
       },
     },
     orderBy: { sortOrder: 'asc' },
   });
 
-  res.json({ success: true, data: roomTypes.map(formatPublicRoomType) });
+  res.json({ success: true, data: roomTypes.map((rt) => formatPublicRoomType(rt, busyRoomIds)) });
 });
 
-// GET /api/public/rooms/:id  (matches UUID or slugified room type name)
+// GET /api/public/rooms/:id?checkIn=&checkOut=  (matches UUID or slugified room type name)
 exports.getPublicRoomTypeById = catchAsync(async (req, res) => {
+  await expireStalePendingBookings();
   const hotel = await prisma.hotel.findFirst({ select: { id: true } });
   if (!hotel) throw new ApiError(404, 'Hotel not configured yet');
+
+  const stayDates = parseOptionalStayDates(req.query);
+  const busyRoomIds = stayDates
+    ? await getBusyRoomIdsForDates({ hotelId: hotel.id, ...stayDates })
+    : null;
 
   const roomTypes = await prisma.roomType.findMany({
     where: { hotelId: hotel.id, isActive: true },
     include: {
       rooms: {
         where: { isActive: true },
-        select: { id: true, status: true },
+        select: { id: true, number: true, floor: true, status: true },
+        orderBy: [{ floor: 'asc' }, { number: 'asc' }],
       },
     },
   });
@@ -66,7 +140,7 @@ exports.getPublicRoomTypeById = catchAsync(async (req, res) => {
   });
 
   if (!match) throw new ApiError(404, 'Room type not found');
-  res.json({ success: true, data: formatPublicRoomType(match) });
+  res.json({ success: true, data: formatPublicRoomType(match, busyRoomIds) });
 });
 
 const createRoomSchema = z.object({

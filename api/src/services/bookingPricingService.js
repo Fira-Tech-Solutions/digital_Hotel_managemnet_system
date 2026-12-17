@@ -49,6 +49,7 @@ function resolveCurrencyPolicy(guestType) {
 function calculateBookingPricing({
   roomType,
   nights,
+  roomCount = 1,
   guestType = GUEST_RESIDENCY_TYPES.DOMESTIC,
   hotel = {},
   isCorporate = false,
@@ -56,6 +57,7 @@ function calculateBookingPricing({
   overrideNightlyRate = null,
 }) {
   const safeNights = Math.max(1, parseInt(nights, 10) || 1);
+  const safeRoomCount = Math.max(1, parseInt(roomCount, 10) || 1);
   const currencyPolicy = resolveCurrencyPolicy(guestType);
   const currency = currencyPolicy.currency;
 
@@ -93,7 +95,7 @@ function calculateBookingPricing({
     fxRateApplied = 1;
   }
 
-  const baseRoomRate = roundCurrency(nightlyRate * safeNights);
+  const baseRoomRate = roundCurrency(nightlyRate * safeNights * safeRoomCount);
   const serviceCharge = roundCurrency(baseRoomRate * serviceChargeRate);
   const taxableSubtotal = roundCurrency(baseRoomRate + serviceCharge);
   const vatAmount = isVatRegistered ? roundCurrency(taxableSubtotal * vatRate) : 0;
@@ -112,6 +114,7 @@ function calculateBookingPricing({
     supportedGateways: currencyPolicy.supportedGateways,
     fxRateApplied,
     nights: safeNights,
+    roomCount: safeRoomCount,
     nightlyRate,
     baseRoomRate,
     serviceChargeRate,
