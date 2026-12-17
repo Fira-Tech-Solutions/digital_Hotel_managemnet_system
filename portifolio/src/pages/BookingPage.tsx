@@ -586,6 +586,7 @@ export default function BookingPage() {
     if (new Date(formData.checkOut) <= new Date(formData.checkIn)) return;
 
     let cancelled = false;
+    setQuote(null);
     setQuoteLoading(true);
     quotePublicBooking({
       roomTypeId: selectedRoomData.id,
@@ -603,7 +604,7 @@ export default function BookingPage() {
         }
       })
       .catch(() => {
-        // fallback computed client-side preview silently
+        if (!cancelled) setQuote(null);
       })
       .finally(() => {
         if (!cancelled) setQuoteLoading(false);
@@ -613,6 +614,8 @@ export default function BookingPage() {
       cancelled = true;
     };
   }, [selectedRoomData, formData.checkIn, formData.checkOut, roomCount, selectedRoomIds, guestType, isCorporate, withholdingTaxApplicable]);
+
+  const effectiveQuote = quote ?? clientQuoteFallback;
 
   const getRoomDisplayNightly = (room: typeof selectedRoomData) => {
     if (!room) return 0;
@@ -628,7 +631,7 @@ export default function BookingPage() {
   const hotelName = hotel?.name || 'Adama Hotel';
   const hotelPhone = hotel?.contactPhone || '+251-22-111-0000';
   const cancellationText =
-    quote?.cancellationPolicySnapshot ||
+    effectiveQuote?.cancellationPolicySnapshot ||
     hotel?.defaultCancellationPolicy ||
     'Free cancellation up to 48 hours before check-in. Late cancellations incur 1 night + 10% service charge + 15% VAT.';
 
