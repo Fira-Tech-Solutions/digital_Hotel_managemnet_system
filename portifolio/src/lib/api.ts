@@ -567,7 +567,13 @@ export interface AgentRichCard {
 }
 
 export interface AgentUiAction {
-  type: 'NAVIGATE' | 'PREFILL_BOOKING' | 'ADD_TO_MENU_CART' | 'OPEN_PAYMENT_URL';
+  type:
+    | 'NAVIGATE'
+    | 'PREFILL_BOOKING'
+    | 'GO_TO_BOOKING_REVIEW'
+    | 'ADD_TO_MENU_CART'
+    | 'SYNC_CART_AND_CHECKOUT'
+    | 'OPEN_PAYMENT_URL';
   payload: any;
 }
 
@@ -589,6 +595,7 @@ export function sendConciergeChat(payload: {
     page?: string;
     tableQrToken?: string | null;
     currentCart?: any[];
+    cartState?: any[];
     bookingDraft?: any;
   };
 }) {
@@ -596,4 +603,103 @@ export function sendConciergeChat(payload: {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+export interface ConciergeStreamCallbacks {
+  onSession?: (data: { sessionId: string; language: 'en' | 'am' }) => void;
+  onDelta?: (text: string) => void;
+  onCard?: (card: AgentRichCard) => void;
+  onAction?: (action: AgentUiAction) => void;
+  onQuickReplies?: (quickReplies: string[]) => void;
+  onDone?: (data: { sessionId: string; language: 'en' | 'am'; reply: string }) => void;
+  onError?: (err: Error) => void;
+}
+
+export async function streamConciergeChat(
+  payload: {
+    sessionId?: string | null;
+    message: string;
+    language?: 'en' | 'am' | 'auto';
+    context?: {
+      source?: 'PORTFOLIO' | 'MENU';
+      page?: string;
+      tableQrToken?: string | null;
+      currentCart?: any[];
+      cartState?: any[];
+      bookingDraft?: any;
+    };
+  },
+  callbacks: ConciergeStreamCallbacks
+): Promise<void> {
+  const res = await fetch(`${BASE_URL}/api/public/agent/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok || !res.body) {
+    let errMsg = `Stream failed: ${res.status}`;
+    try {
+      const errJson = await res.json();
+      errMsg = errJson.message || errJson.error || errMsg;
+    } catch {
+      // ignore
+    }
+    throw new Error(errMsg);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  const dispatchEventBlock = (block: string) => {
+    let eventName = 'message';
+    const dataLines: string[] = [];
+    for (const line of block.split('\n')) {
+      if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trimStart());
+      }
+    }
+    if (dataLines.length === 0) return;
+    const rawData = dataLines.join('\n').trim();
+    if (!rawData) return;
+
+    let parsed: any;
+    try {
+      parsed = JSON.parse(rawData);
+    } catch {
+      return;
+    }
+
+    if (eventName === 'session') callbacks.onSession?.(parsed);
+    else if (eventName === 'delta' && typeof parsed?.text === 'string') callbacks.onDelta?.(parsed.text);
+    else if (eventName === 'card') callbacks.onCard?.(parsed);
+    else if (eventName === 'action') callbacks.onAction?.(parsed);
+    else if (eventName === 'quick_replies' && Array.isArray(parsed?.quickReplies)) {
+      callbacks.onQuickReplies?.(parsed.quickReplies);
+    } else if (eventName === 'done') callbacks.onDone?.(parsed);
+    else if (eventName === 'error') callbacks.onError?.(new Error(parsed?.message || 'Stream error'));
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+    let idx;
+    while ((idx = buffer.indexOf('\n\n')) !== -1) {
+      const block = buffer.slice(0, idx);
+      buffer = buffer.slice(idx + 2);
+      if (block.trim()) dispatchEventBlock(block);
+    }
+  }
+
+  if (buffer.trim()) {
+    dispatchEventBlock(buffer);
+  }
 }

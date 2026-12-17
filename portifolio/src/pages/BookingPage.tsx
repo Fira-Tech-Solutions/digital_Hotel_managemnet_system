@@ -123,6 +123,11 @@ export default function BookingPage() {
 
   const initialDates = useMemo(() => getDefaultDraftDates(), []);
   const preselectedRoomTypeId = searchParams.get('roomTypeId');
+  const queryCheckIn = searchParams.get('checkIn');
+  const queryCheckOut = searchParams.get('checkOut');
+  const queryAdults = searchParams.get('adults');
+  const queryGuestType = searchParams.get('guestType') as GuestResidencyType | null;
+  const queryStep = searchParams.get('step');
   const callbackTxRef = searchParams.get('tx_ref') || searchParams.get('trx_ref');
 
   const initialDraftBundle = useMemo(
@@ -133,7 +138,9 @@ export default function BookingPage() {
   const restored = initialDraftBundle.draft;
 
   const [draftRestoredNotice, setDraftRestoredNotice] = useState(initialDraftBundle.wasRestored);
-  const [step, setStep] = useState(restored.currentCheckoutStep || 0);
+  const [step, setStep] = useState(
+    queryStep === 'review' ? 3 : queryCheckIn && queryCheckOut ? 1 : restored.currentCheckoutStep || 0
+  );
   const [selectedRoom, setSelectedRoom] = useState<string | null>(
     preselectedRoomTypeId || restored.selectedRoomTypeId
   );
@@ -146,16 +153,20 @@ export default function BookingPage() {
   const [datedRooms, setDatedRooms] = useState<PublicRoomType[] | null>(null);
   const [datedRoomsLoading, setDatedRoomsLoading] = useState(false);
 
-  const [guestType, setGuestType] = useState<GuestResidencyType>(restored.guestType);
+  const [guestType, setGuestType] = useState<GuestResidencyType>(
+    queryGuestType && ['DOMESTIC', 'FOREIGN_RESIDENT', 'INTERNATIONAL_TOURIST'].includes(queryGuestType)
+      ? queryGuestType
+      : restored.guestType
+  );
   const [isCorporate, setIsCorporate] = useState(restored.corporateDetails.isCorporate);
   const [withholdingTaxApplicable, setWithholdingTaxApplicable] = useState(
     restored.corporateDetails.withholdingTaxApplicable
   );
 
   const [formData, setFormData] = useState({
-    checkIn: restored.checkInDate || initialDates.checkIn,
-    checkOut: restored.checkOutDate || initialDates.checkOut,
-    adults: String(restored.adults || 2),
+    checkIn: queryCheckIn || restored.checkInDate || initialDates.checkIn,
+    checkOut: queryCheckOut || restored.checkOutDate || initialDates.checkOut,
+    adults: queryAdults || String(restored.adults || 2),
     children: String(restored.children || 0),
     firstName: restored.primaryBooker.firstName,
     lastName: restored.primaryBooker.lastName,
@@ -269,6 +280,12 @@ export default function BookingPage() {
     window.addEventListener('hms:booking-draft-updated', handleDraftSync);
     return () => window.removeEventListener('hms:booking-draft-updated', handleDraftSync);
   }, []);
+
+  useEffect(() => {
+    if (queryStep === 'review') {
+      setStep(3);
+    }
+  }, [queryStep]);
 
   const handleResetDraft = () => {
     clearBookingDraft();
@@ -1793,9 +1810,23 @@ export default function BookingPage() {
                   </p>
                 )}
 
-                {/* Consent & Payment Method directly accessible on Review & Pay when routed from Concierge */}
-                {(!privacyAccepted || !termsAccepted) && (
+                {/* Consent, Email (if omitted in chat), & Payment Method directly accessible on Review & Pay */}
+                {(!privacyAccepted || !termsAccepted || !formData.email.trim()) && (
                   <div className="mt-5 p-4 bg-[#F4F6F9] border border-[#DCE2EA] rounded-xl space-y-3">
+                    {!formData.email.trim() && (
+                      <div>
+                        <label className="block text-[10px] text-ivory/50 tracking-wider uppercase mb-1.5">
+                          Receipt Email Address *
+                        </label>
+                        <input
+                          type="email"
+                          value={formData.email}
+                          onChange={(e) => updateForm('email', e.target.value)}
+                          placeholder="your@email.com"
+                          className="w-full rounded-lg bg-white border border-[#DCE2EA] px-3 py-2 text-xs text-ivory focus:outline-none focus:border-[#162436]"
+                        />
+                      </div>
+                    )}
                     <div>
                       <label className="block text-[10px] text-ivory/50 tracking-wider uppercase mb-1.5">
                         Payment Channel ({activeCurrency})

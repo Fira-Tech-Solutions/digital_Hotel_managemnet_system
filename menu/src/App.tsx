@@ -842,6 +842,80 @@ export default function App() {
     [tableNumber, suiteNumber]
   );
 
+  const handleSyncCartFromAgent = useCallback(
+    (
+      syncedItems: Array<{
+        menuItemId: string;
+        name: string;
+        category?: string;
+        unitPrice: number;
+        quantity: number;
+        notes?: string;
+        imageUrl?: string | null;
+        prepTimeMins?: number | null;
+      }>,
+      openCheckout: boolean
+    ) => {
+      if (!Array.isArray(syncedItems) || syncedItems.length === 0) {
+        if (openCheckout) setCurrentTab('cart');
+        return;
+      }
+
+      setCart((prev) => {
+        const next = [...prev];
+        for (const incoming of syncedItems) {
+          const matchedDish = menuDishes.find((d) => d.id === incoming.menuItemId);
+          const dish: Dish = matchedDish || {
+            id: incoming.menuItemId,
+            name: incoming.name,
+            description: '',
+            price: Number(incoming.unitPrice || 0),
+            category: String(incoming.category || 'mains').toLowerCase(),
+            image:
+              incoming.imageUrl ||
+              'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=85',
+            prepTimeMins: incoming.prepTimeMins ?? 15,
+          };
+          const qty = Math.max(1, Number(incoming.quantity) || 1);
+          const existingIdx = next.findIndex(
+            (ci) => ci.dish.id === dish.id && (ci.specialInstructions || '') === (incoming.notes || '')
+          );
+          if (existingIdx > -1) {
+            next[existingIdx] = { ...next[existingIdx], quantity: next[existingIdx].quantity + qty };
+          } else {
+            next.push({
+              cartId: `agent-${dish.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              dish,
+              quantity: qty,
+              unitPrice: dish.price,
+              specialInstructions: incoming.notes || undefined,
+              selectedOptionIds: [],
+            });
+          }
+        }
+        return next;
+      });
+
+      setCartPulseKey((k) => k + 1);
+      const eventId = Date.now();
+      const totalCount = syncedItems.reduce((s, i) => s + (i.quantity || 1), 0);
+      setAddedToast({
+        id: eventId,
+        dishName: 'Added to your order',
+        quantity: totalCount,
+      });
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => {
+        setAddedToast((prev) => (prev?.id === eventId ? null : prev));
+      }, 4500);
+
+      if (openCheckout) {
+        setCurrentTab('cart');
+      }
+    },
+    [menuDishes]
+  );
+
   return (
     <div className="h-[100dvh] w-full bg-[#090807] text-[#eae5db] flex justify-center overflow-hidden overscroll-none selection:bg-[#d4af37]/30 selection:text-[#f7e096]">
       <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-[#0e0d0b] relative flex flex-col shadow-2xl overflow-hidden border-x border-[#1c1813] md:border-x-0">
@@ -866,7 +940,7 @@ export default function App() {
 
         {/* Animated confirmation banner: item added to cart, not sent to kitchen yet */}
         <AnimatePresence>
-          {addedToast && currentTab !== 'cart' && currentTab !== 'landing' && (
+          {addedToast && currentTab !== 'landing' && (currentTab !== 'cart' || addedToast.dishName === 'Added to your order') && (
             <motion.div
               key={addedToast.id}
               initial={{ opacity: 0, y: -18, scale: 0.96 }}
@@ -885,7 +959,9 @@ export default function App() {
 
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#f7eedc] truncate">
-                    {addedToast.quantity}x {addedToast.dishName} added to Cart
+                    {addedToast.dishName === 'Added to your order'
+                      ? `Added to your order (${addedToast.quantity} item${addedToast.quantity > 1 ? 's' : ''})`
+                      : `${addedToast.quantity}x ${addedToast.dishName} added to Cart`}
                   </p>
                   <p className="text-[11px] text-amber-300/90 mt-0.5 leading-tight">
                     Not sent yet — open Cart to submit order
@@ -1043,7 +1119,7 @@ export default function App() {
         />
 
         <AgentConciergeDrawer
-          hotelName={scannedLocation?.hotelName || 'Dembel View International Hotel'}
+          hotelName={scannedLocation?.hotelName || 'Adama Grand Hotel'}
           currentTab={currentTab}
           scannedLocation={scannedLocation}
           cart={cart}
@@ -1051,6 +1127,7 @@ export default function App() {
           hasScannedQr={hasScannedQr}
           onRequestScanQr={() => setIsTableModalOpen(true)}
           onAddToCart={handleAddToCart}
+          onSyncCart={handleSyncCartFromAgent}
           onNavigateTab={(tab) => setCurrentTab(tab)}
           onOrderCreated={handleAgentOrderCreated}
         />

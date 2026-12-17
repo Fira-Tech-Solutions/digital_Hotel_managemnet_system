@@ -36,7 +36,8 @@ router.post('/family-plans/verify', familyPlanController.verifyFamilyPlan);
 router.post('/orders', orderController.createOrder);
 router.get('/orders/:id', orderController.getPublicOrder);
 
-// Autonomous AI Guest Concierge (multi-turn Q&A, live availability, booking & ordering)
+// Autonomous AI Guest Concierge (multi-turn Q&A, live availability, SSE stream, booking & ordering)
 router.post('/agent/chat', guestAgentController.chatWithConcierge);
+router.post('/agent/stream', guestAgentController.streamWithConcierge);
 
 module.exports = router;
