@@ -238,7 +238,7 @@ export function getPaymentStatus(txRef: string) {
 // --- Autonomous Guest AI Concierge ---
 
 export interface AgentRichCard {
-  type: 'ROOM_QUOTE' | 'MENU_ITEMS' | 'BOOKING_CREATED' | 'ORDER_CREATED';
+  type: 'ROOM_QUOTE' | 'MENU_ITEMS' | 'BOOKING_CREATED' | 'BOOKING_REVIEW_READY' | 'ORDER_CREATED';
   data: any;
 }
 
@@ -251,6 +251,7 @@ export interface AgentChatResponse {
   sessionId: string;
   language: 'en' | 'am';
   reply: string;
+  quickReplies?: string[];
   richCards: AgentRichCard[];
   uiActions: AgentUiAction[];
 }

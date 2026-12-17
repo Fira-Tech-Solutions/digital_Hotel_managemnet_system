@@ -266,12 +266,18 @@ export default function BookingPage() {
         lastName: draft.primaryBooker.lastName || prev.lastName,
         phone: draft.primaryBooker.phoneNumber || prev.phone,
         email: draft.primaryBooker.email || prev.email,
+        nationality: draft.primaryBooker.nationality || prev.nationality,
+        dateOfBirth: draft.primaryBooker.dateOfBirth || prev.dateOfBirth,
+        paymentGatewayMethod: draft.primaryBooker.paymentGatewayMethod || prev.paymentGatewayMethod,
         notes: draft.primaryBooker.specialRequests || prev.notes,
       }));
       if (draft.selectedRoomTypeId) setSelectedRoom(draft.selectedRoomTypeId);
       setRoomCount(Math.max(1, draft.roomCount || 1));
       setSelectedRoomIds(Array.isArray(draft.selectedRoomIds) ? draft.selectedRoomIds : []);
       if (draft.guestType) setGuestType(draft.guestType);
+      if (typeof draft.currentCheckoutStep === 'number') {
+        setStep(draft.currentCheckoutStep);
+      }
       setDraftRestoredNotice(true);
     };
     window.addEventListener('hms:booking-draft-updated', handleDraftSync);
@@ -1815,6 +1821,50 @@ export default function BookingPage() {
                   <p className="text-[11px] text-ivory/40 font-mono border-t border-[#3D4F24]/15 pt-3">
                     {effectiveQuote.nbeDirective}
                   </p>
+                )}
+
+                {/* Consent & Payment Method directly accessible on Review & Pay when routed from Concierge */}
+                {(!privacyAccepted || !termsAccepted) && (
+                  <div className="mt-5 p-4 bg-[#F4F6F9] border border-[#DCE2EA] rounded-xl space-y-3">
+                    <div>
+                      <label className="block text-[10px] text-ivory/50 tracking-wider uppercase mb-1.5">
+                        Payment Channel ({activeCurrency})
+                      </label>
+                      <select
+                        value={formData.paymentGatewayMethod}
+                        onChange={(e) => updateForm('paymentGatewayMethod', e.target.value)}
+                        className="w-full rounded-lg bg-white border border-[#DCE2EA] px-3 py-2 text-xs text-ivory focus:outline-none focus:border-[#162436]"
+                      >
+                        {GATEWAYS_BY_RESIDENCY[guestType].map((gw) => (
+                          <option key={gw.id} value={gw.id}>
+                            {gw.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <label className="flex items-start gap-2.5 text-xs text-ivory/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={privacyAccepted}
+                        onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 accent-[#C26D1F]"
+                      />
+                      <span>
+                        I consent to data collection and encrypted storage under Ethiopia&apos;s Personal Data Protection Proclamation No. 1321/2024.
+                      </span>
+                    </label>
+                    <label className="flex items-start gap-2.5 text-xs text-ivory/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={termsAccepted}
+                        onChange={(e) => setTermsAccepted(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 accent-[#C26D1F]"
+                      />
+                      <span>
+                        I accept the reservation terms and cancellation policy ({cancellationText}).
+                      </span>
+                    </label>
+                  </div>
                 )}
               </div>
             )}
