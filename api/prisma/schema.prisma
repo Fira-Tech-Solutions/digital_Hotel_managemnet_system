@@ -564,7 +564,8 @@ model Room {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  bookings    Booking[]
+  bookings     Booking[]
+  bookingRooms BookingRoom[]
 
   @@unique([hotelId, number])
   @@index([hotelId])
@@ -655,6 +656,7 @@ model Booking {
   adults                     Int                @default(1)
   children                   Int                @default(0)
   nights                     Int                @default(1)
+  roomCount                  Int                @default(1)
 
   // Guest Residency & NBE FXD/01/2024 Dual-Currency Routing
   guestType                  GuestResidencyType @default(DOMESTIC)
@@ -709,6 +711,7 @@ model Booking {
   updatedAt                  DateTime           @updatedAt
 
   occupyingGuests            OccupyingGuest[]
+  bookingRooms               BookingRoom[]
   orders                     Order[]
   serviceRequests            ServiceRequest[]
   payments                   Payment[]
@@ -722,6 +725,19 @@ model Booking {
   @@index([accessToken])
   @@index([status, expiresAt])
   @@index([companyTin])
+}
+
+model BookingRoom {
+  id        String   @id @default(uuid())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId    String
+  createdAt DateTime @default(now())
+
+  @@unique([bookingId, roomId])
+  @@index([bookingId])
+  @@index([roomId])
 }
 
 // -----------------------------

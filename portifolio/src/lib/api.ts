@@ -75,6 +75,12 @@ export interface PublicHotel {
   } | null;
 }
 
+export interface PublicAvailableRoom {
+  id: string;
+  number: string;
+  floor?: number | null;
+}
+
 export interface PublicRoomType {
   id: string;
   name: string;
@@ -89,6 +95,7 @@ export interface PublicRoomType {
   sortOrder: number;
   totalRoomsCount: number;
   availableRoomsCount: number;
+  availableRooms?: PublicAvailableRoom[];
 }
 
 export interface PublicMenuItem {
@@ -136,6 +143,8 @@ export interface BookingPricingQuote {
   roomTypeId: string;
   roomTypeName: string;
   availableRoomsCount: number;
+  availableRooms?: PublicAvailableRoom[];
+  roomCount?: number;
   guestType: GuestResidencyType;
   currency: BookingCurrency;
   nbeDirective: string;
@@ -160,6 +169,8 @@ export interface BookingPricingQuote {
 
 export interface PublicBookingPayload {
   roomTypeId: string;
+  roomCount?: number;
+  roomIds?: string[];
   checkInDate: string;
   checkOutDate: string;
   adults: number;
@@ -226,6 +237,7 @@ export interface PublicBookingConfirmation {
   checkInDate: string;
   checkOutDate: string;
   nights: number;
+  roomCount?: number;
   adults: number;
   children: number;
   guestType: GuestResidencyType;
@@ -263,6 +275,7 @@ export interface PublicBookingConfirmation {
   } | null;
   roomType: { id: string; name: string; basePrice: number | string; usdBasePrice?: number | string | null };
   room?: { id: string; number: string; floor?: number | null } | null;
+  assignedRooms?: PublicAvailableRoom[];
   guest: {
     id: string;
     firstName: string;
@@ -330,8 +343,14 @@ export function getPublicHotel() {
   return request<{ success: boolean; data: PublicHotel }>('/api/public/hotel');
 }
 
-export function getPublicRooms() {
-  return request<{ success: boolean; data: PublicRoomType[] }>('/api/public/rooms');
+export function getPublicRooms(params?: { checkIn?: string; checkOut?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.checkIn) qs.set('checkIn', params.checkIn);
+  if (params?.checkOut) qs.set('checkOut', params.checkOut);
+  const query = qs.toString();
+  return request<{ success: boolean; data: PublicRoomType[] }>(
+    `/api/public/rooms${query ? `?${query}` : ''}`
+  );
 }
 
 export function getPublicRoomById(id: string) {
@@ -352,6 +371,8 @@ export function quotePublicBooking(payload: {
   roomTypeId: string;
   checkInDate: string;
   checkOutDate: string;
+  roomCount?: number;
+  roomIds?: string[];
   guestType: GuestResidencyType;
   isCorporate?: boolean;
   withholdingTaxApplicable?: boolean;

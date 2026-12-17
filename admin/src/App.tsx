@@ -263,12 +263,24 @@ function mapApiBooking(b: any): Booking {
   const guestFullName = b.guest
     ? `${b.guest.firstName || ''} ${b.guest.lastName || ''}`.trim()
     : '';
+  const assignedNumbers: string[] = Array.isArray(b.assignedRooms) && b.assignedRooms.length > 0
+    ? b.assignedRooms.map((r: any) => r?.number).filter(Boolean)
+    : Array.isArray(b.bookingRooms) && b.bookingRooms.length > 0
+      ? b.bookingRooms.map((br: any) => br?.room?.number).filter(Boolean)
+      : b.room?.number
+        ? [b.room.number]
+        : [];
+  const roomNumberLabel = assignedNumbers.length > 1
+    ? `Rooms ${assignedNumbers.join(', ')}`
+    : assignedNumbers.length === 1
+      ? `Room ${assignedNumbers[0]}`
+      : 'Unassigned';
   return {
     id: b.id,
     guestId: b.guestId || '',
     guestName: guestFullName || b.guestName || 'Guest',
     roomId: b.roomId || '',
-    roomNumber: b.room?.number ? `Room ${b.room.number}` : 'Unassigned',
+    roomNumber: roomNumberLabel,
     roomType: b.roomType?.name || b.room?.roomType?.name || 'Standard',
     checkIn: b.checkInDate ? new Date(b.checkInDate).toLocaleDateString() : '',
     checkOut: b.checkOutDate ? new Date(b.checkOutDate).toLocaleDateString() : '',

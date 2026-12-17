@@ -562,12 +562,24 @@ export const FrontDeskScreen: React.FC = () => {
                         )}
                       </div>
                       <div className="flex items-center gap-3 mt-1 text-[11px] text-[#5A634A] flex-wrap">
-                        {booking.room?.number && (
-                          <span className="flex items-center gap-1">
-                            <BedDouble className="w-3 h-3" />
-                            Room {booking.room.number}
-                          </span>
-                        )}
+                        {(() => {
+                          const assignedNums = booking.assignedRooms?.length
+                            ? booking.assignedRooms.map((r) => r.number)
+                            : booking.bookingRooms?.length
+                              ? booking.bookingRooms.map((br) => br.room?.number).filter(Boolean)
+                              : booking.room?.number
+                                ? [booking.room.number]
+                                : [];
+                          if (assignedNums.length === 0) return null;
+                          return (
+                            <span className="flex items-center gap-1">
+                              <BedDouble className="w-3 h-3" />
+                              {assignedNums.length > 1
+                                ? `Rooms ${assignedNums.join(', ')} (${assignedNums.length})`
+                                : `Room ${assignedNums[0]}`}
+                            </span>
+                          );
+                        })()}
                         <span className="flex items-center gap-1">
                           <CalendarCheck className="w-3 h-3" />
                           {formatDate(new Date(booking.checkInDate))} — {formatDate(new Date(booking.checkOutDate))}

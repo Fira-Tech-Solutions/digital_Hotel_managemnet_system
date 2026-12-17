@@ -23,6 +23,8 @@ const publicQuoteSchema = z.object({
   roomTypeId: z.string().uuid('Please select a room type'),
   checkInDate: z.string().min(1, 'Check-in date is required'),
   checkOutDate: z.string().min(1, 'Check-out date is required'),
+  roomCount: z.coerce.number().int().min(1).max(20).optional().default(1),
+  roomIds: z.array(z.string().uuid()).max(20).optional(),
   guestType: z.enum(['DOMESTIC', 'FOREIGN_RESIDENT', 'INTERNATIONAL_TOURIST']).default('DOMESTIC'),
   isCorporate: z.boolean().optional().default(false),
   withholdingTaxApplicable: z.boolean().optional().default(false),
@@ -31,6 +33,8 @@ const publicQuoteSchema = z.object({
 const publicBookingSchema = z
   .object({
     roomTypeId: z.string().uuid('Please select a room type'),
+    roomCount: z.coerce.number().int().min(1).max(20).optional().default(1),
+    roomIds: z.array(z.string().uuid()).max(20).optional(),
     checkInDate: z.string().min(1, 'Check-in date is required'),
     checkOutDate: z.string().min(1, 'Check-out date is required'),
     adults: z.coerce.number().int().min(1).max(12).default(1),
@@ -108,6 +112,24 @@ const publicBookingSchema = z
         path: ['dateOfBirth'],
         message: 'Primary booker must be at least 18 years old',
       });
+    }
+
+    if (Array.isArray(data.roomIds) && data.roomIds.length > 0) {
+      const uniqueIds = new Set(data.roomIds);
+      if (uniqueIds.size !== data.roomIds.length) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['roomIds'],
+          message: 'Duplicate room numbers cannot be selected in the same booking',
+        });
+      }
+      if (data.roomCount && data.roomIds.length !== data.roomCount) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['roomIds'],
+          message: `Please select ${data.roomCount} room number${data.roomCount > 1 ? 's' : ''}`,
+        });
+      }
     }
 
     if (data.isCorporate) {

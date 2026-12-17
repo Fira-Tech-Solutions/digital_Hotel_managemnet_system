@@ -31,6 +31,9 @@ export interface FrontDeskBooking {
     guestType?: GuestResidencyType;
   };
   room?: { id: string; number: string } | null;
+  roomCount?: number;
+  assignedRooms?: Array<{ id: string; number: string; floor?: number | null; status?: string }>;
+  bookingRooms?: Array<{ room: { id: string; number: string; floor?: number | null; status?: string } }>;
   roomType: { id?: string; name: string };
   checkInDate: string;
   checkOutDate: string;
