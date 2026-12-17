@@ -39,6 +39,7 @@ interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  quickReplies?: string[];
   richCards?: AgentRichCard[];
   uiActions?: AgentUiAction[];
 }
@@ -232,6 +233,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
             id: `a-${Date.now()}`,
             role: 'assistant',
             content: data.reply,
+            quickReplies: data.quickReplies,
             richCards: data.richCards,
             uiActions: data.uiActions,
           },
@@ -357,7 +359,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
 
           {/* Chat Feed */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
-            {messages.map((msg) => (
+            {messages.map((msg, msgIndex) => (
               <div
                 key={msg.id}
                 className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
@@ -371,6 +373,25 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                 >
                   {formatMessageText(msg.content)}
                 </div>
+
+                {msg.role === 'assistant' &&
+                  msgIndex === messages.length - 1 &&
+                  !loading &&
+                  Array.isArray(msg.quickReplies) &&
+                  msg.quickReplies.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 max-w-[95%]">
+                      {msg.quickReplies.map((qr) => (
+                        <button
+                          key={qr}
+                          type="button"
+                          onClick={() => handleSend(qr)}
+                          className="px-3 py-1.5 rounded-full bg-[#162436]/5 hover:bg-[#162436] text-[#162436] hover:text-white border border-[#162436]/20 text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          {qr}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                 {Array.isArray(msg.richCards) &&
                   msg.richCards.map((card, idx) => {
