@@ -1213,8 +1213,30 @@ async function executeAgentTool({ name, args, sessionId, hotelId, ctx }) {
   }
 }
 
+function toJsonSchema(node) {
+  if (!node || typeof node !== 'object') return node;
+  if (Array.isArray(node)) return node.map(toJsonSchema);
+  const out = {};
+  for (const [k, v] of Object.entries(node)) {
+    if (k === 'type' && typeof v === 'string') {
+      out[k] = v.toLowerCase();
+    } else {
+      out[k] = toJsonSchema(v);
+    }
+  }
+  return out;
+}
+
+const INTERACTIONS_FUNCTION_TOOLS = GEMINI_FUNCTION_DECLARATIONS.map((fn) => ({
+  type: 'function',
+  name: fn.name,
+  description: fn.description,
+  parameters: toJsonSchema(fn.parameters),
+}));
+
 module.exports = {
   GEMINI_FUNCTION_DECLARATIONS,
+  INTERACTIONS_FUNCTION_TOOLS,
   TOOL_HANDLERS,
   executeAgentTool,
 };
