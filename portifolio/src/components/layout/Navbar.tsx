@@ -90,7 +90,7 @@ export function Navbar() {
         }`}
       >
         <nav
-          className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 xl:px-16 h-16 sm:h-20 grid grid-cols-[1fr_auto_1fr] items-center gap-2 lg:gap-4"
+          className="max-w-7xl mx-auto px-3.5 sm:px-8 lg:px-12 xl:px-16 h-16 sm:h-20 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-2 lg:gap-4"
           aria-label="Main navigation"
         >
           {/* Left: First half of desktop nav + mobile hamburger */}
@@ -115,23 +115,23 @@ export function Navbar() {
           {/* Center: Brand Logo (centered via 3-column grid) */}
           <Link
             to="/"
-            className="col-start-2 justify-self-center flex items-center justify-center gap-2.5 px-2 xl:px-4 group"
+            className="col-start-2 justify-self-center flex items-center justify-center gap-2 sm:gap-2.5 px-1 sm:px-2 xl:px-4 group"
             aria-label={`${hotelName} Home`}
           >
             <img
               src="/logo.png"
               alt={hotelName}
-              className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#C26D1F]/40 shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#C26D1F]/40 shrink-0"
             />
             <div className="flex flex-col leading-none">
               <span
-                className={`font-display text-sm sm:text-base xl:text-lg font-bold tracking-[0.06em] whitespace-nowrap transition-colors ${
+                className={`font-display text-[13px] sm:text-base xl:text-lg font-bold tracking-[0.04em] sm:tracking-[0.06em] whitespace-nowrap transition-colors ${
                   scrolled ? 'text-[#162436]' : 'text-[#FFFFFF]'
                 }`}
               >
                 Melka Adama
               </span>
-              <span className="flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.18em] uppercase text-[#C26D1F] mt-0.5 whitespace-nowrap">
+              <span className="flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#C26D1F] mt-0.5 whitespace-nowrap">
                 <Star className="w-2.5 h-2.5 fill-[#C26D1F] text-[#C26D1F]" />
                 <span>3-Star Hotel</span>
               </span>
@@ -161,10 +161,10 @@ export function Navbar() {
 
               <Link
                 to="/booking"
-                className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase transition-all duration-300 shadow-sm whitespace-nowrap ${
+                className={`px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[10px] sm:text-[11px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-all duration-300 shadow-sm whitespace-nowrap ${
                   scrolled
                     ? 'bg-[#162436] text-[#FFFFFF] hover:bg-[#274060]'
-                    : 'bg-[#C26D1F] text-white hover:bg-white hover:text-white'
+                    : 'bg-[#C26D1F] text-white hover:bg-white hover:text-[#162436]'
                 }`}
               >
                 Book Stay

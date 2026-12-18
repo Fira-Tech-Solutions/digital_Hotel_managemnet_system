@@ -138,21 +138,29 @@ export default function HomePage() {
 
             {/* Hairline architectural property specifications */}
             <div className="border-t border-[#DCE2EA] divide-y divide-[#DCE2EA]">
-              <div className="py-3.5 flex items-center justify-between text-sm">
+              <div className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-sm">
                 <span className="text-[#475569]">Recognition</span>
-                <span className="font-semibold text-[#162436]">Oromia Tourism Commission 3-Star Award</span>
+                <span className="font-semibold text-[#162436] sm:text-right">
+                  Oromia Tourism Commission 3-Star Award
+                </span>
               </div>
-              <div className="py-3.5 flex items-center justify-between text-sm">
+              <div className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-sm">
                 <span className="text-[#475569]">Guest Accommodation</span>
-                <span className="font-semibold text-[#162436] tabular-nums">{totalRoomInventory} Rooms and Suites</span>
+                <span className="font-semibold text-[#162436] tabular-nums sm:text-right">
+                  {totalRoomInventory} Rooms and Suites
+                </span>
               </div>
-              <div className="py-3.5 flex items-center justify-between text-sm">
+              <div className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-sm">
                 <span className="text-[#475569]">Check-In and Check-Out</span>
-                <span className="font-semibold text-[#162436] tabular-nums">14:00 Arrival | 11:00 Departure</span>
+                <span className="font-semibold text-[#162436] tabular-nums sm:text-right">
+                  14:00 Arrival | 11:00 Departure
+                </span>
               </div>
-              <div className="py-3.5 flex items-center justify-between text-sm">
+              <div className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-sm">
                 <span className="text-[#475569]">Guest Reception</span>
-                <span className="font-semibold text-[#162436]">24-Hour Front Desk and Free Secure Parking</span>
+                <span className="font-semibold text-[#162436] sm:text-right">
+                  24-Hour Front Desk and Free Secure Parking
+                </span>
               </div>
             </div>
 
@@ -597,7 +605,7 @@ export default function HomePage() {
           onClick={() => setInquiryModal(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white border border-[#DCE2EA] shadow-2xl overflow-hidden animate-scaleIn"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#DCE2EA] shadow-2xl animate-scaleIn"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 bg-[#162436] text-white">

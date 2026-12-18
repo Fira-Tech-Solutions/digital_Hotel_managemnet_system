@@ -1056,30 +1056,35 @@ export default function BookingPage() {
           </div>
 
           {/* Progress */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mb-12">
-            {steps.map((s, i) => (
-              <div key={s} className="flex items-center gap-2 sm:gap-4">
-                <div className={`flex items-center gap-2 ${i <= step ? 'text-gold' : 'text-ivory/20'}`}>
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium border ${
-                      i < step
-                        ? 'bg-gold text-primary border-gold'
-                        : i === step
-                          ? 'border-gold text-gold'
-                          : 'border-[#162436]/15 text-ivory/20'
-                    }`}
-                  >
-                    {i < step ? <Check className="w-3 h-3" /> : i + 1}
+          <div className="mb-8 sm:mb-12">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-4">
+              {steps.map((s, i) => (
+                <div key={s} className="flex items-center gap-1.5 sm:gap-4">
+                  <div className={`flex items-center gap-2 ${i <= step ? 'text-gold' : 'text-[#64748B]'}`}>
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium border ${
+                        i < step
+                          ? 'bg-gold text-primary border-gold'
+                          : i === step
+                            ? 'border-gold text-gold bg-gold/5 font-semibold'
+                            : 'border-[#DCE2EA] text-[#64748B]'
+                      }`}
+                    >
+                      {i < step ? <Check className="w-3 h-3" /> : i + 1}
+                    </div>
+                    <span className="text-xs font-medium tracking-wider uppercase hidden sm:block">
+                      {s}
+                    </span>
                   </div>
-                  <span className="text-xs font-medium tracking-wider uppercase hidden sm:block">
-                    {s}
-                  </span>
+                  {i < steps.length - 1 && (
+                    <div className={`w-4 sm:w-12 h-[1px] ${i < step ? 'bg-gold' : 'bg-[#DCE2EA]'}`} />
+                  )}
                 </div>
-                {i < steps.length - 1 && (
-                  <div className={`w-6 sm:w-12 h-[1px] ${i < step ? 'bg-gold' : 'bg-white/10'}`} />
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
+            <p className="sm:hidden text-center text-[11px] font-semibold tracking-[0.14em] uppercase text-[#C26D1F] mt-3">
+              Step {step + 1} of {steps.length}: {steps[step]}
+            </p>
           </div>
 
           {submitError && (

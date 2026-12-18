@@ -23,11 +23,12 @@ const HERO_SLIDES: HeroSlide[] = [
     headline: 'Warm Hospitality at the Gateway of Adama',
     caption:
       'Illuminated porte-cochere, attentive 24-hour front desk, and private courtyard parking along Mojo–Adama Road.',
-    backdropBlurClass: 'backdrop-blur-[1.5px]',
-    wrapperClass: 'max-w-none px-5 sm:px-8 lg:pl-10 lg:pr-12',
-    slotAlignClass: 'items-start justify-start pt-20 sm:pt-24 pb-10',
-    boxSurfaceClass: 'max-w-lg text-left',
-    ctaAlignClass: 'justify-start',
+    backdropBlurClass: 'backdrop-blur-[2px]',
+    bgTintClass: 'bg-[#162436]/30',
+    wrapperClass: 'max-w-7xl mx-auto px-4 sm:px-10 md:px-16',
+    slotAlignClass: 'items-center justify-center pt-16 pb-24 sm:pb-12',
+    boxSurfaceClass: 'max-w-2xl text-center mx-auto',
+    ctaAlignClass: 'justify-center',
   },
   {
     id: 'garden-night',
@@ -38,22 +39,8 @@ const HERO_SLIDES: HeroSlide[] = [
       '56 rooms and suites with mountain views, Health Club steam and sauna, and authentic Ethiopian dining.',
     backdropBlurClass: 'backdrop-blur-[3.5px]',
     bgTintClass: 'bg-[#162436]/35',
-    wrapperClass: 'max-w-7xl mx-auto px-6 sm:px-10 md:px-16',
-    slotAlignClass: 'items-center justify-center pt-16 pb-12',
-    boxSurfaceClass: 'max-w-2xl text-center mx-auto',
-    ctaAlignClass: 'justify-center',
-  },
-  {
-    id: 'daylight-welcome',
-    src: '/images/hero/hero-daylight-welcome.jpg',
-    alt: 'Melka Adama Hotel daytime arched gateway, flower beds, and main hotel signage',
-    headline: 'Executive Stays, Conferences and Weddings in Adama',
-    caption:
-      'Directly opposite Aba Gadaa Conference Center with versatile banquet halls, meeting rooms, and catering.',
-    backdropBlurClass: 'backdrop-blur-[3.5px]',
-    bgTintClass: 'bg-[#162436]/40',
-    wrapperClass: 'max-w-7xl mx-auto px-6 sm:px-10 md:px-16',
-    slotAlignClass: 'items-center justify-center pt-16 pb-12',
+    wrapperClass: 'max-w-7xl mx-auto px-4 sm:px-10 md:px-16',
+    slotAlignClass: 'items-center justify-center pt-16 pb-24 sm:pb-12',
     boxSurfaceClass: 'max-w-2xl text-center mx-auto',
     ctaAlignClass: 'justify-center',
   },
@@ -263,26 +250,26 @@ export function HeroCarousel() {
                       'transform 850ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease-out',
                   }}
                 >
-                  <div className={`space-y-4 select-text ${slide.boxSurfaceClass}`}>
-                    <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_18px_rgba(11, 19, 30,0.85)]">
+                  <div className={`space-y-3.5 sm:space-y-4 select-text ${slide.boxSurfaceClass}`}>
+                    <h1 className="font-display text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_18px_rgba(11,19,30,0.85)]">
                       {slide.headline}
                     </h1>
 
-                    <p className="font-sans text-sm sm:text-base text-white/95 leading-relaxed [text-shadow:0_2px_12px_rgba(11, 19, 30,0.85)]">
+                    <p className="font-sans text-xs sm:text-base text-white/95 leading-relaxed [text-shadow:0_2px_12px_rgba(11,19,30,0.85)]">
                       {slide.caption}
                     </p>
 
-                    <div className={`flex flex-wrap items-center gap-3 pt-1 ${slide.ctaAlignClass}`}>
+                    <div className={`flex flex-nowrap items-center gap-2.5 sm:gap-3 pt-1 ${slide.ctaAlignClass}`}>
                       <Link
                         to="/booking"
-                        className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#C26D1F] text-white hover:bg-[#162436] hover:text-white text-xs font-semibold tracking-[0.08em] uppercase shadow-lg transition-colors duration-200"
+                        className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#C26D1F] text-white hover:bg-[#162436] hover:text-white text-[11px] sm:text-xs font-semibold tracking-[0.08em] uppercase shadow-lg transition-colors duration-200 whitespace-nowrap"
                       >
                         Book Your Stay
                       </Link>
 
                       <Link
                         to="/rooms"
-                        className="inline-flex items-center justify-center px-6 py-3 rounded-xl border border-white/70 bg-[#162436]/35 backdrop-blur-xs text-white hover:bg-white hover:text-[#162436] text-xs font-semibold tracking-[0.08em] uppercase transition-colors duration-200"
+                        className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl border border-white/70 bg-[#162436]/35 backdrop-blur-xs text-white hover:bg-white hover:text-[#162436] text-[11px] sm:text-xs font-semibold tracking-[0.08em] uppercase transition-colors duration-200 whitespace-nowrap"
                       >
                         Explore Rooms
                       </Link>

@@ -6,7 +6,6 @@ import {
   BedDouble,
   ExternalLink,
   RotateCcw,
-  MessageSquare,
   CheckCircle2,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -43,6 +42,22 @@ const QUICK_PROMPTS_AM = [
   'ዛሬ ክፍት ክፍል አለ?',
   'የስብሰባ አዳራሽ እና ኬተሪንግ',
   'ቦታዬን ፈልግልኝ',
+];
+
+const AI_CAPABILITY_HINTS_EN = [
+  'Check live room availability',
+  'Compare ETB & USD suite rates',
+  'Plan conferences & weddings',
+  'Look up bookings by OTP',
+  'Ask about dining, gym & spa',
+];
+
+const AI_CAPABILITY_HINTS_AM = [
+  'ክፍት ክፍሎችን ወዲያውኑ ይጠይቁ',
+  'የክፍል ዋጋ በብር እና ዶላር ይመልከቱ',
+  'የስብሰባ እና ሰርግ አዳራሽ ያቅዱ',
+  'ቦታዎን በOTP ኮድ ይፈልጉ',
+  'ምግብ፣ ጂም እና ስፓ ይጠይቁ',
 ];
 
 function formatFormattedText(text: string): React.ReactNode {
@@ -84,6 +99,7 @@ export function ConciergeButton() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [language, setLanguage] = useState<'en' | 'am'>('en');
+  const [hintIndex, setHintIndex] = useState(0);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +120,14 @@ export function ConciergeButton() {
   ]);
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) return;
+    const timer = window.setInterval(() => {
+      setHintIndex((prev) => (prev + 1) % AI_CAPABILITY_HINTS_EN.length);
+    }, 3600);
+    return () => window.clearInterval(timer);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -363,18 +387,49 @@ export function ConciergeButton() {
   const hotelName = hotel?.name || 'Melka Adama Hotel';
   const hotelLogo = hotel?.logoUrl || '/logo.png';
   const quickPrompts = language === 'am' ? QUICK_PROMPTS_AM : QUICK_PROMPTS_EN;
+  const capabilityHints = language === 'am' ? AI_CAPABILITY_HINTS_AM : AI_CAPABILITY_HINTS_EN;
+  const activeHint = capabilityHints[hintIndex % capabilityHints.length];
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#162436] text-white border border-white/20 text-xs font-semibold tracking-[0.1em] uppercase shadow-xl hover:bg-[#274060] transition-colors duration-200 cursor-pointer"
-        aria-label="Ask Concierge"
+      <div
+        className={`fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-50 pointer-events-none flex flex-col items-end gap-1.5 transition-all duration-300 ${
+          isOpen ? 'opacity-0 scale-90' : 'opacity-100 scale-100'
+        }`}
       >
-        <MessageSquare className="w-4 h-4 text-[#E89B4B]" />
-        <span>Ask Concierge</span>
-      </button>
+        <div
+          key={`${language}-${hintIndex}`}
+          aria-hidden="true"
+          className="relative max-w-[192px] sm:max-w-[230px] rounded-2xl rounded-br-sm bg-[#162436]/95 border border-[#E89B4B]/45 px-3 py-1.5 shadow-lg backdrop-blur-md animate-fadeIn"
+        >
+          <p className="text-[11px] sm:text-xs font-medium text-white leading-snug">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E89B4B] mr-1.5 align-middle" />
+            {activeHint}
+          </p>
+          <span className="absolute -bottom-1.5 right-5 w-2.5 h-2.5 rotate-45 bg-[#162436]/95 border-r border-b border-[#E89B4B]/45" />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className={`relative group focus:outline-none cursor-pointer transition-transform duration-200 hover:scale-105 ${
+            isOpen ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
+          aria-label="Open AI Hotel Concierge"
+          title="Melka Adama AI Concierge"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-3 bottom-1 h-2.5 rounded-full bg-[#162436]/40 blur-sm group-hover:scale-110 transition-transform"
+          />
+          <img
+            src="/images/ai-assistant.png"
+            alt="Melka Adama AI Concierge"
+            className="relative w-16 h-16 sm:w-[76px] sm:h-[76px] object-contain drop-shadow-[0_10px_18px_rgba(22,36,54,0.45)] animate-ai-float select-none"
+            draggable={false}
+          />
+        </button>
+      </div>
 
       <div
         className={`fixed inset-0 z-[90] flex justify-end transition-opacity duration-200 ${

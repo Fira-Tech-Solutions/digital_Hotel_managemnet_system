@@ -215,7 +215,7 @@ export function Footer() {
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Your email"
-                className="flex-1 bg-[#162436]/40 px-3.5 py-2.5 text-xs text-[#FFFFFF] placeholder-[#FFFFFF]/45 focus:outline-none"
+                className="min-w-0 flex-1 bg-[#162436]/40 px-3.5 py-2.5 text-xs text-[#FFFFFF] placeholder-[#FFFFFF]/45 focus:outline-none"
                 aria-label="Email for newsletter"
               />
               <button
@@ -232,7 +232,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-14 pt-8 border-t border-[#FFFFFF]/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-14 pt-8 pb-24 sm:pb-0 border-t border-[#FFFFFF]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <p className="text-[#FFFFFF]/55 text-xs">
             &copy; {new Date().getFullYear()} {hotelName}. All rights reserved.
           </p>
