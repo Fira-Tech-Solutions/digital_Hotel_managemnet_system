@@ -78,7 +78,7 @@ function formatFormattedText(text: string): React.ReactNode {
 }
 
 export function ConciergeButton() {
-  const { hotel } = useHotel();
+  const { hotel, rooms } = useHotel();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -277,9 +277,63 @@ export function ConciergeButton() {
           },
         }
       );
-    } catch (err: any) {
-      setError(err.message || 'Unable to reach Concierge right now.');
-      setMessages((prev) => prev.filter((m) => !(m.id === streamMsgId && !m.content.trim())));
+    } catch {
+      const lower = trimmed.toLowerCase();
+      const tom = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const dayAfter = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+
+      let fallbackReply =
+        language === 'am'
+          ? 'መልካ አዳማ ሆቴል (አባ ገዳ አዳራሽ ፊት ለፊት) 56 ክፍሎች፣ ሬስቶራንት፣ ስፓ እና የስብሰባ አዳራሾች አሉት። በቀጥታ ለማስያዝ ወደ Booking ገጽ ይሂዱ ወይም +251 96 992 9292 ይደውሉ።'
+          : 'Melka Adama Hotel features 56 rooms & suites opposite Aba Gadaa Conference Center, Ethiopian & international dining, Health Club & Spa, and conference & wedding halls. Explore rooms or start your reservation below, or reach Front Desk 24/7 on +251 96 992 9292.';
+      let fallbackCards: AgentRichCard[] = [];
+
+      if (lower.includes('event') || lower.includes('conference') || lower.includes('wedding') || lower.includes('ስብሰባ')) {
+        fallbackReply =
+          language === 'am'
+            ? 'የአባ ገዳ ቪው የስብሰባ አዳራሽ (እስከ 220 እንግዶች) እና የመልካ የሰርግ አዳራሽ (350 እንግዶች) አለን። ዝርዝር ለማየት Events ገጽን ይክፈቱ።'
+            : 'Our Conference & Wedding Wing offers Aba Gadaa View Hall (up to 220 delegates), Melka Wedding & Banquet Hall (up to 350 guests), and Executive Meeting Room (45 seats). Visit the Events page to request a tailored package.';
+      } else if (lower.includes('room') || lower.includes('book') || lower.includes('avail') || lower.includes('ክፍል')) {
+        fallbackReply =
+          language === 'am'
+            ? 'ከዚህ በታች ያሉትን 3 የክፍል ምድቦች (Standard, Deluxe, Executive Suite) ይመልከቱ እና Edit on Page በመጫን ቀጥታ ያስይዙ።'
+            : 'Here are our 3 room tiers at Melka Adama Hotel (total rates include 10% Service Charge and 15% VAT). Select any tier to continue on the Booking page.';
+        fallbackCards = [
+          {
+            type: 'ROOM_QUOTE',
+            data: {
+              checkInDate: tom,
+              checkOutDate: dayAfter,
+              adults: 2,
+              children: 0,
+              guestType: 'DOMESTIC',
+              roomCount: 1,
+              categories: rooms.slice(0, 3).map((rm) => ({
+                roomTypeId: rm.id,
+                name: rm.name,
+                availableRoomsCount: rm.availableRoomsCount,
+                nights: 1,
+                totalPayable: Math.round(Number(rm.basePrice || 0) * 1.1 * 1.15),
+                currency: 'ETB',
+                availableRooms: (rm.availableRooms || []).slice(0, 4),
+              })),
+            },
+          },
+        ];
+      }
+
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === streamMsgId
+            ? {
+                ...m,
+                content: fallbackReply,
+                richCards: fallbackCards,
+                quickReplies: language === 'am' ? QUICK_PROMPTS_AM : QUICK_PROMPTS_EN,
+              }
+            : m
+        )
+      );
     } finally {
       setLoading(false);
     }

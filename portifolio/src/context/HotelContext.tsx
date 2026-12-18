@@ -11,6 +11,23 @@ import {
   PublicVenue,
   OperatingHourDay,
 } from '../lib/api';
+import {
+  FALLBACK_PUBLIC_HOTEL,
+  FALLBACK_PUBLIC_ROOMS,
+  FALLBACK_PUBLIC_MENU,
+  FALLBACK_PUBLIC_VENUES,
+} from '../data/showcaseFallback';
+
+function shouldConnectLiveApi(): boolean {
+  if (import.meta.env.VITE_API_URL) return true;
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  );
+}
 
 export interface GalleryPhoto {
   src: string;
@@ -46,11 +63,11 @@ function parseHours(raw?: string | null): OperatingHourDay[] {
 }
 
 export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [hotel, setHotel] = useState<PublicHotel | null>(null);
-  const [rooms, setRooms] = useState<PublicRoomType[]>([]);
-  const [menuCategories, setMenuCategories] = useState<PublicMenuCategory[]>([]);
-  const [venues, setVenues] = useState<PublicVenue[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [hotel, setHotel] = useState<PublicHotel | null>(FALLBACK_PUBLIC_HOTEL);
+  const [rooms, setRooms] = useState<PublicRoomType[]>(FALLBACK_PUBLIC_ROOMS);
+  const [menuCategories, setMenuCategories] = useState<PublicMenuCategory[]>(FALLBACK_PUBLIC_MENU);
+  const [venues, setVenues] = useState<PublicVenue[]>(FALLBACK_PUBLIC_VENUES);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refreshHotel = useCallback(async () => {
@@ -91,6 +108,15 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const refreshAll = useCallback(async () => {
     setError(null);
+    if (!shouldConnectLiveApi()) {
+      setHotel(FALLBACK_PUBLIC_HOTEL);
+      setRooms(FALLBACK_PUBLIC_ROOMS);
+      setMenuCategories(FALLBACK_PUBLIC_MENU);
+      setVenues(FALLBACK_PUBLIC_VENUES);
+      setLoading(false);
+      return;
+    }
+
     try {
       const [hotelRes, roomsRes, menuRes, venuesRes] = await Promise.all([
         getPublicHotel(),
@@ -98,12 +124,22 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         getPublicMenu(),
         getPublicVenues(),
       ]);
-      if (hotelRes.success) setHotel(hotelRes.data);
-      if (roomsRes.success) setRooms(roomsRes.data);
-      if (menuRes.success) setMenuCategories(menuRes.data);
-      if (venuesRes.success) setVenues(venuesRes.data);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to connect to hotel API.');
+      if (hotelRes.success && hotelRes.data) setHotel(hotelRes.data);
+      if (roomsRes.success && Array.isArray(roomsRes.data) && roomsRes.data.length > 0) {
+        setRooms(roomsRes.data);
+      }
+      if (menuRes.success && Array.isArray(menuRes.data) && menuRes.data.length > 0) {
+        setMenuCategories(menuRes.data);
+      }
+      if (venuesRes.success && Array.isArray(venuesRes.data) && venuesRes.data.length > 0) {
+        setVenues(venuesRes.data);
+      }
+    } catch {
+      // Gracefully keep Melka Adama showcase data when backend API is unreachable
+      setHotel((prev) => prev || FALLBACK_PUBLIC_HOTEL);
+      setRooms((prev) => (prev.length > 0 ? prev : FALLBACK_PUBLIC_ROOMS));
+      setMenuCategories((prev) => (prev.length > 0 ? prev : FALLBACK_PUBLIC_MENU));
+      setVenues((prev) => (prev.length > 0 ? prev : FALLBACK_PUBLIC_VENUES));
     } finally {
       setLoading(false);
     }
@@ -114,6 +150,8 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [refreshAll]);
 
   useEffect(() => {
+    if (!shouldConnectLiveApi()) return;
+
     const socketUrl = import.meta.env.VITE_API_URL || window.location.origin;
     const socket = io(socketUrl, {
       transports: ['websocket', 'polling'],

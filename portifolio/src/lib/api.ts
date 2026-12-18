@@ -10,6 +10,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     },
   });
 
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Hotel API service is currently unavailable.');
+  }
+
   const body = await res.json();
   if (!res.ok) {
     throw new Error(body.message || body.error || `Request failed: ${res.status}`);
@@ -640,13 +645,16 @@ export async function streamConciergeChat(
     body: JSON.stringify(payload),
   });
 
-  if (!res.ok || !res.body) {
+  const contentType = res.headers.get('content-type') || '';
+  if (!res.ok || !res.body || !contentType.includes('text/event-stream')) {
     let errMsg = `Stream failed: ${res.status}`;
-    try {
-      const errJson = await res.json();
-      errMsg = errJson.message || errJson.error || errMsg;
-    } catch {
-      // ignore
+    if (contentType.includes('application/json')) {
+      try {
+        const errJson = await res.json();
+        errMsg = errJson.message || errJson.error || errMsg;
+      } catch {
+        // ignore
+      }
     }
     throw new Error(errMsg);
   }
