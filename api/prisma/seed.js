@@ -55,9 +55,9 @@ async function main() {
         theme: {
           create: {
             templateId: 'classic-grid',
-            primaryColor: '#3D4F24',
-            secondaryColor: '#E59A1C',
-            backgroundColor: '#FAF9F5',
+            primaryColor: '#162436',
+            secondaryColor: '#C26D1F',
+            backgroundColor: '#F4F6F9',
             fontFamily: 'Plus Jakarta Sans',
           },
         },
@@ -72,17 +72,17 @@ async function main() {
     await prisma.hotelTheme.upsert({
       where: { hotelId: hotel.id },
       update: {
-        primaryColor: '#3D4F24',
-        secondaryColor: '#E59A1C',
-        backgroundColor: '#FAF9F5',
+        primaryColor: '#162436',
+        secondaryColor: '#C26D1F',
+        backgroundColor: '#F4F6F9',
         fontFamily: 'Plus Jakarta Sans',
       },
       create: {
         hotelId: hotel.id,
         templateId: 'classic-grid',
-        primaryColor: '#3D4F24',
-        secondaryColor: '#E59A1C',
-        backgroundColor: '#FAF9F5',
+        primaryColor: '#162436',
+        secondaryColor: '#C26D1F',
+        backgroundColor: '#F4F6F9',
         fontFamily: 'Plus Jakarta Sans',
       },
     });

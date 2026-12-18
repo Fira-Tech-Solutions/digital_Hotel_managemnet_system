@@ -20,7 +20,7 @@ export function SectionHeader({
     <div className={`mb-10 sm:mb-12 ${align === 'center' ? 'text-center' : 'text-left'}`}>
       <h2
         className={`font-display text-3xl sm:text-4xl font-semibold leading-tight tracking-tight mb-3 ${
-          light ? 'text-white' : 'text-[#1F2912]'
+          light ? 'text-white' : 'text-[#162436]'
         }`}
       >
         {title}
@@ -29,7 +29,7 @@ export function SectionHeader({
         <p
           className={`text-sm sm:text-base font-normal leading-relaxed max-w-2xl ${
             align === 'center' ? 'mx-auto' : ''
-          } ${light ? 'text-white/80' : 'text-[#5A634A]'}`}
+          } ${light ? 'text-white/80' : 'text-[#475569]'}`}
         >
           {subtitle}
         </p>

@@ -47,7 +47,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#1F2912] text-[#FFFFFF] border-t border-[#E59A1C]/25">
+    <footer className="bg-[#162436] text-[#FFFFFF] border-t border-[#C26D1F]/25">
       <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand */}
@@ -56,14 +56,14 @@ export function Footer() {
               <img
                 src="/logo.png"
                 alt={hotelName}
-                className="w-12 h-12 rounded-xl bg-white p-1 object-contain shadow-md border border-[#E59A1C]/40"
+                className="w-12 h-12 rounded-xl bg-white p-1 object-contain shadow-md border border-[#C26D1F]/40"
               />
               <div>
-                <span className="font-display text-2xl font-semibold text-[#F6CE55] block leading-tight">
+                <span className="font-display text-2xl font-semibold text-[#E89B4B] block leading-tight">
                   {hotelName}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.2em] uppercase text-[#E59A1C] font-semibold">
-                  <Star className="w-3 h-3 fill-[#E59A1C]" />
+                <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.2em] uppercase text-[#C26D1F] font-semibold">
+                  <Star className="w-3 h-3 fill-[#C26D1F]" />
                   Oromia Tourism 3-Star Award Winner
                 </span>
               </div>
@@ -80,7 +80,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`Facebook ${staticHotel.facebook}`}
                 title={`Facebook (${staticHotel.facebook})`}
-                className="w-10 h-10 rounded-xl bg-[#3D4F24]/60 border border-[#5D7430]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#3D4F24] hover:border-white/50 hover:text-white transition-colors"
+                className="w-10 h-10 rounded-xl bg-[#162436]/60 border border-[#274060]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#162436] hover:border-white/50 hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
                   <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z" />
@@ -92,7 +92,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`Instagram ${staticHotel.instagram}`}
                 title={`Instagram (${staticHotel.instagram})`}
-                className="w-10 h-10 rounded-xl bg-[#3D4F24]/60 border border-[#5D7430]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#3D4F24] hover:border-white/50 hover:text-white transition-colors"
+                className="w-10 h-10 rounded-xl bg-[#162436]/60 border border-[#274060]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#162436] hover:border-white/50 hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
@@ -106,7 +106,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`TikTok ${staticHotel.tiktok}`}
                 title={`TikTok (${staticHotel.tiktok})`}
-                className="w-10 h-10 rounded-xl bg-[#3D4F24]/60 border border-[#5D7430]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#3D4F24] hover:border-white/50 hover:text-white transition-colors"
+                className="w-10 h-10 rounded-xl bg-[#162436]/60 border border-[#274060]/50 flex items-center justify-center text-[#FFFFFF]/85 hover:bg-[#162436] hover:border-white/50 hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.71a8.21 8.21 0 0 0 4.77 1.52V6.78a4.85 4.85 0 0 1-1.01-.09z" />
@@ -119,7 +119,7 @@ export function Footer() {
                 href={menuAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs tracking-[0.14em] uppercase font-semibold text-[#F6CE55] hover:text-white border-b border-[#E59A1C]/40 pb-1 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs tracking-[0.14em] uppercase font-semibold text-[#E89B4B] hover:text-white border-b border-[#C26D1F]/40 pb-1 transition-colors"
               >
                 <span>Open Live Digital Menu</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export function Footer() {
 
           {/* Explore */}
           <div className="md:col-span-2">
-            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-5">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C26D1F] mb-5">
               Explore
             </h3>
             <ul className="space-y-2.5">
@@ -148,16 +148,16 @@ export function Footer() {
 
           {/* Contact & Policies */}
           <div className="md:col-span-3">
-            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-5">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C26D1F] mb-5">
               Location &amp; Contact
             </h3>
             <ul className="space-y-3 text-sm text-[#FFFFFF]/75">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#E59A1C] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#C26D1F] shrink-0 mt-0.5" />
                 <span>{address}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-[#E59A1C] shrink-0 mt-0.5" />
+                <Phone className="w-4 h-4 text-[#C26D1F] shrink-0 mt-0.5" />
                 <div className="flex flex-col">
                   <a href={`tel:${staticHotel.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
                     {staticHotel.phone}
@@ -168,13 +168,13 @@ export function Footer() {
                 </div>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#E59A1C] shrink-0" />
+                <Mail className="w-4 h-4 text-[#C26D1F] shrink-0" />
                 <a href={`mailto:${email}`} className="hover:text-white transition-colors">
                   {email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5 pt-1 text-xs text-[#FFFFFF]/65">
-                <Clock className="w-4 h-4 text-[#E59A1C] shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-[#C26D1F] shrink-0 mt-0.5" />
                 <span>
                   Check-in {staticHotel.checkIn} | Check-out {staticHotel.checkOut} | 24-Hour Front Desk | Min Age {staticHotel.minCheckInAge}
                 </span>
@@ -184,7 +184,7 @@ export function Footer() {
 
           {/* Newsletter & Quick Actions */}
           <div className="md:col-span-3">
-            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-4">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C26D1F] mb-4">
               Direct Reservations
             </h3>
             <p className="text-[#FFFFFF]/70 text-xs leading-relaxed mb-4">
@@ -193,7 +193,7 @@ export function Footer() {
             <div className="flex flex-wrap gap-2 mb-6">
               <Link
                 to="/booking"
-                className="px-4 py-2 rounded-xl bg-[#E59A1C] text-[#1F2912] text-[11px] font-semibold uppercase tracking-wider hover:bg-white transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#C26D1F] text-white text-[11px] font-semibold uppercase tracking-wider hover:bg-white hover:text-[#162436] transition-colors"
               >
                 Book Now
               </Link>
@@ -205,28 +205,28 @@ export function Footer() {
               </Link>
             </div>
 
-            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E59A1C] mb-2.5">
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C26D1F] mb-2.5">
               Stay Updates
             </h3>
-            <form onSubmit={handleSubscribe} className="flex rounded-xl overflow-hidden border border-[#5D7430]/50">
+            <form onSubmit={handleSubscribe} className="flex rounded-xl overflow-hidden border border-[#274060]/50">
               <input
                 type="email"
                 required
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Your email"
-                className="flex-1 bg-[#3D4F24]/40 px-3.5 py-2.5 text-xs text-[#FFFFFF] placeholder-[#FFFFFF]/45 focus:outline-none"
+                className="flex-1 bg-[#162436]/40 px-3.5 py-2.5 text-xs text-[#FFFFFF] placeholder-[#FFFFFF]/45 focus:outline-none"
                 aria-label="Email for newsletter"
               />
               <button
                 type="submit"
-                className="px-4 py-2.5 bg-[#E59A1C] text-[#1F2912] text-[10px] font-bold tracking-wider uppercase hover:bg-white transition-colors cursor-pointer"
+                className="px-4 py-2.5 bg-[#C26D1F] text-white text-[10px] font-bold tracking-wider uppercase hover:bg-white hover:text-[#162436] transition-colors cursor-pointer"
               >
                 Join
               </button>
             </form>
             {newsletterMsg && (
-              <p className="text-[11px] text-[#F6CE55] mt-2">{newsletterMsg}</p>
+              <p className="text-[11px] text-[#E89B4B] mt-2">{newsletterMsg}</p>
             )}
           </div>
         </div>

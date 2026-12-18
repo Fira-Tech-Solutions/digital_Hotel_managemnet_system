@@ -7,9 +7,9 @@ import { wellnessServices } from '../data/siteData';
 import { formatETB, createPublicInquiry } from '../lib/api';
 
 const iconMap: Record<string, ReactNode> = {
-  HeartPulse: <HeartPulse className="w-5 h-5 text-[#3D4F24]" />,
-  Gem: <Gem className="w-5 h-5 text-[#3D4F24]" />,
-  Dumbbell: <Dumbbell className="w-5 h-5 text-[#3D4F24]" />,
+  HeartPulse: <HeartPulse className="w-5 h-5 text-[#162436]" />,
+  Gem: <Gem className="w-5 h-5 text-[#162436]" />,
+  Dumbbell: <Dumbbell className="w-5 h-5 text-[#162436]" />,
 };
 
 export default function WellnessPage() {
@@ -52,7 +52,7 @@ export default function WellnessPage() {
   };
 
   return (
-    <div className="bg-white text-[#1F2912]">
+    <div className="bg-white text-[#162436]">
       <PageHero
         eyebrow="Health Club & Spa"
         title="Fitness, Steam, Sauna & Massage"
@@ -72,10 +72,10 @@ export default function WellnessPage() {
             {wellnessServices.map((category) => (
               <div key={category.category}>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-[#3D4F24]/10 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#162436]/10 flex items-center justify-center">
                     {iconMap[category.icon]}
                   </div>
-                  <h3 className="font-display text-2xl text-[#1F2912] font-semibold">
+                  <h3 className="font-display text-2xl text-[#162436] font-semibold">
                     {category.category}
                   </h3>
                 </div>
@@ -83,29 +83,29 @@ export default function WellnessPage() {
                   {category.services.map((service) => (
                     <div
                       key={service.name}
-                      className="rounded-2xl bg-white border border-[#3D4F24]/15 p-6 hover:border-[#3D4F24]/45 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+                      className="rounded-2xl bg-white border border-[#162436]/15 p-6 hover:border-[#162436]/45 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
                     >
                       <div>
                         <div className="flex items-start justify-between mb-2">
-                          <h4 className="text-[#1F2912] text-base font-semibold">
+                          <h4 className="text-[#162436] text-base font-semibold">
                             {service.name}
                           </h4>
-                          <span className="text-[#3D4F24] text-sm font-bold whitespace-nowrap ml-4">
+                          <span className="text-[#162436] text-sm font-bold whitespace-nowrap ml-4">
                             {service.price > 0 ? formatETB(service.price) : 'Complimentary'}
                           </span>
                         </div>
-                        <p className="text-[#E59A1C] text-xs font-semibold mb-3">
+                        <p className="text-[#C26D1F] text-xs font-semibold mb-3">
                           {service.duration}
                         </p>
-                        <p className="text-[#5A634A] text-sm leading-relaxed">
+                        <p className="text-[#475569] text-sm leading-relaxed">
                           {service.description}
                         </p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-[#3D4F24]/10 flex justify-end">
+                      <div className="mt-4 pt-3 border-t border-[#162436]/10 flex justify-end">
                         <a
                           href="#wellness-booking"
                           onClick={() => setSelectedPackage(service.name)}
-                          className="text-xs font-semibold uppercase tracking-wider text-[#3D4F24] hover:text-[#5D7430] transition-colors"
+                          className="text-xs font-semibold uppercase tracking-wider text-[#162436] hover:text-[#274060] transition-colors"
                         >
                           Request This Package
                         </a>
@@ -120,14 +120,14 @@ export default function WellnessPage() {
       </section>
 
       {/* Wellness Booking Form */}
-      <section id="wellness-booking" className="py-20 px-6 bg-white border-t border-[#E2E5DE]">
+      <section id="wellness-booking" className="py-20 px-6 bg-white border-t border-[#DCE2EA]">
         <div className="max-w-2xl mx-auto">
           <SectionHeader
             title="Book Health Club & Spa"
             subtitle="Reserve your massage, steam, sauna, or day pass directly with our Spa & Front Desk team."
           />
 
-          <div className="rounded-2xl bg-[#F4F5F2] border border-[#E2E5DE] p-6 sm:p-8 shadow-sm">
+          <div className="rounded-2xl bg-[#F4F6F9] border border-[#DCE2EA] p-6 sm:p-8 shadow-sm">
             {successMsg && (
               <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -143,13 +143,13 @@ export default function WellnessPage() {
 
             <form onSubmit={handleBookWellness} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#3D4F24] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#162436] mb-1">
                   Package / Service
                 </label>
                 <select
                   value={selectedPackage}
                   onChange={(e) => setSelectedPackage(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 >
                   {wellnessServices.flatMap((g) => g.services).map((s) => (
                     <option key={s.name} value={s.name}>
@@ -166,7 +166,7 @@ export default function WellnessPage() {
                   placeholder="Your Full Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
                 <input
                   type="email"
@@ -174,7 +174,7 @@ export default function WellnessPage() {
                   placeholder="Email Address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
@@ -184,13 +184,13 @@ export default function WellnessPage() {
                   placeholder="Phone Number (+251...)"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
                 <input
                   type="date"
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export default function WellnessPage() {
                 placeholder="Preferred time, room number (if staying), or special requests..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none"
+                className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436] resize-none"
               />
 
               <Button type="submit" variant="primary" className="w-full" disabled={submitting}>

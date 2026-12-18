@@ -8,7 +8,7 @@ export function LandingView({ onViewMenu }: LandingViewProps) {
   return (
     <div
       id="adama-landing-view"
-      className="relative min-h-full w-full flex flex-col justify-between overflow-hidden bg-[#1F2912]"
+      className="relative min-h-full w-full flex flex-col justify-between overflow-hidden bg-[#162436]"
     >
       {/* Background Hero Image */}
       <div className="absolute inset-0 z-0">
@@ -17,7 +17,7 @@ export function LandingView({ onViewMenu }: LandingViewProps) {
           alt="Melka Adama Hotel Restaurant, Bar and Lounge"
           className="w-full h-full object-cover object-center brightness-[0.6]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1F2912] via-[#1F2912]/45 to-[#1F2912]/75" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#162436] via-[#162436]/45 to-[#162436]/75" />
       </div>
 
       <div className="pt-20" />
@@ -46,7 +46,7 @@ export function LandingView({ onViewMenu }: LandingViewProps) {
             <button
               id="btn-view-menu"
               onClick={onViewMenu}
-              className="px-8 md:px-10 py-3.5 md:py-4 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold text-xs md:text-sm tracking-[0.14em] uppercase transition-colors flex items-center justify-center shadow-lg cursor-pointer"
+              className="px-8 md:px-10 py-3.5 md:py-4 rounded-xl bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white font-bold text-xs md:text-sm tracking-[0.14em] uppercase transition-colors flex items-center justify-center shadow-lg cursor-pointer"
             >
               Explore Digital Menu
             </button>
@@ -56,8 +56,8 @@ export function LandingView({ onViewMenu }: LandingViewProps) {
 
       {/* Bottom Footer Info */}
       <div className="relative z-10 pb-10 pt-6 text-center space-y-1">
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#F6CE55]">
-          <Star className="w-3 h-3 fill-[#F6CE55]" />
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E89B4B]">
+          <Star className="w-3 h-3 fill-[#E89B4B]" />
           <span>Oromia Tourism 3-Star Hospitality | Opposite Aba Gadaa Conference Center</span>
         </p>
         <p className="font-serif-luxury text-sm font-semibold text-white/90">

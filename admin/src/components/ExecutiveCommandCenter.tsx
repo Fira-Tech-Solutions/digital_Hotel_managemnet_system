@@ -246,7 +246,7 @@ export const ExecutiveCommandCenter: React.FC = () => {
   const CIRCUMFERENCE = 377;
   const roomSegments = [
     { key: 'READY', label: 'Ready', color: '#10B981', dotClass: 'bg-emerald-500' },
-    { key: 'OCCUPIED', label: 'Occupied', color: '#F59E0B', dotClass: 'bg-[#E59A1C]' },
+    { key: 'OCCUPIED', label: 'Occupied', color: '#F59E0B', dotClass: 'bg-[#C26D1F]' },
     { key: 'DIRTY', label: 'Dirty', color: '#EF4444', dotClass: 'bg-red-500' },
     { key: 'CLEANING', label: 'Cleaning', color: '#3B82F6', dotClass: 'bg-blue-500' },
     { key: 'MAINTENANCE', label: 'Maintenance', color: '#F97316', dotClass: 'bg-orange-500' },
@@ -272,14 +272,14 @@ export const ExecutiveCommandCenter: React.FC = () => {
       icon: UtensilsCrossed,
       metricText: `${activeOrders} active`,
       pct: Math.min(100, Math.round((activeOrders / Math.max(10, todayTotalOrders || 10)) * 100)),
-      barClass: activeOrders > 8 ? 'bg-[#E59A1C]' : 'bg-emerald-500',
+      barClass: activeOrders > 8 ? 'bg-[#C26D1F]' : 'bg-emerald-500',
     },
     {
       name: 'Housekeeping',
       icon: BedDouble,
       metricText: `${dirtyRooms}/${totalRooms} rooms`,
       pct: totalRooms > 0 ? Math.round((dirtyRooms / totalRooms) * 100) : 0,
-      barClass: dirtyRooms > 3 ? 'bg-[#E59A1C]' : 'bg-blue-500',
+      barClass: dirtyRooms > 3 ? 'bg-[#C26D1F]' : 'bg-blue-500',
     },
     {
       name: 'Service Requests',
@@ -293,7 +293,7 @@ export const ExecutiveCommandCenter: React.FC = () => {
       icon: Monitor,
       metricText: `${onlineStations}/${stations.length} online`,
       pct: stations.length > 0 ? Math.round((onlineStations / stations.length) * 100) : 0,
-      barClass: offlineStations > 0 ? 'bg-[#E59A1C]' : 'bg-emerald-500',
+      barClass: offlineStations > 0 ? 'bg-[#C26D1F]' : 'bg-emerald-500',
     },
   ];
 
@@ -327,14 +327,14 @@ export const ExecutiveCommandCenter: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F4F5F2] text-[#1F2912] p-4 sm:p-6 space-y-5">
+    <div className="flex-1 overflow-y-auto bg-[#F4F6F9] text-[#162436] p-4 sm:p-6 space-y-5">
       {/* Compact Workspace Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2912] tracking-tight">
+          <h2 className="text-xl font-bold text-[#162436] tracking-tight">
             {getGreeting()}, {user?.name?.split(' ')[0] || 'Manager'}
           </h2>
-          <p className="text-xs text-[#5A634A] mt-0.5 flex items-center gap-2.5">
+          <p className="text-xs text-[#475569] mt-0.5 flex items-center gap-2.5">
             <span>
               {currentTime.toLocaleDateString('en-US', {
                 weekday: 'long',
@@ -343,8 +343,8 @@ export const ExecutiveCommandCenter: React.FC = () => {
                 day: 'numeric',
               })}
             </span>
-            <span className="text-[#5A634A]">|</span>
-            <span className="font-mono text-[#3D4F24]">
+            <span className="text-[#475569]">|</span>
+            <span className="font-mono text-[#162436]">
               {currentTime.toLocaleTimeString('en-US', {
                 hour: '2-digit',
                 minute: '2-digit',
@@ -357,21 +357,21 @@ export const ExecutiveCommandCenter: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Search filter (mirrors reference header searchbar) */}
           <div className="relative hidden sm:flex items-center w-56">
-            <Search className="w-3.5 h-3.5 text-[#5A634A] absolute left-3 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#475569] absolute left-3 pointer-events-none" />
             <input
               type="search"
               value={tableSearch}
               onChange={(e) => setTableSearch(e.target.value)}
               placeholder="Filter dishes, stations..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white border border-[#3D4F24]/15 text-xs text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24] transition-colors"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white border border-[#162436]/15 text-xs text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436] transition-colors"
             />
           </div>
 
           <div
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold ${
               urgentSRs > 0 || offlineStations > 0
-                ? 'bg-[#E59A1C]/15 border-[#E59A1C]/35 text-[#C27B0E]'
-                : 'bg-emerald-500/10 border-emerald-500/20 text-[#5D7430]'
+                ? 'bg-[#C26D1F]/15 border-[#C26D1F]/35 text-[#C26D1F]'
+                : 'bg-emerald-500/10 border-emerald-500/20 text-[#274060]'
             }`}
           >
             <span
@@ -391,9 +391,9 @@ export const ExecutiveCommandCenter: React.FC = () => {
           <button
             onClick={handleRefresh}
             aria-label="Refresh metrics"
-            className="p-2 rounded-lg bg-white border border-[#3D4F24]/15 hover:border-[#3D4F24]/20 hover:bg-[#F4F5F2] transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-white border border-[#162436]/15 hover:border-[#162436]/20 hover:bg-[#F4F6F9] transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 text-[#5A634A] ${isRefreshing ? 'animate-spin text-[#C27B0E]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[#475569] ${isRefreshing ? 'animate-spin text-[#C26D1F]' : ''}`} />
           </button>
         </div>
       </div>
@@ -401,80 +401,80 @@ export const ExecutiveCommandCenter: React.FC = () => {
       {/* Row 1: 4 Equal-Height KPI Summary Cards */}
       <section aria-label="Key Performance Indicators" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
         {/* KPI 1: Today's Revenue (ETB) */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="w-10 h-10 rounded-lg bg-[#E59A1C]/15 border border-[#E59A1C]/35 text-[#C27B0E] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[#C26D1F]/15 border border-[#C26D1F]/35 text-[#C26D1F] flex items-center justify-center shrink-0">
               <Banknote className="w-5 h-5" />
             </div>
             <div className="flex flex-col gap-1 min-w-0 flex-1">
-              <span className="text-xs font-medium text-[#5A634A]">Today&apos;s Revenue</span>
-              <span className="text-xl font-bold text-[#1F2912] font-mono tabular-nums truncate">
+              <span className="text-xs font-medium text-[#475569]">Today&apos;s Revenue</span>
+              <span className="text-xl font-bold text-[#162436] font-mono tabular-nums truncate">
                 ETB {todayRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-[#5D7430] font-semibold tabular-nums">{todayTotalOrders} paid</span>
-                <span className="text-[#5A634A]">orders today</span>
+                <span className="text-[#274060] font-semibold tabular-nums">{todayTotalOrders} paid</span>
+                <span className="text-[#475569]">orders today</span>
               </div>
             </div>
           </div>
         </article>
 
         {/* KPI 2: Room Occupancy */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[#5D7430] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[#274060] flex items-center justify-center shrink-0">
               <BedDouble className="w-5 h-5" />
             </div>
             <div className="flex flex-col gap-1 min-w-0 flex-1">
-              <span className="text-xs font-medium text-[#5A634A]">Room Occupancy</span>
-              <span className="text-xl font-bold text-[#1F2912] font-mono tabular-nums">
+              <span className="text-xs font-medium text-[#475569]">Room Occupancy</span>
+              <span className="text-xl font-bold text-[#162436] font-mono tabular-nums">
                 {occupancyRate}%
               </span>
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-[#5D7430] font-semibold tabular-nums">
+                <span className="text-[#274060] font-semibold tabular-nums">
                   {occupiedRooms}/{totalRooms}
                 </span>
-                <span className="text-[#5A634A]">rooms occupied</span>
+                <span className="text-[#475569]">rooms occupied</span>
               </div>
             </div>
           </div>
         </article>
 
         {/* KPI 3: Guest Flow (Arrivals & Departures) */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="w-10 h-10 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-700 flex items-center justify-center shrink-0">
               <CalendarCheck className="w-5 h-5" />
             </div>
             <div className="flex flex-col gap-1 min-w-0 flex-1">
-              <span className="text-xs font-medium text-[#5A634A]">Today&apos;s Guest Flow</span>
-              <span className="text-xl font-bold text-[#1F2912] font-mono tabular-nums">
+              <span className="text-xs font-medium text-[#475569]">Today&apos;s Guest Flow</span>
+              <span className="text-xl font-bold text-[#162436] font-mono tabular-nums">
                 {arrivals} In / {departures} Out
               </span>
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="text-blue-700 font-semibold tabular-nums">{bookings.length}</span>
-                <span className="text-[#5A634A]">total reservations</span>
+                <span className="text-[#475569]">total reservations</span>
               </div>
             </div>
           </div>
         </article>
 
         {/* KPI 4: Active Kitchen & Service */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-4 shadow-sm flex items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="w-10 h-10 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-700 flex items-center justify-center shrink-0">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
             <div className="flex flex-col gap-1 min-w-0 flex-1">
-              <span className="text-xs font-medium text-[#5A634A]">Kitchen & Service</span>
-              <span className="text-xl font-bold text-[#1F2912] font-mono tabular-nums">
+              <span className="text-xs font-medium text-[#475569]">Kitchen & Service</span>
+              <span className="text-xl font-bold text-[#162436] font-mono tabular-nums">
                 {activeOrders} Active
               </span>
               <div className="flex items-center gap-1.5 text-xs">
-                <span className={`${pendingSRs > 0 ? 'text-[#C27B0E]' : 'text-[#5D7430]'} font-semibold tabular-nums`}>
+                <span className={`${pendingSRs > 0 ? 'text-[#C26D1F]' : 'text-[#274060]'} font-semibold tabular-nums`}>
                   {pendingSRs} requests
                 </span>
-                <span className="text-[#5A634A] tabular-nums">| {onlineStations}/{stations.length} online</span>
+                <span className="text-[#475569] tabular-nums">| {onlineStations}/{stations.length} online</span>
               </div>
             </div>
           </div>
@@ -484,27 +484,27 @@ export const ExecutiveCommandCenter: React.FC = () => {
       {/* Row 2: Primary Analytics — Area Chart (8 cols) + Room Status Donut (4 cols) */}
       <section aria-label="Primary Analytics" className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left 8 Columns: Revenue & Order Area Chart */}
-        <article className="lg:col-span-8 h-full bg-white border border-[#3D4F24]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
+        <article className="lg:col-span-8 h-full bg-white border border-[#162436]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#1F2912]">Dining & Room-Service Analytics</h3>
-              <p className="text-xs text-[#5A634A] mt-0.5">
+              <h3 className="text-sm font-bold text-[#162436]">Dining & Room-Service Analytics</h3>
+              <p className="text-xs text-[#475569] mt-0.5">
                 Verified Chapa ETB order activity over the last 7 days
               </p>
             </div>
             <button
               type="button"
               onClick={() => setChartMetric((m) => (m === 'revenue' ? 'orders' : 'revenue'))}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#3D4F24]/20 bg-white text-xs font-semibold text-[#1F2912] hover:border-[#3D4F24]/45/35 transition-colors cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#162436]/20 bg-white text-xs font-semibold text-[#162436] hover:border-[#162436]/45/35 transition-colors cursor-pointer"
             >
               <span>{chartMetric === 'revenue' ? 'Revenue (ETB)' : 'Order Volume'}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#5A634A]" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#475569]" />
             </button>
           </header>
 
           <div className="w-full overflow-x-auto">
             {areaPoints.length === 0 ? (
-              <div className="h-56 flex items-center justify-center text-xs text-[#5A634A]">
+              <div className="h-56 flex items-center justify-center text-xs text-[#475569]">
                 Loading 7-day analytics...
               </div>
             ) : (
@@ -582,13 +582,13 @@ export const ExecutiveCommandCenter: React.FC = () => {
         </article>
 
         {/* Right 4 Columns: Room Status Donut Chart */}
-        <article className="lg:col-span-4 h-full bg-white border border-[#3D4F24]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
+        <article className="lg:col-span-4 h-full bg-white border border-[#162436]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
           <header className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-[#1F2912]">Rooms by Status</h3>
-              <p className="text-xs text-[#5A634A] mt-0.5">Live inventory distribution</p>
+              <h3 className="text-sm font-bold text-[#162436]">Rooms by Status</h3>
+              <p className="text-xs text-[#475569] mt-0.5">Live inventory distribution</p>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-white border border-[#3D4F24]/15 text-[11px] font-semibold text-[#3D4F24]">
+            <span className="px-2.5 py-1 rounded-lg bg-white border border-[#162436]/15 text-[11px] font-semibold text-[#162436]">
               Live
             </span>
           </header>
@@ -616,8 +616,8 @@ export const ExecutiveCommandCenter: React.FC = () => {
                 )}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span className="text-[11px] text-[#5A634A]">Rooms</span>
-                <span className="text-lg font-bold text-[#1F2912] font-mono tabular-nums">
+                <span className="text-[11px] text-[#475569]">Rooms</span>
+                <span className="text-lg font-bold text-[#162436] font-mono tabular-nums">
                   {totalRooms}
                 </span>
               </div>
@@ -629,9 +629,9 @@ export const ExecutiveCommandCenter: React.FC = () => {
                 <li key={seg.key} className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className={`w-2.5 h-2.5 rounded-full ${seg.dotClass} shrink-0`} />
-                    <span className="text-[#3D4F24] truncate">{seg.label}</span>
+                    <span className="text-[#162436] truncate">{seg.label}</span>
                   </div>
-                  <span className="text-[#5A634A] font-mono tabular-nums shrink-0">
+                  <span className="text-[#475569] font-mono tabular-nums shrink-0">
                     {seg.count} ({seg.pct}%)
                   </span>
                 </li>
@@ -644,20 +644,20 @@ export const ExecutiveCommandCenter: React.FC = () => {
       {/* Row 3: Weekly Performance Bars, Department Load, Live Operations Table */}
       <section aria-label="Secondary Breakdown" className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* Col 1: Weekly Orders Bar Chart */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
           <header className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-[#1F2912]">Weekly Order Volume</h3>
-              <p className="text-xs text-[#5A634A] mt-0.5">Daily completed checkouts</p>
+              <h3 className="text-sm font-bold text-[#162436]">Weekly Order Volume</h3>
+              <p className="text-xs text-[#475569] mt-0.5">Daily completed checkouts</p>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-white border border-[#3D4F24]/15 text-[11px] font-semibold text-[#C27B0E] font-mono">
+            <span className="px-2.5 py-1 rounded-lg bg-white border border-[#162436]/15 text-[11px] font-semibold text-[#C26D1F] font-mono">
               {barSeries.reduce((s, d) => s + d.count, 0)} total
             </span>
           </header>
 
           <div className="w-full">
             {barSeries.length === 0 ? (
-              <div className="h-48 flex items-center justify-center text-xs text-[#5A634A]">
+              <div className="h-48 flex items-center justify-center text-xs text-[#475569]">
                 No order series loaded
               </div>
             ) : (
@@ -724,13 +724,13 @@ export const ExecutiveCommandCenter: React.FC = () => {
         </article>
 
         {/* Col 2: Department & Terminal Load (Horizontal Progress Bars) */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
           <header className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-[#1F2912]">Department Load</h3>
-              <p className="text-xs text-[#5A634A] mt-0.5">Live operational capacity</p>
+              <h3 className="text-sm font-bold text-[#162436]">Department Load</h3>
+              <p className="text-xs text-[#475569] mt-0.5">Live operational capacity</p>
             </div>
-            <Activity className="w-4 h-4 text-[#C27B0E]" />
+            <Activity className="w-4 h-4 text-[#C26D1F]" />
           </header>
 
           <div className="flex flex-col gap-4 my-auto py-1">
@@ -738,15 +738,15 @@ export const ExecutiveCommandCenter: React.FC = () => {
               const Icon = dept.icon;
               return (
                 <div key={dept.name} className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-white border border-[#3D4F24]/15 flex items-center justify-center text-[#C27B0E] shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-white border border-[#162436]/15 flex items-center justify-center text-[#C26D1F] shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="flex-1 flex flex-col gap-1.5 min-w-0">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#1F2912] truncate">{dept.name}</span>
-                      <span className="text-[#5A634A] font-mono tabular-nums shrink-0">{dept.metricText}</span>
+                      <span className="font-medium text-[#162436] truncate">{dept.name}</span>
+                      <span className="text-[#475569] font-mono tabular-nums shrink-0">{dept.metricText}</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#F4F5F2] overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#F4F6F9] overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${dept.barClass}`}
                         style={{ width: `${dept.pct}%` }}
@@ -760,15 +760,15 @@ export const ExecutiveCommandCenter: React.FC = () => {
         </article>
 
         {/* Col 3: Top Performing Dishes / Stations / Requests Table */}
-        <article className="h-full bg-white border border-[#3D4F24]/15 rounded-xl p-5 shadow-sm flex flex-col gap-4">
+        <article className="h-full bg-white border border-[#162436]/15 rounded-xl p-5 shadow-sm flex flex-col gap-4">
           <header className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-[#1F2912]">Live Operations</h3>
-            <div className="flex items-center p-0.5 rounded-lg bg-white border border-[#3D4F24]/15 text-[11px]">
+            <h3 className="text-sm font-bold text-[#162436]">Live Operations</h3>
+            <div className="flex items-center p-0.5 rounded-lg bg-white border border-[#162436]/15 text-[11px]">
               <button
                 type="button"
                 onClick={() => setTableTab('dishes')}
                 className={`px-2 py-1 rounded-md font-semibold transition-colors ${
-                  tableTab === 'dishes' ? 'bg-[#E59A1C] text-[#1F2912]' : 'text-[#5A634A] hover:text-[#1F2912]'
+                  tableTab === 'dishes' ? 'bg-[#C26D1F] text-white' : 'text-[#475569] hover:text-white'
                 }`}
               >
                 Dishes
@@ -777,7 +777,7 @@ export const ExecutiveCommandCenter: React.FC = () => {
                 type="button"
                 onClick={() => setTableTab('stations')}
                 className={`px-2 py-1 rounded-md font-semibold transition-colors ${
-                  tableTab === 'stations' ? 'bg-[#E59A1C] text-[#1F2912]' : 'text-[#5A634A] hover:text-[#1F2912]'
+                  tableTab === 'stations' ? 'bg-[#C26D1F] text-white' : 'text-[#475569] hover:text-white'
                 }`}
               >
                 Stations
@@ -786,7 +786,7 @@ export const ExecutiveCommandCenter: React.FC = () => {
                 type="button"
                 onClick={() => setTableTab('requests')}
                 className={`px-2 py-1 rounded-md font-semibold transition-colors ${
-                  tableTab === 'requests' ? 'bg-[#E59A1C] text-[#1F2912]' : 'text-[#5A634A] hover:text-[#1F2912]'
+                  tableTab === 'requests' ? 'bg-[#C26D1F] text-white' : 'text-[#475569] hover:text-white'
                 }`}
               >
                 Alerts ({openRequests.length})
@@ -794,33 +794,33 @@ export const ExecutiveCommandCenter: React.FC = () => {
             </div>
           </header>
 
-          <div className="w-full overflow-x-auto rounded-xl border border-[#3D4F24]/15 flex-1">
+          <div className="w-full overflow-x-auto rounded-xl border border-[#162436]/15 flex-1">
             {tableTab === 'dishes' && (
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-white border-b border-[#3D4F24]/15 text-[#5A634A]">
+                <thead className="bg-white border-b border-[#162436]/15 text-[#475569]">
                   <tr>
                     <th className="py-2 px-3 font-semibold">Dish</th>
                     <th className="py-2 px-3 text-right font-semibold">Sold</th>
                     <th className="py-2 px-3 text-right font-semibold">ETB</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3D4F24]/10">
+                <tbody className="divide-y divide-[#162436]/10">
                   {topDishes.length === 0 ? (
                     <tr>
-                      <td colSpan={3} className="py-8 text-center text-[#5A634A]">
+                      <td colSpan={3} className="py-8 text-center text-[#475569]">
                         No completed dish sales yet
                       </td>
                     </tr>
                   ) : (
                     topDishes.map((dish) => (
-                      <tr key={dish.id} className="hover:bg-[#F4F5F2] transition-colors">
-                        <td className="py-2.5 px-3 text-[#1F2912] font-medium truncate max-w-[140px]">
+                      <tr key={dish.id} className="hover:bg-[#F4F6F9] transition-colors">
+                        <td className="py-2.5 px-3 text-[#162436] font-medium truncate max-w-[140px]">
                           {dish.name}
                         </td>
-                        <td className="py-2.5 px-3 text-right text-[#3D4F24] font-mono tabular-nums">
+                        <td className="py-2.5 px-3 text-right text-[#162436] font-mono tabular-nums">
                           {dish.ordersCount}
                         </td>
-                        <td className="py-2.5 px-3 text-right text-[#C27B0E] font-mono font-semibold tabular-nums">
+                        <td className="py-2.5 px-3 text-right text-[#C26D1F] font-mono font-semibold tabular-nums">
                           {dish.revenue.toLocaleString()}
                         </td>
                       </tr>
@@ -832,30 +832,30 @@ export const ExecutiveCommandCenter: React.FC = () => {
 
             {tableTab === 'stations' && (
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-white border-b border-[#3D4F24]/15 text-[#5A634A]">
+                <thead className="bg-white border-b border-[#162436]/15 text-[#475569]">
                   <tr>
                     <th className="py-2 px-3 font-semibold">Station</th>
                     <th className="py-2 px-3 font-semibold">Dept</th>
                     <th className="py-2 px-3 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3D4F24]/10">
+                <tbody className="divide-y divide-[#162436]/10">
                   {filteredStations.length === 0 ? (
                     <tr>
-                      <td colSpan={3} className="py-8 text-center text-[#5A634A]">
+                      <td colSpan={3} className="py-8 text-center text-[#475569]">
                         No stations found
                       </td>
                     </tr>
                   ) : (
                     filteredStations.map((st) => (
-                      <tr key={st.id} className="hover:bg-[#F4F5F2] transition-colors">
-                        <td className="py-2.5 px-3 text-[#1F2912] font-medium">{st.name}</td>
-                        <td className="py-2.5 px-3 text-[#5A634A]">{st.department.name}</td>
+                      <tr key={st.id} className="hover:bg-[#F4F6F9] transition-colors">
+                        <td className="py-2.5 px-3 text-[#162436] font-medium">{st.name}</td>
+                        <td className="py-2.5 px-3 text-[#475569]">{st.department.name}</td>
                         <td className="py-2.5 px-3 text-right">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               st.status === 'ONLINE'
-                                ? 'bg-emerald-500/15 text-[#5D7430]'
+                                ? 'bg-emerald-500/15 text-[#274060]'
                                 : 'bg-red-500/15 text-red-600'
                             }`}
                           >
@@ -871,28 +871,28 @@ export const ExecutiveCommandCenter: React.FC = () => {
 
             {tableTab === 'requests' && (
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-white border-b border-[#3D4F24]/15 text-[#5A634A]">
+                <thead className="bg-white border-b border-[#162436]/15 text-[#475569]">
                   <tr>
                     <th className="py-2 px-3 font-semibold">Request</th>
                     <th className="py-2 px-3 font-semibold">Spot</th>
                     <th className="py-2 px-3 text-right font-semibold">Priority</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3D4F24]/10">
+                <tbody className="divide-y divide-[#162436]/10">
                   {filteredRequests.length === 0 ? (
                     <tr>
-                      <td colSpan={3} className="py-8 text-center text-[#5A634A]">
+                      <td colSpan={3} className="py-8 text-center text-[#475569]">
                         <CheckCircle2 className="w-5 h-5 text-emerald-500/50 mx-auto mb-1" />
                         All requests handled
                       </td>
                     </tr>
                   ) : (
                     filteredRequests.slice(0, 6).map((sr) => (
-                      <tr key={sr.id} className="hover:bg-[#F4F5F2] transition-colors">
-                        <td className="py-2.5 px-3 text-[#1F2912] font-medium truncate max-w-[120px]">
+                      <tr key={sr.id} className="hover:bg-[#F4F6F9] transition-colors">
+                        <td className="py-2.5 px-3 text-[#162436] font-medium truncate max-w-[120px]">
                           {sr.serviceType.replace(/_/g, ' ')}
                         </td>
-                        <td className="py-2.5 px-3 text-[#5A634A] truncate max-w-[90px]">
+                        <td className="py-2.5 px-3 text-[#475569] truncate max-w-[90px]">
                           {sr.location?.name || '—'}
                         </td>
                         <td className="py-2.5 px-3 text-right">
@@ -901,8 +901,8 @@ export const ExecutiveCommandCenter: React.FC = () => {
                               sr.priority === 'URGENT'
                                 ? 'bg-red-500/20 text-red-600'
                                 : sr.priority === 'HIGH'
-                                  ? 'bg-[#E59A1C]/15 text-[#C27B0E]'
-                                  : 'bg-[#F4F5F2] text-[#5A634A]'
+                                  ? 'bg-[#C26D1F]/15 text-[#C26D1F]'
+                                  : 'bg-[#F4F6F9] text-[#475569]'
                             }`}
                           >
                             {sr.priority}

@@ -7,9 +7,9 @@ import { useHotel } from '../context/HotelContext';
 import { createPublicInquiry } from '../lib/api';
 
 const iconMap: Record<string, ReactNode> = {
-  Heart: <Heart className="w-6 h-6 text-[#E59A1C]" />,
-  Presentation: <Presentation className="w-6 h-6 text-[#E59A1C]" />,
-  PartyPopper: <PartyPopper className="w-6 h-6 text-[#E59A1C]" />,
+  Heart: <Heart className="w-6 h-6 text-[#C26D1F]" />,
+  Presentation: <Presentation className="w-6 h-6 text-[#C26D1F]" />,
+  PartyPopper: <PartyPopper className="w-6 h-6 text-[#C26D1F]" />,
 };
 
 export default function EventsPage() {
@@ -60,7 +60,7 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="bg-[#F4F5F2] text-[#1F2912]">
+    <div className="bg-[#F4F6F9] text-[#162436]">
       <PageHero
         eyebrow="Opposite Aba Gadaa Conference Center"
         title="Conference, Meeting & Wedding Halls"
@@ -75,32 +75,32 @@ export default function EventsPage() {
             return (
               <div
                 key={event.id}
-                className="grid md:grid-cols-2 gap-10 items-start rounded-2xl bg-white border border-[#3D4F24]/15 shadow-sm p-6 sm:p-10"
+                className="grid md:grid-cols-2 gap-10 items-start rounded-2xl bg-white border border-[#162436]/15 shadow-sm p-6 sm:p-10"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#3D4F24]/10 flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-[#162436]/10 flex items-center justify-center mb-4">
                     {iconMap[event.icon]}
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl text-[#1F2912] font-semibold mb-4">
+                  <h3 className="font-display text-2xl sm:text-3xl text-[#162436] font-semibold mb-4">
                     {event.name}
                   </h3>
-                  <p className="text-[#5A634A] text-sm leading-relaxed mb-6">
+                  <p className="text-[#475569] text-sm leading-relaxed mb-6">
                     {event.description}
                   </p>
-                  <h4 className="text-[11px] text-[#E59A1C] font-semibold tracking-[0.2em] uppercase mb-3">
+                  <h4 className="text-[11px] text-[#C26D1F] font-semibold tracking-[0.2em] uppercase mb-3">
                     Available Halls &amp; Spaces
                   </h4>
                   <ul className="space-y-2.5 mb-4">
                     {venuesToDisplay.map((v) => (
-                      <li key={v} className="text-[#3D4F24] text-sm font-medium flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-[#E59A1C] shrink-0" /> {v}
+                      <li key={v} className="text-[#162436] text-sm font-medium flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-[#C26D1F] shrink-0" /> {v}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="rounded-2xl bg-[#F4F5F2] border border-[#3D4F24]/15 p-6 sm:p-8">
-                  <h4 className="font-display text-xl text-[#1F2912] font-semibold mb-4">
+                <div className="rounded-2xl bg-[#F4F6F9] border border-[#162436]/15 p-6 sm:p-8">
+                  <h4 className="font-display text-xl text-[#162436] font-semibold mb-4">
                     Request Venue Availability
                   </h4>
 
@@ -134,7 +134,7 @@ export default function EventsPage() {
                         setActiveFormId(event.id);
                         setName(e.target.value);
                       }}
-                      className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                      className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
                     />
                     <input
                       type="email"
@@ -146,7 +146,7 @@ export default function EventsPage() {
                         setActiveFormId(event.id);
                         setEmail(e.target.value);
                       }}
-                      className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                      className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
                     />
                     <input
                       type="tel"
@@ -157,7 +157,7 @@ export default function EventsPage() {
                         setActiveFormId(event.id);
                         setPhone(e.target.value);
                       }}
-                      className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                      className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
                     />
                     <select
                       value={activeFormId === event.id ? eventType : event.name}
@@ -166,7 +166,7 @@ export default function EventsPage() {
                         setActiveFormId(event.id);
                         setEventType(e.target.value);
                       }}
-                      className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                      className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                     >
                       <option value="Conference">Conference / Workshop</option>
                       <option value="Wedding">Wedding &amp; Banquet</option>
@@ -183,7 +183,7 @@ export default function EventsPage() {
                           setActiveFormId(event.id);
                           setGuestCount(e.target.value);
                         }}
-                        className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                        className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
                       />
                       <input
                         type="date"
@@ -193,7 +193,7 @@ export default function EventsPage() {
                           setActiveFormId(event.id);
                           setEventDate(e.target.value);
                         }}
-                        className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                        className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                       />
                     </div>
                     <textarea
@@ -206,7 +206,7 @@ export default function EventsPage() {
                         setActiveFormId(event.id);
                         setNotes(e.target.value);
                       }}
-                      className="w-full rounded-xl bg-white border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24] resize-none"
+                      className="w-full rounded-xl bg-white border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436] resize-none"
                     />
                     <Button
                       type="submit"

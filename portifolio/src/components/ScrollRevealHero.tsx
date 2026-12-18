@@ -36,13 +36,13 @@ const positionStyles: Record<string, CSSProperties> = {
 
 const styleClasses: Record<string, string> = {
   eyebrow:
-    'text-[#F6CE55] text-[10px] sm:text-xs font-semibold tracking-[0.28em] uppercase drop-shadow',
+    'text-[#E89B4B] text-[10px] sm:text-xs font-semibold tracking-[0.28em] uppercase drop-shadow',
   headline:
-    'font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#FAF9F5] tracking-[0.03em] font-semibold drop-shadow-lg',
+    'font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#F4F6F9] tracking-[0.03em] font-semibold drop-shadow-lg',
   subline:
-    'text-[#FAF9F5]/85 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-xl mx-auto italic drop-shadow',
+    'text-[#F4F6F9]/85 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-xl mx-auto italic drop-shadow',
   button:
-    'inline-block rounded-xl bg-[#E59A1C] text-[#1F2912] px-8 sm:px-10 py-3.5 sm:py-4 text-xs sm:text-sm tracking-[0.18em] uppercase font-bold hover:bg-white transition-colors duration-300 cursor-pointer shadow-xl',
+    'inline-block rounded-xl bg-[#C26D1F] text-white px-8 sm:px-10 py-3.5 sm:py-4 text-xs sm:text-sm tracking-[0.18em] uppercase font-bold hover:bg-white hover:text-[#162436] transition-colors duration-300 cursor-pointer shadow-xl',
 };
 
 function padNumber(n: number, width: number): string {
@@ -319,7 +319,7 @@ export default function ScrollRevealHero({
           className="absolute inset-0 pointer-events-none z-10"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(31,41,18,0.22) 35%, rgba(31,41,18,0.62) 80%, rgba(31,41,18,0.88) 100%)',
+              'radial-gradient(ellipse at center, rgba(22, 36, 54,0.22) 35%, rgba(22, 36, 54,0.62) 80%, rgba(22, 36, 54,0.88) 100%)',
           }}
         />
 
@@ -328,17 +328,17 @@ export default function ScrollRevealHero({
           className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none z-10"
           style={{
             background:
-              'linear-gradient(to top, rgba(31,41,18,0.88) 0%, rgba(31,41,18,0.35) 55%, transparent 100%)',
+              'linear-gradient(to top, rgba(22, 36, 54,0.88) 0%, rgba(22, 36, 54,0.35) 55%, transparent 100%)',
           }}
         />
 
         {/* Loading state */}
         {!isLoaded && (
-          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#1F2912]">
+          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#162436]">
             <img src="/logo.png" alt="Melka Adama Hotel" className="w-20 h-20 rounded-2xl bg-white p-1.5 object-contain shadow-xl animate-pulse" />
             <div className="w-48 h-1 rounded-full bg-white/15 overflow-hidden">
               <div
-                className="h-full bg-[#E59A1C] transition-all duration-300"
+                className="h-full bg-[#C26D1F] transition-all duration-300"
                 style={{ width: `${loadProgress * 100}%` }}
               />
             </div>
@@ -384,11 +384,11 @@ export default function ScrollRevealHero({
             showScrollHint && isLoaded ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
-          <span className="text-[#F6CE55] text-[9px] tracking-[0.25em] uppercase font-semibold">
+          <span className="text-[#E89B4B] text-[9px] tracking-[0.25em] uppercase font-semibold">
             Scroll
           </span>
-          <div className="w-[1px] h-5 bg-[#E59A1C]/50 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full bg-[#E59A1C] animate-scrollLine" />
+          <div className="w-[1px] h-5 bg-[#C26D1F]/50 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full bg-[#C26D1F] animate-scrollLine" />
           </div>
         </div>
       </div>

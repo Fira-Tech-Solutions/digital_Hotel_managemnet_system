@@ -77,7 +77,7 @@ function formatMessageText(text: string): React.ReactNode {
               return (
                 <code
                   key={i}
-                  className="px-1.5 py-0.5 rounded bg-[#3D4F24]/10 text-[#3D4F24] font-mono text-[11px]"
+                  className="px-1.5 py-0.5 rounded bg-[#162436]/10 text-[#162436] font-mono text-[11px]"
                 >
                   {seg.slice(1, -1)}
                 </code>
@@ -327,10 +327,10 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#3D4F24] text-white border border-white/20 text-[11px] font-semibold tracking-[0.08em] uppercase shadow-xl hover:bg-[#5D7430] transition-colors cursor-pointer"
+          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#162436] text-white border border-white/20 text-[11px] font-semibold tracking-[0.08em] uppercase shadow-xl hover:bg-[#274060] transition-colors cursor-pointer"
           aria-label="Ask Dining Concierge"
         >
-          <MessageSquare className="w-3.5 h-3.5 text-[#F6CE55]" />
+          <MessageSquare className="w-3.5 h-3.5 text-[#E89B4B]" />
           <span>Ask Concierge</span>
         </button>
       )}
@@ -341,23 +341,23 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
         }`}
       >
         <div
-          className="absolute inset-0 bg-[#1F2912]/60 backdrop-blur-sm"
+          className="absolute inset-0 bg-[#162436]/60 backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
         />
         <aside
           aria-label="Dining AI Concierge Drawer"
-          className={`relative z-10 w-full sm:w-[420px] h-full bg-white border-l border-[#E2E5DE] shadow-2xl flex flex-col transition-transform duration-300 ${
+          className={`relative z-10 w-full sm:w-[420px] h-full bg-white border-l border-[#DCE2EA] shadow-2xl flex flex-col transition-transform duration-300 ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 bg-[#1F2912] text-white shrink-0">
+          <div className="flex items-center justify-between px-5 py-4 bg-[#162436] text-white shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#E59A1C]/20 border border-[#E59A1C]/40 flex items-center justify-center shrink-0">
-                <UtensilsCrossed className="w-4 h-4 text-[#F6CE55]" />
+              <div className="w-9 h-9 rounded-lg bg-[#C26D1F]/20 border border-[#C26D1F]/40 flex items-center justify-center shrink-0">
+                <UtensilsCrossed className="w-4 h-4 text-[#E89B4B]" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-serif-luxury text-base text-[#F6CE55] font-semibold truncate">
+                <h3 className="font-serif-luxury text-base text-[#E89B4B] font-semibold truncate">
                   {hotelName}
                 </h3>
                 <p className="text-white/75 text-[11px] truncate">
@@ -395,14 +395,14 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
           </div>
 
           {/* Quick prompts */}
-          <div className="px-4 py-2.5 bg-[#F4F5F2] border-b border-[#E2E5DE] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+          <div className="px-4 py-2.5 bg-[#F4F6F9] border-b border-[#DCE2EA] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 disabled={loading}
                 onClick={() => handleSend(prompt)}
-                className="px-3 py-1.5 rounded-full bg-white border border-[#E2E5DE] hover:border-[#3D4F24] text-[#1F2912] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-full bg-white border border-[#DCE2EA] hover:border-[#162436] text-[#162436] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0"
               >
                 {prompt}
               </button>
@@ -419,8 +419,8 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                 <div
                   className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs sm:text-[13px] ${
                     msg.role === 'user'
-                      ? 'bg-[#3D4F24] text-white rounded-br-sm'
-                      : 'bg-[#F4F5F2] text-[#1F2912] border border-[#E2E5DE] rounded-bl-sm'
+                      ? 'bg-[#162436] text-white rounded-br-sm'
+                      : 'bg-[#F4F6F9] text-[#162436] border border-[#DCE2EA] rounded-bl-sm'
                   }`}
                 >
                   {formatMessageText(msg.content)}
@@ -437,7 +437,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                           key={qr}
                           type="button"
                           onClick={() => handleSend(qr)}
-                          className="px-3 py-1.5 rounded-full bg-[#F4F5F2] hover:bg-[#3D4F24] text-[#1F2912] hover:text-white border border-[#3D4F24]/20 text-[11px] font-semibold transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-full bg-[#F4F6F9] hover:bg-[#162436] text-[#162436] hover:text-white border border-[#162436]/20 text-[11px] font-semibold transition-colors cursor-pointer"
                         >
                           {qr}
                         </button>
@@ -453,11 +453,11 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                       return (
                         <div key={`mi-${idx}`} className="mt-2.5 w-full space-y-2">
                           {promos.length > 0 && (
-                            <div className="p-2.5 rounded-xl bg-[#F4F5F2] border border-[#E59A1C]/40 flex items-center gap-2 text-[11px] text-[#1F2912]">
-                              <Tag className="w-3.5 h-3.5 text-[#E59A1C] shrink-0" />
+                            <div className="p-2.5 rounded-xl bg-[#F4F6F9] border border-[#C26D1F]/40 flex items-center gap-2 text-[11px] text-[#162436]">
+                              <Tag className="w-3.5 h-3.5 text-[#C26D1F] shrink-0" />
                               <span>
                                 <strong>{promos[0].packageName}:</strong> {promos[0].discountPercent}% off with code{' '}
-                                <code className="font-mono font-bold text-[#3D4F24]">{promos[0].code}</code>
+                                <code className="font-mono font-bold text-[#162436]">{promos[0].code}</code>
                               </span>
                             </div>
                           )}
@@ -465,21 +465,21 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                           {items.slice(0, 6).map((item: any) => (
                             <div
                               key={item.id}
-                              className="p-3 rounded-xl bg-white border border-[#E2E5DE] flex items-center justify-between gap-2.5 shadow-sm"
+                              className="p-3 rounded-xl bg-white border border-[#DCE2EA] flex items-center justify-between gap-2.5 shadow-sm"
                             >
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-[#1F2912] truncate">{item.name}</p>
-                                <p className="text-[11px] text-[#5A634A] truncate">
+                                <p className="text-xs font-bold text-[#162436] truncate">{item.name}</p>
+                                <p className="text-[11px] text-[#475569] truncate">
                                   {item.category} | ~{item.prepTimeMins || 15} mins
                                 </p>
-                                <p className="text-xs font-bold text-[#3D4F24] mt-0.5 tabular-nums">
+                                <p className="text-xs font-bold text-[#162436] mt-0.5 tabular-nums">
                                   {Number(item.price).toLocaleString()} ETB
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => addRecommendedDishToCart(item, 1)}
-                                className="px-3 py-1.5 rounded-lg bg-[#3D4F24] hover:bg-[#5D7430] text-white text-[11px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg bg-[#162436] hover:bg-[#274060] text-white text-[11px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>Add</span>
@@ -495,10 +495,10 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                       return (
                         <div
                           key={`oc-${idx}`}
-                          className="mt-2.5 w-full p-4 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/25 space-y-2.5"
+                          className="mt-2.5 w-full p-4 rounded-xl bg-[#F4F6F9] border border-[#162436]/25 space-y-2.5"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2912]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#162436]">
                               <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                               Order Sent: {o.locationName}
                             </span>
@@ -507,7 +507,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                               {o.status}
                             </span>
                           </div>
-                          <ul className="space-y-1 text-[11px] text-[#5A634A]">
+                          <ul className="space-y-1 text-[11px] text-[#475569]">
                             {(o.items || []).map((it: any, iIdx: number) => (
                               <li key={iIdx} className="flex justify-between">
                                 <span>{it.quantity}x {it.name}</span>
@@ -515,16 +515,16 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                               </li>
                             ))}
                           </ul>
-                          <div className="pt-2 border-t border-[#E2E5DE] flex justify-between text-xs font-bold text-[#1F2912]">
+                          <div className="pt-2 border-t border-[#DCE2EA] flex justify-between text-xs font-bold text-[#162436]">
                             <span>Total (incl. 12.5% + 15% VAT)</span>
-                            <span className="font-mono text-[#3D4F24] tabular-nums">{Number(o.total).toLocaleString()} {o.currency}</span>
+                            <span className="font-mono text-[#162436] tabular-nums">{Number(o.total).toLocaleString()} {o.currency}</span>
                           </div>
 
                           {o.checkoutPaymentUrl && (
                             <a
                               href={o.checkoutPaymentUrl}
                               target="_top"
-                              className="w-full py-2.5 px-3 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                              className="w-full py-2.5 px-3 rounded-xl bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
                             >
                               <span>Pay Online via Chapa / Telebirr</span>
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -537,7 +537,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                               onNavigateTab('orders');
                               setIsOpen(false);
                             }}
-                            className="w-full py-2 px-3 rounded-lg bg-[#3D4F24] hover:bg-[#5D7430] text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="w-full py-2 px-3 rounded-lg bg-[#162436] hover:bg-[#274060] text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <span>Track Live Kitchen Status</span>
                           </button>
@@ -551,8 +551,8 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
             ))}
 
             {loading && !messages[messages.length - 1]?.content && (
-              <div className="flex items-center gap-2 text-xs text-[#5A634A] bg-[#F4F5F2] border border-[#E2E5DE] rounded-2xl px-4 py-2.5 w-fit">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#3D4F24]" />
+              <div className="flex items-center gap-2 text-xs text-[#475569] bg-[#F4F6F9] border border-[#DCE2EA] rounded-2xl px-4 py-2.5 w-fit">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#162436]" />
                 <span>Connecting...</span>
               </div>
             )}
@@ -572,7 +572,7 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
               e.preventDefault();
               handleSend();
             }}
-            className="p-3.5 border-t border-[#E2E5DE] bg-[#F4F5F2] shrink-0"
+            className="p-3.5 border-t border-[#DCE2EA] bg-[#F4F6F9] shrink-0"
           >
             <div className="flex items-center gap-2">
               <input
@@ -584,12 +584,12 @@ export const AgentConciergeDrawer: React.FC<AgentConciergeDrawerProps> = ({
                     ? 'ስለ ምግብ ወይም ትዕዛዝ ይጠይቁ...'
                     : 'Ask for dishes, deals, or place an order...'
                 }
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E5DE] text-xs sm:text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2EA] text-xs sm:text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="p-2.5 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-45 text-white transition-colors cursor-pointer shrink-0"
+                className="p-2.5 rounded-xl bg-[#162436] hover:bg-[#274060] disabled:opacity-45 text-white transition-colors cursor-pointer shrink-0"
                 aria-label="Send message"
               >
                 <Send className="w-4 h-4" />

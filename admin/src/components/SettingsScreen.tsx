@@ -181,14 +181,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#F4F5F2] text-[#1F2912] overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[#F4F6F9] text-[#162436] overflow-hidden">
       {/* Header */}
-      <div className="p-4 sm:p-6 border-b border-[#3D4F24]/15 flex flex-wrap items-center justify-between gap-4 bg-[#F4F5F2]/50">
+      <div className="p-4 sm:p-6 border-b border-[#162436]/15 flex flex-wrap items-center justify-between gap-4 bg-[#F4F6F9]/50">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2912] tracking-tight">
+          <h2 className="text-xl font-bold text-[#162436] tracking-tight">
             Hotel & Restaurant Settings
           </h2>
-          <p className="text-xs text-[#5A634A] mt-0.5">
+          <p className="text-xs text-[#475569] mt-0.5">
             Changes save and apply automatically across the system as you edit.
           </p>
         </div>
@@ -201,12 +201,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </span>
           )}
           {saveState === 'saving' ? (
-            <span className="text-xs text-[#C27B0E] font-semibold bg-[#E59A1C]/15 border border-[#E59A1C]/35 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+            <span className="text-xs text-[#C26D1F] font-semibold bg-[#C26D1F]/15 border border-[#C26D1F]/35 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span>Saving changes...</span>
             </span>
           ) : !saveError ? (
-            <span className="text-xs text-[#5D7430] font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+            <span className="text-xs text-[#274060] font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>All changes saved</span>
             </span>
@@ -217,14 +217,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* Main split settings view matching Image 16.png */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         {/* Left Settings Tabs */}
-        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#3D4F24]/15 bg-[#14181F] p-4 flex flex-col space-y-1.5 overflow-y-auto">
+        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#162436]/15 bg-[#14181F] p-4 flex flex-col space-y-1.5 overflow-y-auto">
           <button
             id="tab-btn-profile"
             onClick={() => setActiveTab('profile')}
             className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'profile'
-                ? 'bg-[#E59A1C]/15 text-[#C27B0E] border border-[#E59A1C]/35 shadow-sm font-bold'
-                : 'text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2]'
+                ? 'bg-[#C26D1F]/15 text-[#C26D1F] border border-[#C26D1F]/35 shadow-sm font-bold'
+                : 'text-[#475569] hover:text-[#162436] hover:bg-[#F4F6F9]'
             }`}
           >
             <Building2 className="w-4 h-4" />
@@ -236,8 +236,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             onClick={() => setActiveTab('hours')}
             className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'hours'
-                ? 'bg-[#E59A1C]/15 text-[#C27B0E] border border-[#E59A1C]/35 shadow-sm font-bold'
-                : 'text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2]'
+                ? 'bg-[#C26D1F]/15 text-[#C26D1F] border border-[#C26D1F]/35 shadow-sm font-bold'
+                : 'text-[#475569] hover:text-[#162436] hover:bg-[#F4F6F9]'
             }`}
           >
             <Clock className="w-4 h-4" />
@@ -249,8 +249,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             onClick={() => setActiveTab('contact')}
             className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'contact'
-                ? 'bg-[#E59A1C]/15 text-[#C27B0E] border border-[#E59A1C]/35 shadow-sm font-bold'
-                : 'text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2]'
+                ? 'bg-[#C26D1F]/15 text-[#C26D1F] border border-[#C26D1F]/35 shadow-sm font-bold'
+                : 'text-[#475569] hover:text-[#162436] hover:bg-[#F4F6F9]'
             }`}
           >
             <PhoneCall className="w-4 h-4" />
@@ -262,8 +262,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             onClick={() => setActiveTab('languages')}
             className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'languages'
-                ? 'bg-[#E59A1C]/15 text-[#C27B0E] border border-[#E59A1C]/35 shadow-sm font-bold'
-                : 'text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2]'
+                ? 'bg-[#C26D1F]/15 text-[#C26D1F] border border-[#C26D1F]/35 shadow-sm font-bold'
+                : 'text-[#475569] hover:text-[#162436] hover:bg-[#F4F6F9]'
             }`}
           >
             <Languages className="w-4 h-4" />
@@ -277,26 +277,26 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {activeTab === 'profile' && (
             <div className="max-w-2xl space-y-6">
               <div>
-                <h3 className="text-base font-bold text-[#1F2912] tracking-tight">
+                <h3 className="text-base font-bold text-[#162436] tracking-tight">
                   {formData.hotelName || 'Hotel'} Profile
                 </h3>
-                <p className="text-xs text-[#5A634A] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Configure your property details, branding tagline, and official address.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg space-y-4">
+              <div className="p-6 rounded-2xl bg-white border border-[#162436]/15 shadow-lg space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-[#3D4F24]">
+                    <label className="block text-xs font-semibold text-[#162436]">
                       Hotel Brand Logo
                     </label>
                     {storageStatus && (
                       <span
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
                           storageStatus.configured
-                            ? 'bg-emerald-500/10 text-[#5D7430] border-emerald-500/30'
-                            : 'bg-[#E59A1C]/15 text-[#C27B0E] border-[#E59A1C]/35'
+                            ? 'bg-emerald-500/10 text-[#274060] border-emerald-500/30'
+                            : 'bg-[#C26D1F]/15 text-[#C26D1F] border-[#C26D1F]/35'
                         }`}
                       >
                         {storageStatus.configured
@@ -307,7 +307,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                   <div className="flex items-center gap-4">
                     {formData.logoUrl ? (
-                      <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#3D4F24]/20 bg-white shrink-0">
+                      <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#162436]/20 bg-white shrink-0">
                         <img
                           src={formData.logoUrl}
                           alt="Hotel logo"
@@ -323,20 +323,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         </button>
                       </div>
                     ) : (
-                      <div className="w-16 h-16 rounded-2xl border border-dashed border-[#3D4F24]/20 bg-white flex items-center justify-center text-[#5A634A] shrink-0">
+                      <div className="w-16 h-16 rounded-2xl border border-dashed border-[#162436]/20 bg-white flex items-center justify-center text-[#475569] shrink-0">
                         <ImageIcon className="w-6 h-6" />
                       </div>
                     )}
 
-                    <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-dashed border-[#3D4F24]/20 hover:border-[#3D4F24]/60 bg-white text-xs font-semibold text-[#3D4F24] cursor-pointer transition-colors">
+                    <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-dashed border-[#162436]/20 hover:border-[#162436]/60 bg-white text-xs font-semibold text-[#162436] cursor-pointer transition-colors">
                       {isUploadingLogo ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin text-[#C27B0E]" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[#C26D1F]" />
                           <span>Uploading Logo...</span>
                         </>
                       ) : (
                         <>
-                          <UploadCloud className="w-4 h-4 text-[#C27B0E]" />
+                          <UploadCloud className="w-4 h-4 text-[#C26D1F]" />
                           <span>Upload Hotel Logo (Max 5MB)</span>
                         </>
                       )}
@@ -359,7 +359,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Hotel & Restaurant Name
                   </label>
                   <input
@@ -369,12 +369,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     onChange={(e) =>
                       applyDebouncedChange((prev) => ({ ...prev, hotelName: e.target.value }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Brand Slogan / Tagline
                   </label>
                   <input
@@ -384,12 +384,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     onChange={(e) =>
                       applyDebouncedChange((prev) => ({ ...prev, slogan: e.target.value }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Primary Address
                   </label>
                   <textarea
@@ -399,12 +399,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     onChange={(e) =>
                       applyDebouncedChange((prev) => ({ ...prev, primaryAddress: e.target.value }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Official Website URL
                   </label>
                   <input
@@ -414,16 +414,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     onChange={(e) =>
                       applyDebouncedChange((prev) => ({ ...prev, officialWebsite: e.target.value }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 {/* Live Guest Menu Domain for QR Codes */}
-                <div className="pt-4 mt-2 border-t border-[#3D4F24]/15 space-y-2.5">
+                <div className="pt-4 mt-2 border-t border-[#162436]/15 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor="setting-menu-base-url"
-                      className="flex items-center gap-1.5 text-xs font-bold text-[#C27B0E]"
+                      className="flex items-center gap-1.5 text-xs font-bold text-[#C26D1F]"
                     >
                       <Globe className="w-3.5 h-3.5" />
                       <span>Live Guest Menu Domain (QR Code URL Base)</span>
@@ -437,7 +437,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             : window.location.origin;
                         applyImmediateChange((prev) => ({ ...prev, menuBaseUrl: detected }));
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[11px] font-semibold text-[#1F2912] border border-[#3D4F24]/20 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#F4F6F9] hover:bg-[#162436]/10 text-[11px] font-semibold text-[#162436] border border-[#162436]/20 cursor-pointer"
                     >
                       Detect Local Menu URL
                     </button>
@@ -450,13 +450,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       applyDebouncedChange((prev) => ({ ...prev, menuBaseUrl: e.target.value }))
                     }
                     placeholder="https://menu.yourhotel.com  (or http://192.168.1.10:3001)"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] font-mono focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] font-mono focus:outline-none focus:border-[#162436]"
                   />
-                  <p className="text-[11px] text-[#5A634A] leading-relaxed">
-                    Every QR code and menu link in <span className="text-[#1F2912] font-semibold">QR Codes &amp; Tables</span> uses this domain automatically. Update it whenever your domain or tunnel URL changes so printed and scanned links never go stale.
+                  <p className="text-[11px] text-[#475569] leading-relaxed">
+                    Every QR code and menu link in <span className="text-[#162436] font-semibold">QR Codes &amp; Tables</span> uses this domain automatically. Update it whenever your domain or tunnel URL changes so printed and scanned links never go stale.
                   </p>
                   {formData.menuBaseUrl && (
-                    <div className="px-3 py-2 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 text-[11px] font-mono text-[#5D7430] truncate">
+                    <div className="px-3 py-2 rounded-xl bg-[#F4F6F9] border border-[#162436]/15 text-[11px] font-mono text-[#274060] truncate">
                       Preview: {formData.menuBaseUrl.trim().replace(/\/+$/, '')}/t/&lt;table-qr-token&gt;
                     </div>
                   )}
@@ -469,69 +469,69 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {activeTab === 'hours' && (
             <div className="max-w-3xl space-y-6">
               <div>
-                <h3 className="text-base font-bold text-[#1F2912] tracking-tight">
+                <h3 className="text-base font-bold text-[#162436] tracking-tight">
                   Operating Hours & Kitchen Cutoff
                 </h3>
-                <p className="text-xs text-[#5A634A] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Define daily dining room openings and kitchen last-call order cutoffs.
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg overflow-hidden divide-y divide-[#3D4F24]/10">
+              <div className="rounded-2xl bg-white border border-[#162436]/15 shadow-lg overflow-hidden divide-y divide-[#162436]/10">
                 {formData.operatingHours.map((schedule, idx) => (
                   <div key={schedule.day} className="p-4 flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3 w-32">
                       <button
                         onClick={() => handleToggleDay(idx)}
                         className={`w-8 h-4 rounded-full transition-colors relative ${
-                          schedule.isOpen ? 'bg-[#E59A1C]' : 'bg-[#3D4F24]/10'
+                          schedule.isOpen ? 'bg-[#C26D1F]' : 'bg-[#162436]/10'
                         }`}
                       >
-                        <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-[#F4F5F2] transition-all ${
+                        <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-[#F4F6F9] transition-all ${
                           schedule.isOpen ? 'right-0.5' : 'left-0.5'
                         }`} />
                       </button>
-                      <span className={`text-xs font-bold ${schedule.isOpen ? 'text-[#1F2912]' : 'text-[#5A634A]'}`}>
+                      <span className={`text-xs font-bold ${schedule.isOpen ? 'text-[#162436]' : 'text-[#475569]'}`}>
                         {schedule.day}
                       </span>
                     </div>
 
                     {schedule.isOpen ? (
                       <div className="flex items-center gap-3 text-xs">
-                        <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-[#3D4F24]/20">
-                          <span className="text-[10px] text-[#5A634A]">Open:</span>
+                        <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-[#162436]/20">
+                          <span className="text-[10px] text-[#475569]">Open:</span>
                           <input
                             type="text"
                             value={schedule.openTime}
                             onChange={(e) => handleHourChange(idx, 'openTime', e.target.value)}
-                            className="w-20 bg-transparent text-[#1F2912] focus:outline-none font-mono"
+                            className="w-20 bg-transparent text-[#162436] focus:outline-none font-mono"
                           />
                         </div>
 
-                        <span className="text-[#5A634A]">-</span>
+                        <span className="text-[#475569]">-</span>
 
-                        <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-[#3D4F24]/20">
-                          <span className="text-[10px] text-[#5A634A]">Close:</span>
+                        <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-[#162436]/20">
+                          <span className="text-[10px] text-[#475569]">Close:</span>
                           <input
                             type="text"
                             value={schedule.closeTime}
                             onChange={(e) => handleHourChange(idx, 'closeTime', e.target.value)}
-                            className="w-20 bg-transparent text-[#1F2912] focus:outline-none font-mono"
+                            className="w-20 bg-transparent text-[#162436] focus:outline-none font-mono"
                           />
                         </div>
 
-                        <div className="flex items-center gap-1.5 bg-[#E59A1C]/15 px-2.5 py-1.5 rounded-lg border border-[#E59A1C]/35">
-                          <span className="text-[10px] text-[#C27B0E] font-bold">Kitchen Last Call:</span>
+                        <div className="flex items-center gap-1.5 bg-[#C26D1F]/15 px-2.5 py-1.5 rounded-lg border border-[#C26D1F]/35">
+                          <span className="text-[10px] text-[#C26D1F] font-bold">Kitchen Last Call:</span>
                           <input
                             type="text"
                             value={schedule.kitchenCutoff}
                             onChange={(e) => handleHourChange(idx, 'kitchenCutoff', e.target.value)}
-                            className="w-20 bg-transparent text-[#C27B0E] focus:outline-none font-mono"
+                            className="w-20 bg-transparent text-[#C26D1F] focus:outline-none font-mono"
                           />
                         </div>
                       </div>
                     ) : (
-                      <span className="text-xs text-[#5A634A] font-semibold uppercase tracking-wider">
+                      <span className="text-xs text-[#475569] font-semibold uppercase tracking-wider">
                         Closed for Service
                       </span>
                     )}
@@ -545,17 +545,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {activeTab === 'contact' && (
             <div className="max-w-2xl space-y-6">
               <div>
-                <h3 className="text-base font-bold text-[#1F2912] tracking-tight">
+                <h3 className="text-base font-bold text-[#162436] tracking-tight">
                   Hotlines & Inquiries
                 </h3>
-                <p className="text-xs text-[#5A634A] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Emergency contact channels and concierge reservation numbers.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg space-y-4">
+              <div className="p-6 rounded-2xl bg-white border border-[#162436]/15 shadow-lg space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Reservations Phone Line
                   </label>
                   <input
@@ -567,12 +567,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         contactInfo: { ...prev.contactInfo, reservationsPhone: e.target.value },
                       }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Concierge Email
                   </label>
                   <input
@@ -584,12 +584,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         contactInfo: { ...prev.contactInfo, conciergeEmail: e.target.value },
                       }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Emergency Duty Manager Contact
                   </label>
                   <input
@@ -601,12 +601,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         contactInfo: { ...prev.contactInfo, emergencyManager: e.target.value },
                       }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1.5">
                     Official Social Handle (@)
                   </label>
                   <input
@@ -618,7 +618,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         contactInfo: { ...prev.contactInfo, socialHandle: e.target.value },
                       }))
                     }
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#3D4F24]/20 rounded-xl text-xs sm:text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#162436]/20 rounded-xl text-xs sm:text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
               </div>
@@ -629,29 +629,29 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {activeTab === 'languages' && (
             <div className="max-w-2xl space-y-6">
               <div>
-                <h3 className="text-base font-bold text-[#1F2912] tracking-tight">
+                <h3 className="text-base font-bold text-[#162436] tracking-tight">
                   Guest Digital Menu Languages
                 </h3>
-                <p className="text-xs text-[#5A634A] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Enable international translations for foreign guests scanning table QR codes.
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg divide-y divide-[#3D4F24]/10">
+              <div className="rounded-2xl bg-white border border-[#162436]/15 shadow-lg divide-y divide-[#162436]/10">
                 {formData.languages.map((lang) => (
                   <div key={lang.code} className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{lang.flag}</span>
                       <div>
-                        <span className="text-xs font-bold text-[#1F2912] flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#162436] flex items-center gap-2">
                           {lang.name}
                           {lang.isDefault && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#E59A1C]/15 text-[#C27B0E] text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-[#C26D1F]/15 text-[#C26D1F] text-[10px]">
                               Default
                             </span>
                           )}
                         </span>
-                        <span className="text-[10px] text-[#5A634A] uppercase font-mono">
+                        <span className="text-[10px] text-[#475569] uppercase font-mono">
                           Locale: {lang.code}
                         </span>
                       </div>
@@ -661,8 +661,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       onClick={() => handleToggleLanguage(lang.code)}
                       className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
                         lang.isEnabled
-                          ? 'bg-emerald-500/10 text-[#5D7430] border-emerald-500/30'
-                          : 'bg-[#F4F5F2] text-[#5A634A] border-[#3D4F24]/20'
+                          ? 'bg-emerald-500/10 text-[#274060] border-emerald-500/30'
+                          : 'bg-[#F4F6F9] text-[#475569] border-[#162436]/20'
                       }`}
                     >
                       {lang.isEnabled ? 'Active' : 'Disabled'}

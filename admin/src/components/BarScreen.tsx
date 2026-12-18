@@ -155,31 +155,31 @@ export const BarScreen: React.FC = () => {
         isLocked
           ? 'fixed inset-0 z-50 w-screen h-screen'
           : 'flex-1 h-full'
-      } flex flex-col overflow-hidden bg-[#F4F5F2] text-[#1F2912] p-4 sm:p-6`}
+      } flex flex-col overflow-hidden bg-[#F4F6F9] text-[#162436] p-4 sm:p-6`}
     >
       {/* Header matching Kitchen Display controls (uses TopNavbar universal sound toggle) */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#3D4F24]/15">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#162436]/15">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#3D4F24]/15 text-xs">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#162436]/15 text-xs">
             <Wine className="w-3.5 h-3.5 text-purple-700" />
-            <span className="font-semibold text-[#1F2912]">Bar Display</span>
+            <span className="font-semibold text-[#162436]">Bar Display</span>
           </div>
 
           {isLocked && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E59A1C]/15 border border-[#E59A1C]/35 text-[#C27B0E] text-xs font-bold">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C26D1F]/15 border border-[#C26D1F]/35 text-[#C26D1F] text-xs font-bold">
               <Lock className="w-3.5 h-3.5" />
               <span>PIN LOCKED DISPLAY</span>
             </div>
           )}
 
-          <div className="hidden sm:flex items-center gap-3 text-xs px-3 py-1.5 rounded-xl bg-white border border-[#3D4F24]/15">
-            <span className="text-[#5A634A]">
-              Active: <span className="font-bold text-[#1F2912] font-mono">{stats.total}</span>
+          <div className="hidden sm:flex items-center gap-3 text-xs px-3 py-1.5 rounded-xl bg-white border border-[#162436]/15">
+            <span className="text-[#475569]">
+              Active: <span className="font-bold text-[#162436] font-mono">{stats.total}</span>
             </span>
-            <span className="text-[#5A634A]">
+            <span className="text-[#475569]">
               Waiting: <span className="font-bold text-purple-700 font-mono">{stats.waiting}</span>
             </span>
-            <span className="text-[#5A634A]">
+            <span className="text-[#475569]">
               Avg Wait: <span className="font-bold text-purple-700 font-mono">{stats.avgTime}m</span>
             </span>
           </div>
@@ -187,20 +187,20 @@ export const BarScreen: React.FC = () => {
 
         <div className="flex items-center flex-wrap gap-2.5">
           <div className="relative flex items-center">
-            <Search className="w-3.5 h-3.5 text-[#5A634A] absolute left-3 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#475569] absolute left-3 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search drink ticket, spot..."
-              className="pl-8 pr-3 py-1.5 w-44 sm:w-52 rounded-xl bg-white border border-[#3D4F24]/15 text-xs text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-purple-500"
+              className="pl-8 pr-3 py-1.5 w-44 sm:w-52 rounded-xl bg-white border border-[#162436]/15 text-xs text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-purple-500"
             />
           </div>
 
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2 rounded-xl bg-white border border-[#3D4F24]/15 hover:bg-[#F4F5F2] text-[#5A634A] hover:text-[#1F2912] transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-white border border-[#162436]/15 hover:bg-[#F4F6F9] text-[#475569] hover:text-[#162436] transition-colors cursor-pointer"
             title="Refresh bar tickets"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-purple-700' : ''}`} />
@@ -213,8 +213,8 @@ export const BarScreen: React.FC = () => {
       {/* Kanban */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5 mt-5 overflow-hidden min-h-0">
         {/* New */}
-        <div className="flex flex-col rounded-xl bg-white/90 border border-[#3D4F24]/15 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-[#3D4F24]/15 bg-purple-500/5">
+        <div className="flex flex-col rounded-xl bg-white/90 border border-[#162436]/15 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#162436]/15 bg-purple-500/5">
             <div className="flex items-center gap-2">
               <Bell className="w-4 h-4 text-purple-700" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-purple-700">Incoming</h2>
@@ -224,24 +224,24 @@ export const BarScreen: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
             {newOrders.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center p-6 text-center">
-                <Wine className="w-8 h-8 mb-2 stroke-[1.5] text-[#5A634A]" />
-                <p className="text-xs text-[#5A634A]">No drink orders</p>
+                <Wine className="w-8 h-8 mb-2 stroke-[1.5] text-[#475569]" />
+                <p className="text-xs text-[#475569]">No drink orders</p>
               </div>
             ) : newOrders.map((order) => {
               const time = getTimeSince(order.createdAt);
               return (
                 <div key={order.id} className={`rounded-xl border p-3.5 shadow-lg transition-all ${
                   time.urgency === 'overdue' ? 'border-red-500/60 bg-red-500/5' :
-                  time.urgency === 'warning' ? 'border-[#E59A1C]/35 bg-amber-500/5' :
-                  'border-[#3D4F24]/20 bg-white'
+                  time.urgency === 'warning' ? 'border-[#C26D1F]/35 bg-amber-500/5' :
+                  'border-[#162436]/20 bg-white'
                 }`}>
-                  <div className="flex items-center justify-between pb-2 border-b border-[#3D4F24]/15">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#162436]/15">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-[#1F2912] font-mono">#{order.orderNumber}</span>
-                      <span className="px-2 py-0.5 rounded bg-[#F4F5F2] text-[#3D4F24] text-[11px] font-semibold">{getBarOrderSpot(order)}</span>
+                      <span className="font-bold text-sm text-[#162436] font-mono">#{order.orderNumber}</span>
+                      <span className="px-2 py-0.5 rounded bg-[#F4F6F9] text-[#162436] text-[11px] font-semibold">{getBarOrderSpot(order)}</span>
                     </div>
                     <div className={`flex items-center gap-1 text-xs font-mono font-bold ${
-                      time.urgency === 'overdue' ? 'text-red-600' : time.urgency === 'warning' ? 'text-[#C27B0E]' : 'text-[#5A634A]'
+                      time.urgency === 'overdue' ? 'text-red-600' : time.urgency === 'warning' ? 'text-[#C26D1F]' : 'text-[#475569]'
                     }`}>
                       <Timer className="w-3 h-3" />
                       {time.text}
@@ -250,7 +250,7 @@ export const BarScreen: React.FC = () => {
                   <div className="py-2 space-y-1.5">
                     {order.items.map((item) => (
                       <div key={item.id} className="text-xs">
-                        <span className="font-medium text-[#1F2912]">
+                        <span className="font-medium text-[#162436]">
                           <span className="text-purple-700 font-bold mr-1">{item.quantity}x</span>
                           {item.nameSnapshot || item.menuItem?.name || 'Item'}
                         </span>
@@ -283,20 +283,20 @@ export const BarScreen: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
             {preparingOrders.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center p-6 text-center">
-                <Flame className="w-8 h-8 mb-2 stroke-[1.5] text-[#5A634A]" />
-                <p className="text-xs text-[#5A634A]">All clear</p>
+                <Flame className="w-8 h-8 mb-2 stroke-[1.5] text-[#475569]" />
+                <p className="text-xs text-[#475569]">All clear</p>
               </div>
             ) : preparingOrders.map((order) => {
               const time = getTimeSince(order.createdAt);
               return (
                 <div key={order.id} className={`rounded-xl border p-3.5 shadow-lg transition-all ${
                   time.urgency === 'overdue' ? 'border-red-500/60 bg-red-500/5' :
-                  time.urgency === 'warning' ? 'border-[#E59A1C]/35 bg-amber-500/5' :
+                  time.urgency === 'warning' ? 'border-[#C26D1F]/35 bg-amber-500/5' :
                   'border-blue-500/30 bg-white'
                 }`}>
-                  <div className="flex items-center justify-between pb-2 border-b border-[#3D4F24]/15">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#162436]/15">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-[#1F2912] font-mono">#{order.orderNumber}</span>
+                      <span className="font-bold text-sm text-[#162436] font-mono">#{order.orderNumber}</span>
                       <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-700 text-[11px] font-semibold">{getBarOrderSpot(order)}</span>
                     </div>
                     <div className={`flex items-center gap-1 text-xs font-mono font-bold ${time.urgency === 'overdue' ? 'text-red-600' : 'text-blue-700'}`}>
@@ -306,7 +306,7 @@ export const BarScreen: React.FC = () => {
                   <div className="py-2 space-y-1.5">
                     {order.items.map((item) => (
                       <div key={item.id} className="text-xs">
-                        <span className="font-medium text-[#1F2912]">
+                        <span className="font-medium text-[#162436]">
                           <span className="text-blue-700 font-bold mr-1">{item.quantity}x</span>{item.nameSnapshot || item.menuItem?.name || 'Item'}
                         </span>
                       </div>
@@ -325,7 +325,7 @@ export const BarScreen: React.FC = () => {
         <div className="flex flex-col rounded-xl bg-white/90 border border-emerald-500/20 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-emerald-500/20 bg-emerald-500/5">
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-[#5D7430]" />
+              <CheckCircle className="w-4 h-4 text-[#274060]" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700">Ready</h2>
             </div>
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs font-bold border border-emerald-500/30 font-mono">{readyOrders.length}</span>
@@ -333,32 +333,32 @@ export const BarScreen: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
             {readyOrders.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center p-6 text-center">
-                <CheckCircle className="w-8 h-8 mb-2 stroke-[1.5] text-[#5A634A]" />
-                <p className="text-xs text-[#5A634A]">No ready drinks</p>
+                <CheckCircle className="w-8 h-8 mb-2 stroke-[1.5] text-[#475569]" />
+                <p className="text-xs text-[#475569]">No ready drinks</p>
               </div>
             ) : readyOrders.map((order) => (
               <div key={order.id} className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 shadow-lg relative overflow-hidden">
                 <span className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/5 rounded-full blur-xl" />
-                <div className="flex items-center justify-between pb-2 border-b border-[#3D4F24]/15">
+                <div className="flex items-center justify-between pb-2 border-b border-[#162436]/15">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-[#1F2912] font-mono">#{order.orderNumber}</span>
+                    <span className="font-bold text-sm text-[#162436] font-mono">#{order.orderNumber}</span>
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 text-[11px] font-semibold">{getBarOrderSpot(order)}</span>
                   </div>
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#5D7430] text-[10px] font-bold">
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#274060] text-[10px] font-bold">
                     <Bell className="w-2.5 h-2.5" />Runner
                   </span>
                 </div>
                 <div className="py-2 space-y-1.5">
                   {order.items.map((item) => (
                     <div key={item.id} className="text-xs flex items-center justify-between">
-                      <span className="text-[#1F2912] font-medium">
-                        <span className="text-[#5D7430] font-bold mr-1">{item.quantity}x</span>{item.nameSnapshot || item.menuItem?.name || 'Item'}
+                      <span className="text-[#162436] font-medium">
+                        <span className="text-[#274060] font-bold mr-1">{item.quantity}x</span>{item.nameSnapshot || item.menuItem?.name || 'Item'}
                       </span>
-                      <CheckCircle className="w-3.5 h-3.5 text-[#5D7430]" />
+                      <CheckCircle className="w-3.5 h-3.5 text-[#274060]" />
                     </div>
                   ))}
                 </div>
-                <button onClick={() => handleComplete(order.id)} className="w-full mt-1 py-2.5 bg-[#3D4F24] hover:bg-[#5D7430] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 border border-[#3D4F24] transition-all active:scale-[0.98]">
+                <button onClick={() => handleComplete(order.id)} className="w-full mt-1 py-2.5 bg-[#162436] hover:bg-[#274060] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 border border-[#162436] transition-all active:scale-[0.98]">
                   <span>Confirm Delivered</span>
                 </button>
               </div>

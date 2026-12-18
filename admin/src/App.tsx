@@ -50,8 +50,8 @@ import { apiRequest, getAuthToken } from './lib/api';
 import { getSocket, connectSocket } from './lib/socket';
 
 const DEFAULT_THEME: ThemeConfig = {
-  primaryColor: '#3D4F24',
-  backgroundColor: '#F4F5F2',
+  primaryColor: '#162436',
+  backgroundColor: '#F4F6F9',
   primaryFont: 'Plus Jakarta Sans',
   guestMenuLogo: '',
   layoutTemplate: 'luxury-cards',
@@ -1492,8 +1492,8 @@ function AppInner() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F2] flex flex-col items-center justify-center gap-3 text-[#3D4F24] text-sm font-semibold">
-        <img src="/logo.png" alt="Melka Adama Hotel" className="w-16 h-16 rounded-2xl bg-white p-1.5 object-contain shadow-md border border-[#E2E5DE]" />
+      <div className="min-h-screen bg-[#F4F6F9] flex flex-col items-center justify-center gap-3 text-[#162436] text-sm font-semibold">
+        <img src="/logo.png" alt="Melka Adama Hotel" className="w-16 h-16 rounded-2xl bg-white p-1.5 object-contain shadow-md border border-[#DCE2EA]" />
         <span>Loading Melka Adama Operations...</span>
       </div>
     );
@@ -1504,7 +1504,7 @@ function AppInner() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F4F5F2] text-[#1F2912] font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F4F6F9] text-[#162436] font-['Plus_Jakarta_Sans',sans-serif]">
       {/* Desktop & Collapsible Sidebar */}
       <div className="hidden lg:block">
         <Sidebar
@@ -1520,8 +1520,8 @@ function AppInner() {
 
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden bg-[#1F2912]/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-64 h-full bg-[#1F2912]">
+        <div className="fixed inset-0 z-50 flex lg:hidden bg-[#162436]/60 backdrop-blur-sm animate-fadeIn">
+          <div className="w-64 h-full bg-[#162436]">
             <Sidebar
               activeScreen={activeScreen}
               onSelectScreen={(s) => {

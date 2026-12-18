@@ -46,10 +46,10 @@ const statusTabs: { key: string; label: string }[] = [
 ];
 
 const statusStyles: Record<BookingStatus, string> = {
-  PENDING: 'bg-[#E59A1C]/15 text-[#C27B0E] border-[#E59A1C]/35',
+  PENDING: 'bg-[#C26D1F]/15 text-[#C26D1F] border-[#C26D1F]/35',
   CONFIRMED: 'bg-blue-500/10 text-blue-700 border-blue-500/30',
   CHECKED_IN: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
-  CHECKED_OUT: 'bg-[#3D4F24]/10 text-[#5A634A] border-[#3D4F24]/25',
+  CHECKED_OUT: 'bg-[#162436]/10 text-[#475569] border-[#162436]/25',
   CANCELLED: 'bg-red-500/10 text-red-700 border-red-500/30',
 };
 
@@ -181,12 +181,12 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F4F5F2] text-[#1F2912] p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="flex-1 overflow-y-auto bg-[#F4F6F9] text-[#162436] p-4 sm:p-6 lg:p-8 space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#3D4F24]/15">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#162436]/15">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2912] tracking-tight">Bookings &amp; Guests</h2>
-          <p className="text-xs text-[#5A634A] mt-0.5">
+          <h2 className="text-xl font-bold text-[#162436] tracking-tight">Bookings &amp; Guests</h2>
+          <p className="text-xs text-[#475569] mt-0.5">
             Manage room reservations, check-ins, guest profiles, VIP status, and stay history in one place.
           </p>
         </div>
@@ -194,15 +194,15 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsAddGuestOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#1F2912] border border-[#3D4F24]/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F4F6F9] hover:bg-[#162436]/10 text-[#162436] border border-[#162436]/20 transition-all cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 text-[#C27B0E]" />
+            <Plus className="w-3.5 h-3.5 text-[#C26D1F]" />
             <span>Add Guest</span>
           </button>
           <button
             type="button"
             onClick={() => setIsAddBookingOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white shadow-md shadow-amber-500/20 transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Booking</span>
@@ -212,21 +212,21 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
 
       {/* Unified Domain Sub-Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#3D4F24]/15 rounded-2xl">
+        <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#162436]/15 rounded-2xl">
           <button
             type="button"
             onClick={() => setDomainView('bookings')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               domainView === 'bookings'
-                ? 'bg-[#E59A1C] text-[#1F2912] shadow'
-                : 'text-[#5A634A] hover:text-[#1F2912]'
+                ? 'bg-[#C26D1F] text-white shadow'
+                : 'text-[#475569] hover:text-[#162436]'
             }`}
           >
             <CalendarCheck className="w-3.5 h-3.5" />
             <span>Reservations</span>
             <span
               className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                domainView === 'bookings' ? 'bg-[#F4F5F2] text-[#1F2912]' : 'bg-[#F4F5F2] text-[#3D4F24]'
+                domainView === 'bookings' ? 'bg-[#F4F6F9] text-[#162436]' : 'bg-[#F4F6F9] text-[#162436]'
               }`}
             >
               {bookings.length}
@@ -237,15 +237,15 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
             onClick={() => setDomainView('guests')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               domainView === 'guests'
-                ? 'bg-[#E59A1C] text-[#1F2912] shadow'
-                : 'text-[#5A634A] hover:text-[#1F2912]'
+                ? 'bg-[#C26D1F] text-white shadow'
+                : 'text-[#475569] hover:text-[#162436]'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
             <span>Guest Directory</span>
             <span
               className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                domainView === 'guests' ? 'bg-[#F4F5F2] text-[#1F2912]' : 'bg-[#F4F5F2] text-[#3D4F24]'
+                domainView === 'guests' ? 'bg-[#F4F6F9] text-[#162436]' : 'bg-[#F4F6F9] text-[#162436]'
               }`}
             >
               {guests.length}
@@ -255,7 +255,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
 
         {/* Contextual Search */}
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A634A]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
           <input
             type="text"
             value={domainView === 'bookings' ? bookingSearch : guestSearch}
@@ -269,7 +269,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                 ? 'Search by guest or room...'
                 : 'Search by name, email, or phone...'
             }
-            className="w-full pl-10 pr-3.5 py-2 bg-white border border-[#3D4F24]/15 rounded-xl text-xs text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+            className="w-full pl-10 pr-3.5 py-2 bg-white border border-[#162436]/15 rounded-xl text-xs text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
           />
         </div>
       </div>
@@ -277,7 +277,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
       {/* RESERVATIONS VIEW */}
       {domainView === 'bookings' && (
         <>
-          <div className="flex flex-wrap gap-2 p-1 bg-white border border-[#3D4F24]/15 rounded-2xl">
+          <div className="flex flex-wrap gap-2 p-1 bg-white border border-[#162436]/15 rounded-2xl">
             {statusTabs.map((tab) => (
               <button
                 key={tab.key}
@@ -285,13 +285,13 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                 onClick={() => setActiveStatusTab(tab.key)}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   activeStatusTab === tab.key
-                    ? 'bg-[#E59A1C]/15 text-[#C27B0E] border border-[#E59A1C]/35 shadow-sm'
-                    : 'text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2]'
+                    ? 'bg-[#C26D1F]/15 text-[#C26D1F] border border-[#C26D1F]/35 shadow-sm'
+                    : 'text-[#475569] hover:text-[#162436] hover:bg-[#F4F6F9]'
                 }`}
               >
                 {tab.label}
                 {tab.key !== 'all' && (
-                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#F4F5F2] text-[10px] font-mono">
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#F4F6F9] text-[10px] font-mono">
                     {bookings.filter((b) => b.status === tab.key).length}
                   </span>
                 )}
@@ -299,10 +299,10 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
             ))}
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg overflow-hidden">
+          <div className="rounded-2xl bg-white border border-[#162436]/15 shadow-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white text-[#5A634A] uppercase tracking-wider font-semibold border-b border-[#3D4F24]/15">
+                <thead className="bg-white text-[#475569] uppercase tracking-wider font-semibold border-b border-[#162436]/15">
                   <tr>
                     <th className="py-3.5 px-6"></th>
                     <th className="py-3.5 px-6">Guest</th>
@@ -313,39 +313,39 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                     <th className="py-3.5 px-6 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3D4F24]/10 text-[#1F2912]">
+                <tbody className="divide-y divide-[#162436]/10 text-[#162436]">
                   {filteredBookings.map((booking) => {
                     const isExpanded = expandedBookingId === booking.id;
                     return (
                       <React.Fragment key={booking.id}>
                         <tr
-                          className="hover:bg-[#F4F5F2] transition-colors cursor-pointer"
+                          className="hover:bg-[#F4F6F9] transition-colors cursor-pointer"
                           onClick={() => setExpandedBookingId(isExpanded ? null : booking.id)}
                         >
                           <td className="py-4 px-3 text-center">
                             {isExpanded ? (
-                              <ChevronUp className="w-4 h-4 text-[#5A634A] inline" />
+                              <ChevronUp className="w-4 h-4 text-[#475569] inline" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 text-[#5A634A] inline" />
+                              <ChevronDown className="w-4 h-4 text-[#475569] inline" />
                             )}
                           </td>
                           <td className="py-4 px-6">
-                            <span className="font-bold text-sm text-[#1F2912]">{booking.guestName}</span>
+                            <span className="font-bold text-sm text-[#162436]">{booking.guestName}</span>
                           </td>
                           <td className="py-4 px-6">
-                            <span className="px-2 py-0.5 rounded-md bg-[#F4F5F2] text-[#3D4F24] text-[11px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-md bg-[#F4F6F9] text-[#162436] text-[11px] font-semibold">
                               {booking.roomNumber}
                             </span>
-                            <span className="ml-1.5 text-[11px] text-[#5A634A]">{booking.roomType}</span>
+                            <span className="ml-1.5 text-[11px] text-[#475569]">{booking.roomType}</span>
                           </td>
-                          <td className="py-4 px-6 text-[11px] font-mono text-[#3D4F24]">{booking.checkIn}</td>
-                          <td className="py-4 px-6 text-[11px] font-mono text-[#3D4F24]">{booking.checkOut}</td>
+                          <td className="py-4 px-6 text-[11px] font-mono text-[#162436]">{booking.checkIn}</td>
+                          <td className="py-4 px-6 text-[11px] font-mono text-[#162436]">{booking.checkOut}</td>
                           <td className="py-4 px-6 text-center">
                             <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusStyles[booking.status]}`}>
                               {statusLabels[booking.status]}
                             </span>
                           </td>
-                          <td className="py-4 px-6 text-right font-bold text-sm text-[#1F2912]">
+                          <td className="py-4 px-6 text-right font-bold text-sm text-[#162436]">
                             {formatCurrency(booking.total)}
                           </td>
                         </tr>
@@ -354,18 +354,18 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                             <td colSpan={7} className="px-6 py-4">
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                                 <div className="space-y-2">
-                                  <h4 className="text-[11px] font-bold uppercase text-[#5A634A] tracking-wider">Details</h4>
+                                  <h4 className="text-[11px] font-bold uppercase text-[#475569] tracking-wider">Details</h4>
                                   <div className="flex justify-between">
-                                    <span className="text-[#5A634A]">Booking ID</span>
-                                    <span className="text-[#1F2912] font-mono text-[10px]">{booking.id.slice(-8)}</span>
+                                    <span className="text-[#475569]">Booking ID</span>
+                                    <span className="text-[#162436] font-mono text-[10px]">{booking.id.slice(-8)}</span>
                                   </div>
                                   <div className="flex justify-between">
-                                    <span className="text-[#5A634A]">Created</span>
-                                    <span className="text-[#1F2912]">{booking.createdAt}</span>
+                                    <span className="text-[#475569]">Created</span>
+                                    <span className="text-[#162436]">{booking.createdAt}</span>
                                   </div>
                                 </div>
                                 <div className="space-y-2">
-                                  <h4 className="text-[11px] font-bold uppercase text-[#5A634A] tracking-wider">Actions</h4>
+                                  <h4 className="text-[11px] font-bold uppercase text-[#475569] tracking-wider">Actions</h4>
                                   <div className="flex flex-wrap gap-2">
                                     {booking.status === 'PENDING' && (
                                       <button
@@ -395,7 +395,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                                           e.stopPropagation();
                                           onUpdateBookingStatus(booking.id, 'CHECKED_OUT');
                                         }}
-                                        className="px-3 py-1.5 bg-[#3D4F24]/10 text-[#3D4F24] text-[11px] font-bold rounded-lg border border-[#3D4F24]/25 hover:bg-slate-600 cursor-pointer"
+                                        className="px-3 py-1.5 bg-[#162436]/10 text-[#162436] text-[11px] font-bold rounded-lg border border-[#162436]/25 hover:bg-slate-600 cursor-pointer"
                                       >
                                         Check Out
                                       </button>
@@ -415,9 +415,9 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                                 </div>
                                 {booking.specialRequests && (
                                   <div className="space-y-2">
-                                    <h4 className="text-[11px] font-bold uppercase text-[#5A634A] tracking-wider">Special Requests</h4>
-                                    <p className="text-[#3D4F24] flex items-start gap-1.5">
-                                      <AlertCircle className="w-3 h-3 text-[#C27B0E] flex-shrink-0 mt-0.5" />
+                                    <h4 className="text-[11px] font-bold uppercase text-[#475569] tracking-wider">Special Requests</h4>
+                                    <p className="text-[#162436] flex items-start gap-1.5">
+                                      <AlertCircle className="w-3 h-3 text-[#C26D1F] flex-shrink-0 mt-0.5" />
                                       {booking.specialRequests}
                                     </p>
                                   </div>
@@ -431,8 +431,8 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                   })}
                   {filteredBookings.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-[#5A634A] text-xs">
-                        <CalendarCheck className="w-8 h-8 mx-auto mb-2 text-[#5A634A]" />
+                      <td colSpan={7} className="py-12 text-center text-[#475569] text-xs">
+                        <CalendarCheck className="w-8 h-8 mx-auto mb-2 text-[#475569]" />
                         No bookings found
                       </td>
                     </tr>
@@ -446,10 +446,10 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
 
       {/* GUEST DIRECTORY VIEW */}
       {domainView === 'guests' && (
-        <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg overflow-hidden">
+        <div className="rounded-2xl bg-white border border-[#162436]/15 shadow-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-white text-[#5A634A] uppercase tracking-wider font-semibold border-b border-[#3D4F24]/15">
+              <thead className="bg-white text-[#475569] uppercase tracking-wider font-semibold border-b border-[#162436]/15">
                 <tr>
                   <th className="py-3.5 px-6"></th>
                   <th className="py-3.5 px-6">Name</th>
@@ -460,20 +460,20 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                   <th className="py-3.5 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#3D4F24]/10 text-[#1F2912]">
+              <tbody className="divide-y divide-[#162436]/10 text-[#162436]">
                 {filteredGuests.map((guest) => {
                   const isExpanded = expandedGuestId === guest.id;
                   return (
                     <React.Fragment key={guest.id}>
                       <tr
-                        className="hover:bg-[#F4F5F2] transition-colors cursor-pointer"
+                        className="hover:bg-[#F4F6F9] transition-colors cursor-pointer"
                         onClick={() => setExpandedGuestId(isExpanded ? null : guest.id)}
                       >
                         <td className="py-4 px-3 text-center">
                           {isExpanded ? (
-                            <ChevronUp className="w-4 h-4 text-[#5A634A] inline" />
+                            <ChevronUp className="w-4 h-4 text-[#475569] inline" />
                           ) : (
-                            <ChevronDown className="w-4 h-4 text-[#5A634A] inline" />
+                            <ChevronDown className="w-4 h-4 text-[#475569] inline" />
                           )}
                         </td>
                         <td className="py-4 px-6">
@@ -482,11 +482,11 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                               value={editName}
                               onChange={(e) => setEditName(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full px-2.5 py-1.5 bg-white border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                              className="w-full px-2.5 py-1.5 bg-white border border-[#162436]/20 rounded-lg text-xs text-[#162436] focus:outline-none focus:border-[#162436]"
                             />
                           ) : (
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-[#F4F5F2] text-[#C27B0E] font-bold text-xs flex items-center justify-center border border-[#3D4F24]/20 flex-shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-[#F4F6F9] text-[#C26D1F] font-bold text-xs flex items-center justify-center border border-[#162436]/20 flex-shrink-0">
                                 {guest.name
                                   .split(' ')
                                   .map((n) => n[0])
@@ -494,7 +494,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                                   .toUpperCase()
                                   .slice(0, 2)}
                               </div>
-                              <span className="font-bold text-sm text-[#1F2912]">{guest.name}</span>
+                              <span className="font-bold text-sm text-[#162436]">{guest.name}</span>
                             </div>
                           )}
                         </td>
@@ -504,10 +504,10 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                               value={editEmail}
                               onChange={(e) => setEditEmail(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full px-2.5 py-1.5 bg-white border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                              className="w-full px-2.5 py-1.5 bg-white border border-[#162436]/20 rounded-lg text-xs text-[#162436] focus:outline-none focus:border-[#162436]"
                             />
                           ) : (
-                            <span className="text-[#3D4F24] text-[11px]">{guest.email}</span>
+                            <span className="text-[#162436] text-[11px]">{guest.email}</span>
                           )}
                         </td>
                         <td className="py-4 px-6">
@@ -516,10 +516,10 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                               value={editPhone}
                               onChange={(e) => setEditPhone(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full px-2.5 py-1.5 bg-white border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                              className="w-full px-2.5 py-1.5 bg-white border border-[#162436]/20 rounded-lg text-xs text-[#162436] focus:outline-none focus:border-[#162436]"
                             />
                           ) : (
-                            <span className="text-[#3D4F24] text-[11px] font-mono">{guest.phone}</span>
+                            <span className="text-[#162436] text-[11px] font-mono">{guest.phone}</span>
                           )}
                         </td>
                         <td className="py-4 px-6 text-center" onClick={(e) => e.stopPropagation()}>
@@ -529,15 +529,15 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                               onClick={() => setEditIsVip(!editIsVip)}
                               className={`px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer ${
                                 editIsVip
-                                  ? 'bg-[#E59A1C]/15 border-[#E59A1C]/35 text-[#C27B0E]'
-                                  : 'bg-[#F4F5F2] border-[#3D4F24]/20 text-[#5A634A]'
+                                  ? 'bg-[#C26D1F]/15 border-[#C26D1F]/35 text-[#C26D1F]'
+                                  : 'bg-[#F4F6F9] border-[#162436]/20 text-[#475569]'
                               }`}
                             >
                               {editIsVip ? 'VIP' : 'Standard'}
                             </button>
                           ) : (
                             guest.isVip && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E59A1C]/15 border border-[#E59A1C]/35 text-[#C27B0E] text-[10px] font-bold">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#C26D1F]/15 border border-[#C26D1F]/35 text-[#C26D1F] text-[10px] font-bold">
                                 <Crown className="w-2.5 h-2.5" />
                                 VIP
                               </span>
@@ -545,7 +545,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                           )}
                         </td>
                         <td className="py-4 px-6 text-center">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#F4F5F2] text-[#3D4F24] text-[11px] font-bold border border-[#3D4F24]/20">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#F4F6F9] text-[#162436] text-[11px] font-bold border border-[#162436]/20">
                             {guest.bookingsCount}
                           </span>
                         </td>
@@ -554,13 +554,13 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                             <div className="flex justify-end gap-1">
                               <button
                                 onClick={() => saveEditGuest(guest.id)}
-                                className="p-1.5 rounded-lg bg-emerald-500/20 text-[#5D7430] hover:bg-emerald-500/30 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-emerald-500/20 text-[#274060] hover:bg-emerald-500/30 transition-colors cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => setEditingGuestId(null)}
-                                className="p-1.5 rounded-lg bg-[#F4F5F2] text-[#5A634A] hover:text-[#1F2912] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-[#F4F6F9] text-[#475569] hover:text-[#162436] transition-colors cursor-pointer"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -570,14 +570,14 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                               <button
                                 type="button"
                                 onClick={() => openBookStayForGuest(guest.id)}
-                                className="px-2.5 py-1 rounded-lg bg-[#E59A1C]/15 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24] border border-[#E59A1C]/35 text-[#C27B0E] text-[11px] font-semibold transition-colors cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-[#C26D1F]/15 hover:bg-[#162436] hover:text-white hover:border-[#162436] border border-[#C26D1F]/35 text-[#C26D1F] text-[11px] font-semibold transition-colors cursor-pointer"
                               >
                                 Book Stay
                               </button>
                               <button
                                 type="button"
                                 onClick={() => startEditGuest(guest)}
-                                className="p-1.5 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24] text-[#3D4F24] hover:text-white transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-[#F4F6F9] hover:bg-[#162436] text-[#162436] hover:text-white transition-colors cursor-pointer"
                                 title="Edit Guest"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
@@ -590,7 +590,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                         <tr className="bg-white">
                           <td colSpan={7} className="px-6 py-4">
                             <div className="space-y-3">
-                              <h4 className="text-[11px] font-bold uppercase text-[#5A634A] tracking-wider">
+                              <h4 className="text-[11px] font-bold uppercase text-[#475569] tracking-wider">
                                 Booking History
                               </h4>
                               {guest.bookings && guest.bookings.length > 0 ? (
@@ -598,31 +598,31 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                                   {guest.bookings.map((b) => (
                                     <div
                                       key={b.id}
-                                      className="flex items-center justify-between p-3 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/15 text-xs"
+                                      className="flex items-center justify-between p-3 rounded-xl bg-[#F4F6F9] border border-[#162436]/15 text-xs"
                                     >
                                       <div className="flex items-center gap-4">
-                                        <div className="text-[11px] text-[#3D4F24]">
+                                        <div className="text-[11px] text-[#162436]">
                                           <span className="font-semibold">{b.roomNumber}</span> | {b.roomType}
                                         </div>
-                                        <div className="text-[11px] text-[#5A634A] font-mono">
+                                        <div className="text-[11px] text-[#475569] font-mono">
                                           {b.checkIn} → {b.checkOut}
                                         </div>
                                       </div>
                                       <div className="flex items-center gap-3">
                                         <span
                                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                            statusStyles[b.status] || 'bg-[#F4F5F2] text-[#3D4F24] border-[#3D4F24]/20'
+                                            statusStyles[b.status] || 'bg-[#F4F6F9] text-[#162436] border-[#162436]/20'
                                           }`}
                                         >
                                           {b.status.replace('_', ' ')}
                                         </span>
-                                        <span className="font-bold text-[#1F2912]">{formatCurrency(b.total)}</span>
+                                        <span className="font-bold text-[#162436]">{formatCurrency(b.total)}</span>
                                       </div>
                                     </div>
                                   ))}
                                 </div>
                               ) : (
-                                <p className="text-xs text-[#5A634A]">No booking history</p>
+                                <p className="text-xs text-[#475569]">No booking history</p>
                               )}
                             </div>
                           </td>
@@ -633,8 +633,8 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                 })}
                 {filteredGuests.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-[#5A634A] text-xs">
-                      <Users className="w-8 h-8 mx-auto mb-2 text-[#5A634A]" />
+                    <td colSpan={7} className="py-12 text-center text-[#475569] text-xs">
+                      <Users className="w-8 h-8 mx-auto mb-2 text-[#475569]" />
                       No guests found
                     </td>
                   </tr>
@@ -648,24 +648,24 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
       {/* Add Booking Modal */}
       {isAddBookingOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-lg bg-[#151921] border border-[#3D4F24]/20 rounded-2xl p-6 text-[#1F2912] shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3D4F24]/15 mb-4">
-              <h3 className="text-base font-bold text-[#1F2912]">New Booking</h3>
-              <button onClick={() => setIsAddBookingOpen(false)} className="text-[#5A634A] hover:text-[#1F2912] cursor-pointer">
+          <div className="w-full max-w-lg bg-[#151921] border border-[#162436]/20 rounded-2xl p-6 text-[#162436] shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#162436]/15 mb-4">
+              <h3 className="text-base font-bold text-[#162436]">New Booking</h3>
+              <button onClick={() => setIsAddBookingOpen(false)} className="text-[#475569] hover:text-[#162436] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddBookingSubmit} className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-[#3D4F24]">Guest</label>
+                  <label className="text-xs font-semibold text-[#162436]">Guest</label>
                   <button
                     type="button"
                     onClick={() => {
                       setIsAddBookingOpen(false);
                       setIsAddGuestOpen(true);
                     }}
-                    className="text-[11px] text-[#C27B0E] hover:underline cursor-pointer"
+                    className="text-[11px] text-[#C26D1F] hover:underline cursor-pointer"
                   >
                     + New Guest Profile
                   </button>
@@ -674,7 +674,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                   required
                   value={newGuestId}
                   onChange={(e) => setNewGuestId(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 >
                   <option value="">Select guest...</option>
                   {guests.map((g) => (
@@ -685,12 +685,12 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Room</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Room</label>
                 <select
                   required
                   value={newRoomId}
                   onChange={(e) => setNewRoomId(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 >
                   <option value="">Select room...</option>
                   {rooms.map((r) => (
@@ -702,46 +702,46 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Check-in Date</label>
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">Check-in Date</label>
                   <input
                     type="date"
                     required
                     value={newCheckIn}
                     onChange={(e) => setNewCheckIn(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Check-out Date</label>
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">Check-out Date</label>
                   <input
                     type="date"
                     required
                     value={newCheckOut}
                     onChange={(e) => setNewCheckOut(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Special Requests</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Special Requests</label>
                 <textarea
                   placeholder="Any special requests or notes..."
                   value={newRequests}
                   onChange={(e) => setNewRequests(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none h-20"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436] resize-none h-20"
                 />
               </div>
-              <div className="pt-2 flex justify-end gap-2 border-t border-[#3D4F24]/15">
+              <div className="pt-2 flex justify-end gap-2 border-t border-[#162436]/15">
                 <button
                   type="button"
                   onClick={() => setIsAddBookingOpen(false)}
-                  className="px-3 py-1.5 text-xs text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
+                  className="px-3 py-1.5 text-xs text-[#475569] hover:text-[#162436] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold text-xs rounded-xl shadow-md cursor-pointer"
+                  className="px-4 py-2 bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white font-bold text-xs rounded-xl shadow-md cursor-pointer"
                 >
                   Create Booking
                 </button>
@@ -754,72 +754,72 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
       {/* Add Guest Modal */}
       {isAddGuestOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-[#151921] border border-[#3D4F24]/20 rounded-2xl p-6 text-[#1F2912] shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3D4F24]/15 mb-4">
-              <h3 className="text-base font-bold text-[#1F2912]">Add Guest</h3>
-              <button onClick={() => setIsAddGuestOpen(false)} className="text-[#5A634A] hover:text-[#1F2912] cursor-pointer">
+          <div className="w-full max-w-md bg-[#151921] border border-[#162436]/20 rounded-2xl p-6 text-[#162436] shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#162436]/15 mb-4">
+              <h3 className="text-base font-bold text-[#162436]">Add Guest</h3>
+              <button onClick={() => setIsAddGuestOpen(false)} className="text-[#475569] hover:text-[#162436] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddGuestSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Abebe Kebede"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Email</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Email</label>
                 <input
                   type="email"
                   required
                   placeholder="e.g. abebe@example.com"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Phone</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Phone</label>
                 <input
                   type="tel"
                   placeholder="e.g. +251 91 100 0000"
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-[#3D4F24]">VIP Status</label>
+                <label className="text-xs font-semibold text-[#162436]">VIP Status</label>
                 <button
                   type="button"
                   onClick={() => setNewIsVip(!newIsVip)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                     newIsVip
-                      ? 'bg-[#E59A1C]/15 text-[#C27B0E] border-[#E59A1C]/35'
-                      : 'bg-[#F4F5F2] text-[#5A634A] border-[#3D4F24]/20'
+                      ? 'bg-[#C26D1F]/15 text-[#C26D1F] border-[#C26D1F]/35'
+                      : 'bg-[#F4F6F9] text-[#475569] border-[#162436]/20'
                   }`}
                 >
                   <Crown className="w-3 h-3 inline mr-1" />
                   {newIsVip ? 'VIP' : 'Standard'}
                 </button>
               </div>
-              <div className="pt-2 flex justify-end gap-2 border-t border-[#3D4F24]/15">
+              <div className="pt-2 flex justify-end gap-2 border-t border-[#162436]/15">
                 <button
                   type="button"
                   onClick={() => setIsAddGuestOpen(false)}
-                  className="px-3 py-1.5 text-xs text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
+                  className="px-3 py-1.5 text-xs text-[#475569] hover:text-[#162436] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold text-xs rounded-xl shadow-md cursor-pointer"
+                  className="px-4 py-2 bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white font-bold text-xs rounded-xl shadow-md cursor-pointer"
                 >
                   Add Guest
                 </button>

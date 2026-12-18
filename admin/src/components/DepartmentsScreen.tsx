@@ -68,18 +68,18 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F4F5F2] text-[#1F2912] p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="flex-1 overflow-y-auto bg-[#F4F6F9] text-[#162436] p-4 sm:p-6 lg:p-8 space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#3D4F24]/15">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#162436]/15">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2912] tracking-tight">Departments</h2>
-          <p className="text-xs text-[#5A634A] mt-0.5">
+          <h2 className="text-xl font-bold text-[#162436] tracking-tight">Departments</h2>
+          <p className="text-xs text-[#475569] mt-0.5">
             Manage organizational departments and their station assignments.
           </p>
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white shadow-md shadow-amber-500/20 transition-all cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>+ Add Department</span>
@@ -87,24 +87,24 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
       </div>
 
       {/* Search */}
-      <div className="flex flex-wrap items-center gap-3 p-3 bg-white border border-[#3D4F24]/15 rounded-2xl">
+      <div className="flex flex-wrap items-center gap-3 p-3 bg-white border border-[#162436]/15 rounded-2xl">
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A634A]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search departments..."
-            className="w-full pl-10 pr-3.5 py-2 bg-[#F4F5F2] border border-[#3D4F24]/15 rounded-xl text-xs text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+            className="w-full pl-10 pr-3.5 py-2 bg-[#F4F6F9] border border-[#162436]/15 rounded-xl text-xs text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-lg overflow-hidden">
+      <div className="rounded-2xl bg-white border border-[#162436]/15 shadow-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-white text-[#5A634A] uppercase tracking-wider font-semibold border-b border-[#3D4F24]/15">
+            <thead className="bg-white text-[#475569] uppercase tracking-wider font-semibold border-b border-[#162436]/15">
               <tr>
                 <th className="py-3.5 px-6">Name</th>
                 <th className="py-3.5 px-6">Code</th>
@@ -113,21 +113,21 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                 <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#3D4F24]/10 text-[#1F2912]">
+            <tbody className="divide-y divide-[#162436]/10 text-[#162436]">
               {filtered.map((dept) => (
-                <tr key={dept.id} className="hover:bg-[#F4F5F2] transition-colors">
+                <tr key={dept.id} className="hover:bg-[#F4F6F9] transition-colors">
                   <td className="py-4 px-6">
                     {editingId === dept.id ? (
                       <input
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full px-2.5 py-1.5 bg-white border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                        className="w-full px-2.5 py-1.5 bg-white border border-[#162436]/20 rounded-lg text-xs text-[#162436] focus:outline-none focus:border-[#162436]"
                       />
                     ) : (
                       <div>
-                        <span className="font-bold text-sm text-[#1F2912]">{dept.name}</span>
+                        <span className="font-bold text-sm text-[#162436]">{dept.name}</span>
                         {dept.description && (
-                          <p className="text-[11px] text-[#5A634A] mt-0.5">{dept.description}</p>
+                          <p className="text-[11px] text-[#475569] mt-0.5">{dept.description}</p>
                         )}
                       </div>
                     )}
@@ -137,10 +137,10 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                       <input
                         value={editCode}
                         onChange={(e) => setEditCode(e.target.value)}
-                        className="w-full px-2.5 py-1.5 bg-white border border-[#3D4F24]/20 rounded-lg text-xs text-[#1F2912] focus:outline-none focus:border-[#3D4F24] font-mono"
+                        className="w-full px-2.5 py-1.5 bg-white border border-[#162436]/20 rounded-lg text-xs text-[#162436] focus:outline-none focus:border-[#162436] font-mono"
                       />
                     ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-[#F4F5F2] text-[#3D4F24] text-[11px] font-semibold font-mono">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F4F6F9] text-[#162436] text-[11px] font-semibold font-mono">
                         {dept.code}
                       </span>
                     )}
@@ -150,8 +150,8 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                       onClick={() => onToggleDepartment(dept.id)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
                         dept.isActive
-                          ? 'bg-emerald-500/10 text-[#5D7430] border-emerald-500/30 hover:bg-emerald-500/20'
-                          : 'bg-[#F4F5F2] text-[#5A634A] border-[#3D4F24]/20'
+                          ? 'bg-emerald-500/10 text-[#274060] border-emerald-500/30 hover:bg-emerald-500/20'
+                          : 'bg-[#F4F6F9] text-[#475569] border-[#162436]/20'
                       }`}
                     >
                       <span className={`w-2 h-2 rounded-full ${dept.isActive ? 'bg-emerald-400' : 'bg-slate-600'}`} />
@@ -159,7 +159,7 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                     </button>
                   </td>
                   <td className="py-4 px-6 text-center">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F4F5F2] text-[#3D4F24] text-[11px] font-bold border border-[#3D4F24]/20">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F4F6F9] text-[#162436] text-[11px] font-bold border border-[#162436]/20">
                       {dept.stationCount}
                     </span>
                   </td>
@@ -169,13 +169,13 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                         <>
                           <button
                             onClick={() => saveEdit(dept.id)}
-                            className="p-1.5 rounded-lg bg-emerald-500/20 text-[#5D7430] hover:bg-emerald-500/30 transition-colors"
+                            className="p-1.5 rounded-lg bg-emerald-500/20 text-[#274060] hover:bg-emerald-500/30 transition-colors"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setEditingId(null)}
-                            className="p-1.5 rounded-lg bg-[#F4F5F2] text-[#5A634A] hover:text-[#1F2912] transition-colors"
+                            className="p-1.5 rounded-lg bg-[#F4F6F9] text-[#475569] hover:text-[#162436] transition-colors"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -184,7 +184,7 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                         <>
                           <button
                             onClick={() => startEdit(dept)}
-                            className="p-1.5 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24] text-[#3D4F24] hover:text-white transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[#F4F6F9] hover:bg-[#162436] text-[#162436] hover:text-white transition-colors cursor-pointer"
                             title="Edit"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -202,7 +202,7 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                               </button>
                               <button
                                 onClick={() => setDeleteConfirmId(null)}
-                                className="p-1.5 rounded-lg bg-[#F4F5F2] text-[#5A634A] hover:text-[#1F2912] transition-colors"
+                                className="p-1.5 rounded-lg bg-[#F4F6F9] text-[#475569] hover:text-[#162436] transition-colors"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -210,7 +210,7 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
                           ) : (
                             <button
                               onClick={() => setDeleteConfirmId(dept.id)}
-                              className="p-1.5 rounded-lg bg-[#F4F5F2] hover:bg-red-500/20 text-[#5A634A] hover:text-red-600 transition-colors"
+                              className="p-1.5 rounded-lg bg-[#F4F6F9] hover:bg-red-500/20 text-[#475569] hover:text-red-600 transition-colors"
                               title="Delete"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -224,8 +224,8 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-[#5A634A] text-xs">
-                    <Building2 className="w-8 h-8 mx-auto mb-2 text-[#5A634A]" />
+                  <td colSpan={5} className="py-12 text-center text-[#475569] text-xs">
+                    <Building2 className="w-8 h-8 mx-auto mb-2 text-[#475569]" />
                     No departments found
                   </td>
                 </tr>
@@ -238,56 +238,56 @@ export const DepartmentsScreen: React.FC<DepartmentsScreenProps> = ({
       {/* Add Department Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-[#151921] border border-[#3D4F24]/20 rounded-2xl p-6 text-[#1F2912] shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3D4F24]/15 mb-4">
-              <h3 className="text-base font-bold text-[#1F2912]">Add Department</h3>
-              <button onClick={() => setIsAddModalOpen(false)} className="text-[#5A634A] hover:text-[#1F2912]">
+          <div className="w-full max-w-md bg-[#151921] border border-[#162436]/20 rounded-2xl p-6 text-[#162436] shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#162436]/15 mb-4">
+              <h3 className="text-base font-bold text-[#162436]">Add Department</h3>
+              <button onClick={() => setIsAddModalOpen(false)} className="text-[#475569] hover:text-[#162436]">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Department Name</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Department Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Housekeeping"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Code</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Code</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. HSK"
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] font-mono"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436] font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Description</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Description</label>
                 <textarea
                   placeholder="Optional description..."
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none h-20"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436] resize-none h-20"
                 />
               </div>
-              <div className="pt-2 flex justify-end gap-2 border-t border-[#3D4F24]/15">
+              <div className="pt-2 flex justify-end gap-2 border-t border-[#162436]/15">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-3 py-1.5 text-xs text-[#5A634A] hover:text-[#1F2912]"
+                  className="px-3 py-1.5 text-xs text-[#475569] hover:text-[#162436]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#E59A1C] text-[#1F2912] font-bold text-xs rounded-xl shadow-md"
+                  className="px-4 py-2 bg-[#C26D1F] text-white font-bold text-xs rounded-xl shadow-md"
                 >
                   Create Department
                 </button>

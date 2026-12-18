@@ -159,7 +159,7 @@ export function FaydaVerifyButton({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#3D4F24]/10 border border-[#3D4F24]/25 text-[#3D4F24] text-[10px] font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#162436]/10 border border-[#162436]/25 text-[#162436] text-[10px] font-semibold uppercase tracking-wider">
               <ShieldCheck className="w-3 h-3" />
               VeriFayda 2.0 Digital ID
             </span>

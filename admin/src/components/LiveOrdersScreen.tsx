@@ -118,7 +118,7 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
 
   const getUrgencyCardStyle = (urgency: 'normal' | 'warning' | 'overdue', defaultBorder: string) => {
     if (urgency === 'overdue') return 'border-red-500/60 bg-red-500/5 shadow-red-500/10';
-    if (urgency === 'warning') return 'border-[#E59A1C]/35 bg-amber-500/5 shadow-amber-500/10';
+    if (urgency === 'warning') return 'border-[#C26D1F]/35 bg-amber-500/5 shadow-amber-500/10';
     return defaultBorder;
   };
 
@@ -128,28 +128,28 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
         isLocked
           ? 'fixed inset-0 z-50 w-screen h-screen'
           : 'flex-1 h-full'
-      } flex flex-col overflow-hidden bg-[#F4F5F2] text-[#1F2912] p-4 sm:p-6`}
+      } flex flex-col overflow-hidden bg-[#F4F6F9] text-[#162436] p-4 sm:p-6`}
     >
       {/* Unified Kitchen Display & Live Orders Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#3D4F24]/15">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#162436]/15">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#3D4F24]/15 text-xs">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#162436]/15 text-xs">
             <span className={`w-2.5 h-2.5 rounded-full ${isPaused ? 'bg-amber-400' : 'bg-emerald-500'}`} />
-            <span className="font-semibold text-[#1F2912]">
+            <span className="font-semibold text-[#162436]">
               {isPaused ? 'Orders Paused' : 'Kitchen Online'}
             </span>
           </div>
 
           {isLocked && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E59A1C]/15 border border-[#E59A1C]/35 text-[#C27B0E] text-xs font-bold">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C26D1F]/15 border border-[#C26D1F]/35 text-[#C26D1F] text-xs font-bold">
               <Lock className="w-3.5 h-3.5" />
               <span>PIN LOCKED DISPLAY</span>
             </div>
           )}
 
-          <div className="hidden sm:flex items-center gap-3 text-xs px-3 py-1.5 rounded-xl bg-white border border-[#3D4F24]/15">
-            <span className="text-[#5A634A]">
-              Active: <span className="font-bold text-[#1F2912] font-mono">{stats.total}</span>
+          <div className="hidden sm:flex items-center gap-3 text-xs px-3 py-1.5 rounded-xl bg-white border border-[#162436]/15">
+            <span className="text-[#475569]">
+              Active: <span className="font-bold text-[#162436] font-mono">{stats.total}</span>
             </span>
             {stats.overdue > 0 && (
               <span className="text-red-600 flex items-center gap-1">
@@ -157,8 +157,8 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                 Overdue: <span className="font-bold font-mono">{stats.overdue}</span>
               </span>
             )}
-            <span className="text-[#5A634A]">
-              Avg Wait: <span className="font-bold text-[#C27B0E] font-mono">{stats.avgTime}m</span>
+            <span className="text-[#475569]">
+              Avg Wait: <span className="font-bold text-[#C26D1F] font-mono">{stats.avgTime}m</span>
             </span>
           </div>
         </div>
@@ -166,13 +166,13 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
         {/* Search, Refresh, Pause, Fullscreen & Lock Controls */}
         <div className="flex items-center flex-wrap gap-2.5">
           <div className="relative flex items-center">
-            <Search className="w-3.5 h-3.5 text-[#5A634A] absolute left-3 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#475569] absolute left-3 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ticket, spot, dish..."
-              className="pl-8 pr-3 py-1.5 w-44 sm:w-52 rounded-xl bg-white border border-[#3D4F24]/15 text-xs text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+              className="pl-8 pr-3 py-1.5 w-44 sm:w-52 rounded-xl bg-white border border-[#162436]/15 text-xs text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
             />
           </div>
 
@@ -180,10 +180,10 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
             <button
               type="button"
               onClick={handleRefresh}
-              className="p-2 rounded-xl bg-white border border-[#3D4F24]/15 hover:bg-[#F4F5F2] text-[#5A634A] hover:text-[#1F2912] transition-colors"
+              className="p-2 rounded-xl bg-white border border-[#162436]/15 hover:bg-[#F4F6F9] text-[#475569] hover:text-[#162436] transition-colors"
               title="Refresh live tickets"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#C27B0E]' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#C26D1F]' : ''}`} />
             </button>
           )}
 
@@ -192,8 +192,8 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
             onClick={onTogglePause}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
               isPaused
-                ? 'bg-[#E59A1C]/15 text-[#C27B0E] border-[#E59A1C]/35 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24]'
-                : 'bg-white text-[#3D4F24] border-[#3D4F24]/15 hover:bg-[#F4F5F2]'
+                ? 'bg-[#C26D1F]/15 text-[#C26D1F] border-[#C26D1F]/35 hover:bg-[#162436] hover:text-white hover:border-[#162436]'
+                : 'bg-white text-[#162436] border-[#162436]/15 hover:bg-[#F4F6F9]'
             }`}
           >
             {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
@@ -207,25 +207,25 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
       {/* 3-Column Kanban Board */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5 mt-5 overflow-hidden min-h-0">
         {/* COLUMN 1: INCOMING / NEW ORDERS */}
-        <div className="flex flex-col rounded-2xl bg-white/90 border border-[#3D4F24]/15 overflow-hidden shadow-lg">
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#3D4F24]/15 bg-amber-500/5">
+        <div className="flex flex-col rounded-2xl bg-white/90 border border-[#162436]/15 overflow-hidden shadow-lg">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#162436]/15 bg-amber-500/5">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#C27B0E]">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#C26D1F]">
                 Incoming Orders
               </h2>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#E59A1C]/15 text-[#C27B0E] text-xs font-bold border border-[#E59A1C]/35 font-mono">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#C26D1F]/15 text-[#C26D1F] text-xs font-bold border border-[#C26D1F]/35 font-mono">
               {newOrders.length}
             </span>
           </div>
 
           <div className="flex-1 overflow-y-auto p-3 space-y-3">
             {newOrders.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#5A634A]">
-                <ChefHat className="w-10 h-10 mb-2 stroke-[1.5] text-[#5A634A]" />
-                <p className="text-xs font-medium text-[#5A634A]">No new tickets</p>
-                <p className="text-[11px] text-[#5A634A]">Confirmed paid guest orders appear here in real time</p>
+              <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#475569]">
+                <ChefHat className="w-10 h-10 mb-2 stroke-[1.5] text-[#475569]" />
+                <p className="text-xs font-medium text-[#475569]">No new tickets</p>
+                <p className="text-[11px] text-[#475569]">Confirmed paid guest orders appear here in real time</p>
               </div>
             ) : (
               newOrders.map((order) => {
@@ -237,22 +237,22 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                     onClick={() => setSelectedOrder(selectedOrder === order.id ? null : order.id)}
                     className={`rounded-xl border p-4 shadow-sm transition-colors flex flex-col justify-between cursor-pointer ${getUrgencyCardStyle(
                       elapsed.urgency,
-                      'bg-white border-[#3D4F24]/15 hover:border-[#3D4F24]/40'
-                    )} ${selectedOrder === order.id ? 'ring-2 ring-[#3D4F24]/30' : ''}`}
+                      'bg-white border-[#162436]/15 hover:border-[#162436]/40'
+                    )} ${selectedOrder === order.id ? 'ring-2 ring-[#162436]/30' : ''}`}
                   >
                     <div>
-                      <div className="flex items-center justify-between pb-2.5 border-b border-[#3D4F24]/15">
+                      <div className="flex items-center justify-between pb-2.5 border-b border-[#162436]/15">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-sm text-[#1F2912] font-mono">
+                          <span className="font-bold text-sm text-[#162436] font-mono">
                             #{order.orderNumber}
                           </span>
                           {order.isVip ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E59A1C]/15 border border-[#E59A1C]/35 text-[#C27B0E] text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#C26D1F]/15 border border-[#C26D1F]/35 text-[#C26D1F] text-[10px] font-bold">
                               <Crown className="w-2.5 h-2.5" />
                               {formatSpotLabel(order.tableNumber)} (VIP)
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-[#F4F5F2] text-[#3D4F24] text-[11px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-md bg-[#F4F6F9] text-[#162436] text-[11px] font-semibold">
                               {formatSpotLabel(order.tableNumber)}
                             </span>
                           )}
@@ -263,8 +263,8 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                             elapsed.urgency === 'overdue'
                               ? 'text-red-600'
                               : elapsed.urgency === 'warning'
-                                ? 'text-[#C27B0E]'
-                                : 'text-[#5A634A]'
+                                ? 'text-[#C26D1F]'
+                                : 'text-[#475569]'
                           }`}
                         >
                           <Timer className="w-3 h-3" />
@@ -277,8 +277,8 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                         {order.items.map((item) => (
                           <div key={item.id} className="text-xs">
                             <div className="flex items-start justify-between">
-                              <span className="font-medium text-[#1F2912]">
-                                <span className="text-[#C27B0E] font-bold mr-1.5">{item.qty}x</span>
+                              <span className="font-medium text-[#162436]">
+                                <span className="text-[#C26D1F] font-bold mr-1.5">{item.qty}x</span>
                                 {item.name}
                               </span>
                             </div>
@@ -299,7 +299,7 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                         e.stopPropagation();
                         onUpdateOrderStatus(order.id, 'preparing');
                       }}
-                      className="w-full mt-2 py-2.5 px-3 bg-[#3D4F24] hover:bg-[#5D7430] text-white font-bold text-xs rounded-xl flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                      className="w-full mt-2 py-2.5 px-3 bg-[#162436] hover:bg-[#274060] text-white font-bold text-xs rounded-xl flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                     >
                       <span>Accept &amp; Start</span>
                     </button>
@@ -326,10 +326,10 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
 
           <div className="flex-1 overflow-y-auto p-3 space-y-3">
             {preparingOrders.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#5A634A]">
-                <Flame className="w-10 h-10 mb-2 stroke-[1.5] text-[#5A634A]" />
-                <p className="text-xs font-medium text-[#5A634A]">All stations clear</p>
-                <p className="text-[11px] text-[#5A634A]">Accepted orders will appear here</p>
+              <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#475569]">
+                <Flame className="w-10 h-10 mb-2 stroke-[1.5] text-[#475569]" />
+                <p className="text-xs font-medium text-[#475569]">All stations clear</p>
+                <p className="text-[11px] text-[#475569]">Accepted orders will appear here</p>
               </div>
             ) : (
               preparingOrders.map((order) => {
@@ -344,9 +344,9 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                     )}`}
                   >
                     <div>
-                      <div className="flex items-center justify-between pb-2.5 border-b border-[#3D4F24]/15">
+                      <div className="flex items-center justify-between pb-2.5 border-b border-[#162436]/15">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-[#1F2912] font-mono">
+                          <span className="font-bold text-sm text-[#162436] font-mono">
                             #{order.orderNumber}
                           </span>
                           <span className="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/30 text-blue-700 text-[11px] font-semibold">
@@ -359,7 +359,7 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                             elapsed.urgency === 'overdue'
                               ? 'text-red-600'
                               : elapsed.urgency === 'warning'
-                                ? 'text-[#C27B0E]'
+                                ? 'text-[#C26D1F]'
                                 : 'text-blue-700'
                           }`}
                         >
@@ -377,21 +377,21 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                             onClick={() => onToggleItemPrep(order.id, item.id)}
                             className="flex items-start gap-2 text-xs cursor-pointer group select-none"
                           >
-                            <div className="mt-0.5 text-[#5A634A] group-hover:text-[#C27B0E] transition-colors">
+                            <div className="mt-0.5 text-[#475569] group-hover:text-[#C26D1F] transition-colors">
                               {item.prepChecked ? (
-                                <CheckSquare className="w-4 h-4 text-[#5D7430]" />
+                                <CheckSquare className="w-4 h-4 text-[#274060]" />
                               ) : (
-                                <Square className="w-4 h-4 text-[#5A634A]" />
+                                <Square className="w-4 h-4 text-[#475569]" />
                               )}
                             </div>
 
                             <div className="flex-1">
                               <span
                                 className={`font-medium ${
-                                  item.prepChecked ? 'line-through text-[#5A634A]' : 'text-[#1F2912]'
+                                  item.prepChecked ? 'line-through text-[#475569]' : 'text-[#162436]'
                                 }`}
                               >
-                                <span className="text-[#C27B0E] font-bold mr-1.5">{item.qty}x</span>
+                                <span className="text-[#C26D1F] font-bold mr-1.5">{item.qty}x</span>
                                 {item.name}
                               </span>
 
@@ -426,7 +426,7 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
         <div className="flex flex-col rounded-2xl bg-white/90 border border-emerald-500/20 overflow-hidden shadow-lg">
           <div className="flex items-center justify-between px-4 py-3.5 border-b border-emerald-500/20 bg-emerald-500/5">
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-[#5D7430]" />
+              <CheckCircle className="w-4 h-4 text-[#274060]" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                 Ready for Service
               </h2>
@@ -438,10 +438,10 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
 
           <div className="flex-1 overflow-y-auto p-3 space-y-3">
             {readyOrders.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#5A634A]">
-                <CheckCircle className="w-10 h-10 mb-2 stroke-[1.5] text-[#5A634A]" />
-                <p className="text-xs font-medium text-[#5A634A]">No ready dishes</p>
-                <p className="text-[11px] text-[#5A634A]">Dishes waiting for runners appear here</p>
+              <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#475569]">
+                <CheckCircle className="w-10 h-10 mb-2 stroke-[1.5] text-[#475569]" />
+                <p className="text-xs font-medium text-[#475569]">No ready dishes</p>
+                <p className="text-[11px] text-[#475569]">Dishes waiting for runners appear here</p>
               </div>
             ) : (
               readyOrders.map((order) => (
@@ -453,9 +453,9 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                   <span className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full filter blur-xl pointer-events-none" />
 
                   <div>
-                    <div className="flex items-center justify-between pb-2.5 border-b border-[#3D4F24]/15">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-[#162436]/15">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#1F2912] font-mono">
+                        <span className="font-bold text-sm text-[#162436] font-mono">
                           #{order.orderNumber}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 text-[11px] font-semibold">
@@ -463,7 +463,7 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-[#5D7430] text-[10px] font-bold">
+                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-[#274060] text-[10px] font-bold">
                         <UserCheck className="w-2.5 h-2.5" />
                         <span>Runner Alerted</span>
                       </div>
@@ -472,11 +472,11 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                     <div className="py-3 space-y-1.5">
                       {order.items.map((item) => (
                         <div key={item.id} className="text-xs flex items-center justify-between">
-                          <span className="text-[#1F2912] font-medium">
-                            <span className="text-[#5D7430] font-bold mr-1.5">{item.qty}x</span>
+                          <span className="text-[#162436] font-medium">
+                            <span className="text-[#274060] font-bold mr-1.5">{item.qty}x</span>
                             {item.name}
                           </span>
-                          <CheckCircle className="w-3.5 h-3.5 text-[#5D7430] flex-shrink-0" />
+                          <CheckCircle className="w-3.5 h-3.5 text-[#274060] flex-shrink-0" />
                         </div>
                       ))}
                     </div>
@@ -485,7 +485,7 @@ export const LiveOrdersScreen: React.FC<LiveOrdersScreenProps> = ({
                   <button
                     id={`btn-complete-${order.id}`}
                     onClick={() => onUpdateOrderStatus(order.id, 'completed')}
-                    className="w-full mt-2 py-2.5 px-3 bg-[#3D4F24] hover:bg-[#5D7430] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-[#3D4F24] hover:border-[#5D7430] transition-all transform active:scale-95 cursor-pointer"
+                    className="w-full mt-2 py-2.5 px-3 bg-[#162436] hover:bg-[#274060] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-[#162436] hover:border-[#274060] transition-all transform active:scale-95 cursor-pointer"
                   >
                     <span>Confirm Delivered</span>
                   </button>

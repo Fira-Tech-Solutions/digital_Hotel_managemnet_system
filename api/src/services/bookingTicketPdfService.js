@@ -45,27 +45,27 @@ async function generateBookingTicketPdf({ booking, verificationUrl }) {
       'Guest';
 
     // Header Banner (Melka Adama Deep Botanical Charcoal & Sunrise Gold)
-    doc.rect(0, 0, doc.page.width, 114).fill('#1F2912');
-    doc.rect(0, 111, doc.page.width, 3).fill('#E59A1C');
+    doc.rect(0, 0, doc.page.width, 114).fill('#162436');
+    doc.rect(0, 111, doc.page.width, 3).fill('#C26D1F');
 
     // Melka Adama emblem badge in PDF banner (fallback to compact vector crest if missing)
     if (fs.existsSync(LOGO_PATH)) {
-      doc.roundedRect(44, 28, 48, 48, 8).fillAndStroke('#FFFFFF', '#E59A1C');
+      doc.roundedRect(44, 28, 48, 48, 8).fillAndStroke('#FFFFFF', '#C26D1F');
       doc.image(LOGO_PATH, 47, 31, { fit: [42, 42], align: 'center', valign: 'center' });
     } else {
-      doc.circle(68, 54, 20).fill('#3D4F24').strokeColor('#E59A1C').lineWidth(1.5).stroke();
-      doc.circle(68, 49, 6.5).fill('#E59A1C');
-      doc.polygon([54, 62], [62, 50], [68, 57], [75, 48], [82, 62]).fill('#5D7430');
+      doc.circle(68, 54, 20).fill('#162436').strokeColor('#C26D1F').lineWidth(1.5).stroke();
+      doc.circle(68, 49, 6.5).fill('#C26D1F');
+      doc.polygon([54, 62], [62, 50], [68, 57], [75, 48], [82, 62]).fill('#274060');
     }
 
-    doc.fillColor('#E59A1C').font('Helvetica-Bold').fontSize(19).text(hotelName.toUpperCase(), 100, 26);
+    doc.fillColor('#C26D1F').font('Helvetica-Bold').fontSize(19).text(hotelName.toUpperCase(), 100, 26);
     doc
-      .fillColor('#F6CE55')
+      .fillColor('#E89B4B')
       .font('Helvetica-Bold')
       .fontSize(8.5)
       .text('AWARD-WINNING 3-STAR HOSPITALITY  •  GATEWAY OF ADAMA', 100, 48);
     doc
-      .fillColor('#FAF9F5')
+      .fillColor('#F4F6F9')
       .font('Helvetica')
       .fontSize(8.5)
       .text(

@@ -37,7 +37,7 @@ const HERO_SLIDES: HeroSlide[] = [
     caption:
       '56 rooms and suites with mountain views, Health Club steam and sauna, and authentic Ethiopian dining.',
     backdropBlurClass: 'backdrop-blur-[3.5px]',
-    bgTintClass: 'bg-[#1F2912]/35',
+    bgTintClass: 'bg-[#162436]/35',
     wrapperClass: 'max-w-7xl mx-auto px-6 sm:px-10 md:px-16',
     slotAlignClass: 'items-center justify-center pt-16 pb-12',
     boxSurfaceClass: 'max-w-2xl text-center mx-auto',
@@ -51,7 +51,7 @@ const HERO_SLIDES: HeroSlide[] = [
     caption:
       'Directly opposite Aba Gadaa Conference Center with versatile banquet halls, meeting rooms, and catering.',
     backdropBlurClass: 'backdrop-blur-[3.5px]',
-    bgTintClass: 'bg-[#1F2912]/40',
+    bgTintClass: 'bg-[#162436]/40',
     wrapperClass: 'max-w-7xl mx-auto px-6 sm:px-10 md:px-16',
     slotAlignClass: 'items-center justify-center pt-16 pb-12',
     boxSurfaceClass: 'max-w-2xl text-center mx-auto',
@@ -213,7 +213,7 @@ export function HeroCarousel() {
       ref={runwayRef}
       aria-label="Melka Adama Hotel showcase"
       style={{ height: `${HERO_SLIDES.length * 100}vh` }}
-      className="relative w-full bg-[#1F2912] select-none touch-pan-y"
+      className="relative w-full bg-[#162436] select-none touch-pan-y"
     >
       {/* Sticky full-viewport frame: each scroll swaps cleanly and completely to the next slide under the transparent navbar */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
@@ -249,7 +249,7 @@ export function HeroCarousel() {
 
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#1F2912]/55 via-[#1F2912]/20 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#162436]/55 via-[#162436]/20 to-transparent"
                 />
 
                 {/* Foreground text layer — unified Lora serif typography */}
@@ -264,25 +264,25 @@ export function HeroCarousel() {
                   }}
                 >
                   <div className={`space-y-4 select-text ${slide.boxSurfaceClass}`}>
-                    <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_18px_rgba(10,16,5,0.85)]">
+                    <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_18px_rgba(11, 19, 30,0.85)]">
                       {slide.headline}
                     </h1>
 
-                    <p className="font-sans text-sm sm:text-base text-white/95 leading-relaxed [text-shadow:0_2px_12px_rgba(10,16,5,0.85)]">
+                    <p className="font-sans text-sm sm:text-base text-white/95 leading-relaxed [text-shadow:0_2px_12px_rgba(11, 19, 30,0.85)]">
                       {slide.caption}
                     </p>
 
                     <div className={`flex flex-wrap items-center gap-3 pt-1 ${slide.ctaAlignClass}`}>
                       <Link
                         to="/booking"
-                        className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#E59A1C] text-[#1F2912] hover:bg-[#3D4F24] hover:text-white text-xs font-semibold tracking-[0.08em] uppercase shadow-lg transition-colors duration-200"
+                        className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#C26D1F] text-white hover:bg-[#162436] hover:text-white text-xs font-semibold tracking-[0.08em] uppercase shadow-lg transition-colors duration-200"
                       >
                         Book Your Stay
                       </Link>
 
                       <Link
                         to="/rooms"
-                        className="inline-flex items-center justify-center px-6 py-3 rounded-xl border border-white/70 bg-[#1F2912]/35 backdrop-blur-xs text-white hover:bg-white hover:text-[#1F2912] text-xs font-semibold tracking-[0.08em] uppercase transition-colors duration-200"
+                        className="inline-flex items-center justify-center px-6 py-3 rounded-xl border border-white/70 bg-[#162436]/35 backdrop-blur-xs text-white hover:bg-white hover:text-[#162436] text-xs font-semibold tracking-[0.08em] uppercase transition-colors duration-200"
                       >
                         Explore Rooms
                       </Link>

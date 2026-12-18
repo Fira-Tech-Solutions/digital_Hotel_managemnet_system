@@ -917,8 +917,8 @@ export default function App() {
   );
 
   return (
-    <div className="h-[100dvh] w-full bg-white text-[#1F2912] flex justify-center overflow-hidden overscroll-none selection:bg-[#3D4F24]/15 selection:text-[#1F2912]">
-      <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-white relative flex flex-col overflow-hidden border-x border-[#E2E5DE] md:border-x-0">
+    <div className="h-[100dvh] w-full bg-white text-[#162436] flex justify-center overflow-hidden overscroll-none selection:bg-[#162436]/15 selection:text-[#162436]">
+      <div className="w-full max-w-md md:max-w-none h-[100dvh] bg-white relative flex flex-col overflow-hidden border-x border-[#DCE2EA] md:border-x-0">
         <Header
           currentTab={paymentCallbackTxRef ? 'orders' : currentTab}
           onSelectTab={(tab) => {
@@ -949,10 +949,10 @@ export default function App() {
               transition={{ type: 'spring', stiffness: 380, damping: 26 }}
               className="fixed top-20 left-0 right-0 z-40 max-w-md mx-auto md:left-auto md:right-6 md:top-24 md:mx-0 md:w-96 px-4 pointer-events-none"
             >
-              <div className="pointer-events-auto p-3 rounded-2xl bg-[#1F2912]/95 backdrop-blur-md border border-[#E59A1C]/60 shadow-2xl flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#3D4F24] border border-[#E59A1C]/50 flex items-center justify-center text-[#F6CE55] shrink-0 relative">
+              <div className="pointer-events-auto p-3 rounded-2xl bg-[#162436]/95 backdrop-blur-md border border-[#C26D1F]/60 shadow-2xl flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#162436] border border-[#C26D1F]/50 flex items-center justify-center text-[#E89B4B] shrink-0 relative">
                   <ShoppingBag className="w-4 h-4" />
-                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#E59A1C] text-[#1F2912] flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#C26D1F] text-white flex items-center justify-center">
                     <Clock className="w-2.5 h-2.5 stroke-[2.5]" />
                   </span>
                 </div>
@@ -963,7 +963,7 @@ export default function App() {
                       ? `Added to your order (${addedToast.quantity} item${addedToast.quantity > 1 ? 's' : ''})`
                       : `${addedToast.quantity}x ${addedToast.dishName} added to Cart`}
                   </p>
-                  <p className="text-[11px] text-[#F6CE55] mt-0.5 leading-tight">
+                  <p className="text-[11px] text-[#E89B4B] mt-0.5 leading-tight">
                     Not sent yet — open Cart to submit order
                   </p>
                 </div>
@@ -973,7 +973,7 @@ export default function App() {
                     setAddedToast(null);
                     setCurrentTab('cart');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-[#E59A1C] hover:bg-white text-[#1F2912] text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors shadow-sm cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#C26D1F] hover:bg-white hover:text-[#162436] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors shadow-sm cursor-pointer"
                 >
                   <span>Cart</span>
                 </button>

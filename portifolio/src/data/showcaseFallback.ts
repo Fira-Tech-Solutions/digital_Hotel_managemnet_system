@@ -47,8 +47,8 @@ export const FALLBACK_PUBLIC_HOTEL: PublicHotel = {
     'Free cancellation up to 48 hours before check-in (14:00). Minimum check-in age 18.',
   theme: {
     templateId: 'melka-adama',
-    primaryColor: '#3D4F24',
-    secondaryColor: '#5D7430',
+    primaryColor: '#162436',
+    secondaryColor: '#274060',
     backgroundColor: '#FFFFFF',
     fontFamily: 'Lora',
   },

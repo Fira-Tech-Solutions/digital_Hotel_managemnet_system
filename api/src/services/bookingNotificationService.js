@@ -135,14 +135,14 @@ async function dispatchPostPaymentDelivery(bookingId) {
     const transporter = getMailTransport();
     const html = `
       <div style="font-family: Arial, sans-serif; color: #111827; max-width: 600px; margin: 0 auto;">
-        <div style="background: #1F2912; border-bottom: 3px solid #E59A1C; color: #F6CE55; padding: 20px;">
-          <h2 style="margin:0; color:#E59A1C;">${hotelName}</h2>
-          <p style="margin:4px 0 0; color:#FAF9F5; font-size:13px;">Booking Confirmed • Ref ${booking.confirmationCode}</p>
+        <div style="background: #162436; border-bottom: 3px solid #C26D1F; color: #E89B4B; padding: 20px;">
+          <h2 style="margin:0; color:#C26D1F;">${hotelName}</h2>
+          <p style="margin:4px 0 0; color:#F4F6F9; font-size:13px;">Booking Confirmed • Ref ${booking.confirmationCode}</p>
         </div>
-        <div style="padding: 20px; border: 1px solid #e5e7eb; background: #FAF9F5;">
+        <div style="padding: 20px; border: 1px solid #e5e7eb; background: #F4F6F9;">
           <p>Dear ${booking.guest.fullName || booking.guest.firstName},</p>
           <p>Your reservation is confirmed! You can access your digital e-ticket, QR code, and pre-check-in KYC without creating an account using your private magic link:</p>
-          <p><a href="${manageUrl}" style="display:inline-block;padding:12px 20px;background:#3D4F24;color:#FAF9F5;border:1px solid #E59A1C;border-radius:8px;text-decoration:none;font-weight:bold;">View Booking &amp; Download Ticket</a></p>
+          <p><a href="${manageUrl}" style="display:inline-block;padding:12px 20px;background:#162436;color:#F4F6F9;border:1px solid #C26D1F;border-radius:8px;text-decoration:none;font-weight:bold;">View Booking &amp; Download Ticket</a></p>
           <table style="width:100%; border-collapse:collapse; margin-top:16px; font-size:13px;">
             <tr><td style="padding:6px 0;color:#6b7280;">Accommodation</td><td style="text-align:right;font-weight:bold;">${roomSummaryLabel}</td></tr>
             <tr><td style="padding:6px 0;color:#6b7280;">Dates</td><td style="text-align:right;">${checkInStr} to ${checkOutStr}</td></tr>

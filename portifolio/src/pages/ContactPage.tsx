@@ -58,7 +58,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-[#F4F5F2] text-[#1F2912]">
+    <div className="bg-[#F4F6F9] text-[#162436]">
       <PageHero
         eyebrow="24-Hour Front Desk"
         title="Contact Melka Adama Hotel"
@@ -72,51 +72,51 @@ export default function ContactPage() {
           <div>
             <SectionHeader eyebrow="Reach Us" title="Location & Direct Channels" align="left" />
             <div className="space-y-5 mb-8">
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <MapPin className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#162436]/15 flex items-start gap-4">
+                <MapPin className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Address</p>
-                  <p className="text-[#5A634A] text-sm">{address}</p>
+                  <p className="text-[#162436] text-sm font-semibold mb-1">Address</p>
+                  <p className="text-[#475569] text-sm">{address}</p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <Phone className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#162436]/15 flex items-start gap-4">
+                <Phone className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Phone</p>
-                  <p className="text-[#5A634A] text-sm">{phoneDisplay}</p>
+                  <p className="text-[#162436] text-sm font-semibold mb-1">Phone</p>
+                  <p className="text-[#475569] text-sm">{phoneDisplay}</p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <Mail className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#162436]/15 flex items-start gap-4">
+                <Mail className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Email</p>
+                  <p className="text-[#162436] text-sm font-semibold mb-1">Email</p>
                   <a
                     href={`mailto:${emailDisplay}`}
-                    className="text-[#3D4F24] text-sm font-medium hover:text-[#5D7430] transition-colors"
+                    className="text-[#162436] text-sm font-medium hover:text-[#274060] transition-colors"
                   >
                     {emailDisplay}
                   </a>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <Clock className="w-5 h-5 text-[#E59A1C] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#162436]/15 flex items-start gap-4">
+                <Clock className="w-5 h-5 text-[#C26D1F] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Check-in, Check-out &amp; Dining</p>
-                  <p className="text-[#5A634A] text-sm">
+                  <p className="text-[#162436] text-sm font-semibold mb-1">Check-in, Check-out &amp; Dining</p>
+                  <p className="text-[#475569] text-sm">
                     24-Hour Front Desk | Check-in: 14:00 | Check-out: 11:00
                     {todaySchedule ? ` | Dining: ${todaySchedule.openTime} - ${todaySchedule.closeTime}` : ''}
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#3D4F24]/15 flex items-start gap-4">
-                <ShieldCheck className="w-5 h-5 text-[#5D7430] mt-0.5 shrink-0" />
+              <div className="p-4 rounded-2xl bg-white border border-[#162436]/15 flex items-start gap-4">
+                <ShieldCheck className="w-5 h-5 text-[#274060] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-[#1F2912] text-sm font-semibold mb-1">Policies &amp; Social Channels</p>
-                  <p className="text-[#5A634A] text-xs leading-relaxed">
+                  <p className="text-[#162436] text-sm font-semibold mb-1">Policies &amp; Social Channels</p>
+                  <p className="text-[#475569] text-xs leading-relaxed">
                     Minimum check-in age: 18 | Facebook {staticHotel.facebook} | Instagram{' '}
                     {staticHotel.instagram} | TikTok {staticHotel.tiktok}
                   </p>
@@ -125,17 +125,17 @@ export default function ContactPage() {
             </div>
 
             {operatingHours.length > 0 && (
-              <div className="rounded-2xl bg-white border border-[#3D4F24]/15 p-6 space-y-2.5">
-                <p className="text-[11px] text-[#E59A1C] font-semibold uppercase tracking-[0.2em] mb-3">
+              <div className="rounded-2xl bg-white border border-[#162436]/15 p-6 space-y-2.5">
+                <p className="text-[11px] text-[#C26D1F] font-semibold uppercase tracking-[0.2em] mb-3">
                   Weekly Kitchen &amp; Dining Schedule
                 </p>
                 {operatingHours.map((h) => (
                   <div
                     key={h.day}
-                    className="flex justify-between text-xs border-b border-[#3D4F24]/10 pb-2 last:border-0 last:pb-0"
+                    className="flex justify-between text-xs border-b border-[#162436]/10 pb-2 last:border-0 last:pb-0"
                   >
-                    <span className="text-[#1F2912] font-medium">{h.day}</span>
-                    <span className="text-[#5A634A] font-mono">
+                    <span className="text-[#162436] font-medium">{h.day}</span>
+                    <span className="text-[#475569] font-mono">
                       {h.isOpen ? `${h.openTime} – ${h.closeTime}` : 'Closed'}
                     </span>
                   </div>
@@ -145,7 +145,7 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="rounded-2xl bg-white border border-[#3D4F24]/15 shadow-sm p-6 sm:p-10 h-fit">
+          <div className="rounded-2xl bg-white border border-[#162436]/15 shadow-sm p-6 sm:p-10 h-fit">
             <SectionHeader eyebrow="Message Desk" title="Send Us a Message" align="left" />
 
             {submittedMsg && (
@@ -169,7 +169,7 @@ export default function ContactPage() {
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
                 />
                 <input
                   type="text"
@@ -177,7 +177,7 @@ export default function ContactPage() {
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <input
@@ -186,19 +186,19 @@ export default function ContactPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
               />
               <input
                 type="tel"
                 placeholder="Phone Number (+251...)"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
               />
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
               >
                 <option value="Reservation Inquiry">Room Reservation Inquiry</option>
                 <option value="Conference & Wedding Hall">Conference, Meeting or Wedding Hall</option>
@@ -213,7 +213,7 @@ export default function ContactPage() {
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 px-4 py-3 text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24] resize-none"
+                className="w-full rounded-xl bg-[#F4F6F9] border border-[#162436]/20 px-4 py-3 text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436] resize-none"
               />
               <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
                 {submitting ? (

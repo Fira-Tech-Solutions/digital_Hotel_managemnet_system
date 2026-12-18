@@ -34,7 +34,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#FFFFFF] text-[#1F2912]">
+    <div className="flex min-h-screen bg-[#FFFFFF] text-[#162436]">
       {/* Left Side: Pure Twilight Hotel Photography */}
       <div className="hidden lg:block lg:w-[60%] relative overflow-hidden">
         <img
@@ -61,23 +61,23 @@ export const LoginPage: React.FC = () => {
             <img
               src="/logo.png"
               alt={hotelName}
-              className="w-14 h-14 rounded-xl bg-white p-1 object-contain border border-[#3D4F24]/15"
+              className="w-14 h-14 rounded-xl bg-white p-1 object-contain border border-[#162436]/15"
             />
             <div>
-              <span className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#1F2912] block leading-tight tracking-tight">
+              <span className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#162436] block leading-tight tracking-tight">
                 {hotelName}
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5A634A]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#475569]">
                 Staff &amp; Operations Portal
               </span>
             </div>
           </div>
 
           <div className="mb-8">
-            <h1 className="font-serif-luxury text-3xl font-semibold text-[#1F2912] leading-tight">
+            <h1 className="font-serif-luxury text-3xl font-semibold text-[#162436] leading-tight">
               Welcome Back
             </h1>
-            <p className="text-sm text-[#5A634A] mt-1.5">
+            <p className="text-sm text-[#475569] mt-1.5">
               Sign in with your staff email and password to manage hotel operations.
             </p>
           </div>
@@ -90,7 +90,7 @@ export const LoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block mb-2 text-xs uppercase tracking-[0.1em] font-bold text-[#3D4F24]">
+              <label className="block mb-2 text-xs uppercase tracking-[0.1em] font-bold text-[#162436]">
                 Email Address
               </label>
               <input
@@ -99,13 +99,13 @@ export const LoginPage: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoFocus
-                className="w-full px-4 py-3.5 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 text-base text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#3D4F24] transition-colors"
+                className="w-full px-4 py-3.5 rounded-xl bg-[#F4F6F9] border border-[#162436]/20 text-base text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#162436] transition-colors"
                 placeholder="admin@adama-hotel.com"
               />
             </div>
 
             <div>
-              <label className="block mb-2 text-xs uppercase tracking-[0.1em] font-bold text-[#3D4F24]">
+              <label className="block mb-2 text-xs uppercase tracking-[0.1em] font-bold text-[#162436]">
                 Password
               </label>
               <div className="relative">
@@ -114,13 +114,13 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3.5 pr-12 rounded-xl bg-[#F4F5F2] border border-[#3D4F24]/20 text-base text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#3D4F24] transition-colors"
+                  className="w-full px-4 py-3.5 pr-12 rounded-xl bg-[#F4F6F9] border border-[#162436]/20 text-base text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#162436] transition-colors"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5A634A] hover:text-[#1F2912] cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#162436] cursor-pointer"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -132,16 +132,16 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-4 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-60 text-[#FFFFFF] text-xs font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                className="w-full py-4 rounded-xl bg-[#162436] hover:bg-[#274060] disabled:opacity-60 text-[#FFFFFF] text-xs font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer"
               >
                 {isLoading ? 'Authenticating...' : 'Sign In to Operations'}
               </button>
             </div>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-[#E2E5DE] text-center">
-            <p className="flex items-center justify-center gap-2 text-sm text-[#5A634A]">
-              <ShieldCheck className="w-4 h-4 text-[#3D4F24]" />
+          <div className="mt-8 pt-6 border-t border-[#DCE2EA] text-center">
+            <p className="flex items-center justify-center gap-2 text-sm text-[#475569]">
+              <ShieldCheck className="w-4 h-4 text-[#162436]" />
               <span>Secured RBAC Hotel Operations</span>
             </p>
           </div>

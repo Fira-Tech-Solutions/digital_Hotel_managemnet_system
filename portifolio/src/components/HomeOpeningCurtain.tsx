@@ -58,7 +58,7 @@ export function HomeOpeningCurtain() {
       <div
         className="absolute top-0 left-0 right-0 h-1/2 will-change-transform"
         style={{
-          background: 'linear-gradient(180deg, #141B0B 0%, #1F2912 85%, #273417 100%)',
+          background: 'linear-gradient(180deg, #0E1724 0%, #162436 85%, #1E314A 100%)',
           transform: isOpen ? 'translate3d(0, -102%, 0)' : 'translate3d(0, 0%, 0)',
           transition: 'transform 1550ms cubic-bezier(0.76, 0, 0.24, 1)',
         }}
@@ -68,8 +68,8 @@ export function HomeOpeningCurtain() {
           className="absolute bottom-0 left-0 right-0 h-[1.5px] origin-center transition-opacity"
           style={{
             background:
-              'linear-gradient(90deg, rgba(250,249,245,0.25) 0%, #FFF9DF 50%, rgba(250,249,245,0.25) 100%)',
-            boxShadow: '0 0 14px 1px rgba(250, 249, 245, 0.45)',
+              'linear-gradient(90deg, rgba(244, 246, 249,0.25) 0%, #E89B4B 50%, rgba(244, 246, 249,0.25) 100%)',
+            boxShadow: '0 0 14px 1px rgba(244, 246, 249, 0.45)',
             opacity: isOpen ? 0.85 : 0,
             transitionDuration: '500ms',
           }}
@@ -80,7 +80,7 @@ export function HomeOpeningCurtain() {
       <div
         className="absolute bottom-0 left-0 right-0 h-1/2 will-change-transform"
         style={{
-          background: 'linear-gradient(0deg, #141B0B 0%, #1F2912 85%, #273417 100%)',
+          background: 'linear-gradient(0deg, #0E1724 0%, #162436 85%, #1E314A 100%)',
           transform: isOpen ? 'translate3d(0, 102%, 0)' : 'translate3d(0, 0%, 0)',
           transition: 'transform 1550ms cubic-bezier(0.76, 0, 0.24, 1)',
         }}
@@ -90,8 +90,8 @@ export function HomeOpeningCurtain() {
           className="absolute top-0 left-0 right-0 h-[1.5px] origin-center transition-opacity"
           style={{
             background:
-              'linear-gradient(90deg, rgba(250,249,245,0.25) 0%, #FFF9DF 50%, rgba(250,249,245,0.25) 100%)',
-            boxShadow: '0 0 14px 1px rgba(250, 249, 245, 0.45)',
+              'linear-gradient(90deg, rgba(244, 246, 249,0.25) 0%, #E89B4B 50%, rgba(244, 246, 249,0.25) 100%)',
+            boxShadow: '0 0 14px 1px rgba(244, 246, 249, 0.45)',
             opacity: isOpen ? 0.85 : 0,
             transitionDuration: '500ms',
           }}
@@ -105,7 +105,7 @@ export function HomeOpeningCurtain() {
           className="absolute inset-x-0 h-8 blur-xl origin-center will-change-transform"
           style={{
             background:
-              'linear-gradient(90deg, rgba(250,249,245,0.12) 0%, rgba(246,206,85,0.38) 50%, rgba(250,249,245,0.12) 100%)',
+              'linear-gradient(90deg, rgba(244, 246, 249,0.12) 0%, rgba(232, 155, 75,0.38) 50%, rgba(244, 246, 249,0.12) 100%)',
             transform: isSpreadingOrOpen ? 'scaleX(1)' : 'scaleX(0.02)',
             opacity: isOpen ? 0 : isPointOrBeyond ? 0.85 : 0,
             transition: isOpen
@@ -119,8 +119,8 @@ export function HomeOpeningCurtain() {
           className="w-full h-[2px] origin-center will-change-transform"
           style={{
             background:
-              'linear-gradient(90deg, rgba(250,249,245,0.65) 0%, #F6CE55 25%, #FFFFFF 50%, #F6CE55 75%, rgba(250,249,245,0.65) 100%)',
-            boxShadow: '0 0 14px 2px rgba(255, 251, 232, 0.75), 0 0 32px 4px rgba(246, 206, 85, 0.3)',
+              'linear-gradient(90deg, rgba(244, 246, 249,0.65) 0%, #E89B4B 25%, #FFFFFF 50%, #E89B4B 75%, rgba(244, 246, 249,0.65) 100%)',
+            boxShadow: '0 0 14px 2px rgba(244, 246, 249, 0.75), 0 0 32px 4px rgba(232, 155, 75, 0.3)',
             transform: isSpreadingOrOpen ? 'scaleX(1)' : 'scaleX(0)',
             opacity: isOpen ? 0 : isSpreadingOrOpen ? 1 : 0,
             transition: isOpen
@@ -149,7 +149,7 @@ export function HomeOpeningCurtain() {
             className="absolute w-14 h-14 rounded-full blur-md"
             style={{
               background:
-                'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(246,206,85,0.45) 45%, transparent 72%)',
+                'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(232, 155, 75,0.45) 45%, transparent 72%)',
             }}
           />
           <span
@@ -159,7 +159,7 @@ export function HomeOpeningCurtain() {
                 'linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.9) 50%, transparent 100%)',
             }}
           />
-          <span className="relative w-3 h-3 rounded-full bg-white shadow-[0_0_20px_6px_rgba(255,255,255,0.85),0_0_40px_12px_rgba(246,206,85,0.45)]" />
+          <span className="relative w-3 h-3 rounded-full bg-white shadow-[0_0_20px_6px_rgba(255,255,255,0.85),0_0_40px_12px_rgba(232, 155, 75,0.45)]" />
         </div>
       </div>
     </div>

@@ -325,31 +325,31 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F4F5F2] text-[#1F2912] p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="flex-1 overflow-y-auto bg-[#F4F6F9] text-[#162436] p-4 sm:p-6 lg:p-8 space-y-6">
       {/* Top Header & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#3D4F24]/15">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#162436]/15">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A634A]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
           <input
             type="text"
             id="input-qr-search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tables by number, zone, or token..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#3D4F24]/15 rounded-xl text-xs sm:text-sm text-[#1F2912] placeholder-[#5A634A]/60 focus:outline-none focus:border-[#3D4F24]"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#162436]/15 rounded-xl text-xs sm:text-sm text-[#162436] placeholder-[#475569]/60 focus:outline-none focus:border-[#162436]"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {locations.length > 0 && (
-            <div className="flex items-center p-1 rounded-xl bg-white border border-[#3D4F24]/15">
+            <div className="flex items-center p-1 rounded-xl bg-white border border-[#162436]/15">
               <button
                 type="button"
                 onClick={() => setActiveTab('tables')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'tables'
-                    ? 'bg-[#E59A1C] text-[#1F2912] shadow'
-                    : 'text-[#5A634A] hover:text-[#1F2912]'
+                    ? 'bg-[#C26D1F] text-white shadow'
+                    : 'text-[#475569] hover:text-[#162436]'
                 }`}
               >
                 Tables ({tables.length})
@@ -359,8 +359,8 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                 onClick={() => setActiveTab('locations')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                   activeTab === 'locations'
-                    ? 'bg-[#E59A1C] text-[#1F2912] shadow'
-                    : 'text-[#5A634A] hover:text-[#1F2912]'
+                    ? 'bg-[#C26D1F] text-white shadow'
+                    : 'text-[#475569] hover:text-[#162436]'
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -372,16 +372,16 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
           <button
             id="btn-download-all-qrs"
             onClick={handleDownloadAll}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#3D4F24] hover:bg-[#5D7430] text-white border border-[#3D4F24] hover:border-[#5D7430] transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#162436] hover:bg-[#274060] text-white border border-[#162436] hover:border-[#274060] transition-all shadow-sm cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#C27B0E]" />
+            <Download className="w-3.5 h-3.5 text-[#C26D1F]" />
             <span>Download All</span>
           </button>
 
           <button
             id="btn-add-table"
             onClick={() => setIsAddTableModalOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white shadow-md shadow-amber-500/20 transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add New QR Spot</span>
@@ -390,16 +390,16 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
       </div>
 
       {/* Live Menu Base Domain Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-[#3D4F24]/15">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-[#162436]/15">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#E59A1C]/15 border border-amber-500/25 flex items-center justify-center text-[#C27B0E] shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#C26D1F]/15 border border-amber-500/25 flex items-center justify-center text-[#C26D1F] shrink-0">
             <Globe className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5A634A]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
               Live Guest Menu QR Base Domain
             </p>
-            <p className="text-xs font-mono text-[#5D7430] truncate">
+            <p className="text-xs font-mono text-[#274060] truncate">
               {menuBaseUrl?.trim()
                 ? menuBaseUrl.trim().replace(/\/+$/, '')
                 : tables.find((t) => t.qrUrl)?.qrUrl?.replace(/\/t\/[^/]+$/, '') ||
@@ -411,9 +411,9 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-xs font-semibold text-[#1F2912] border border-[#3D4F24]/20 cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F6F9] hover:bg-[#162436]/10 text-xs font-semibold text-[#162436] border border-[#162436]/20 cursor-pointer shrink-0"
           >
-            <Settings className="w-3.5 h-3.5 text-[#C27B0E]" />
+            <Settings className="w-3.5 h-3.5 text-[#C26D1F]" />
             <span>Configure Domain in Settings</span>
           </button>
         )}
@@ -427,23 +427,23 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
             return (
               <div
                 key={loc.id}
-                className="rounded-2xl bg-white border border-[#3D4F24]/15 hover:border-[#3D4F24]/35 p-5 transition-all flex flex-col justify-between"
+                className="rounded-2xl bg-white border border-[#162436]/15 hover:border-[#162436]/35 p-5 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-start justify-between pb-3 border-b border-[#3D4F24]/15">
+                  <div className="flex items-start justify-between pb-3 border-b border-[#162436]/15">
                     <div>
-                      <h3 className="text-sm font-bold text-[#1F2912]">{loc.name}</h3>
+                      <h3 className="text-sm font-bold text-[#162436]">{loc.name}</h3>
                       <div className="flex flex-wrap gap-1 mt-1">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-[#E59A1C]/15 text-[#C27B0E]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-[#C26D1F]/15 text-[#C26D1F]">
                           {loc.type.replace(/_/g, ' ')}
                         </span>
                         {loc.floor != null && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F5F2] text-[#3D4F24]">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F6F9] text-[#162436]">
                             Floor {loc.floor}
                           </span>
                         )}
                         {loc.area && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F5F2] text-[#3D4F24]">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F6F9] text-[#162436]">
                             {loc.area}
                           </span>
                         )}
@@ -452,8 +452,8 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         loc.isActive
-                          ? 'bg-emerald-500/10 text-[#5D7430] border border-emerald-500/30'
-                          : 'bg-[#F4F5F2] text-[#5A634A]'
+                          ? 'bg-emerald-500/10 text-[#274060] border border-emerald-500/30'
+                          : 'bg-[#F4F6F9] text-[#475569]'
                       }`}
                     >
                       {loc.isActive ? 'Active' : 'Inactive'}
@@ -462,12 +462,12 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
 
                   <div className="my-5 flex flex-col items-center justify-center">
                     {qrImg ? (
-                      <div className="p-3.5 bg-white rounded-2xl shadow-xl border-4 border-[#E59A1C]/35">
+                      <div className="p-3.5 bg-white rounded-2xl shadow-xl border-4 border-[#C26D1F]/35">
                         <div className="text-center pb-1.5 border-b border-amber-200">
                           <span className="font-['Cinzel',serif] text-[9px] font-bold text-amber-900 tracking-wider uppercase block">
                             {hotelName}
                           </span>
-                          <span className="text-[8px] text-[#5A634A] block">
+                          <span className="text-[8px] text-[#475569] block">
                             {loc.floor != null ? `Floor ${loc.floor} | ` : ''}Scan to View & Order
                           </span>
                         </div>
@@ -477,14 +477,14 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="h-44 w-44 rounded-2xl border-2 border-dashed border-[#3D4F24]/20 flex items-center justify-center text-xs text-[#5A634A]">
+                      <div className="h-44 w-44 rounded-2xl border-2 border-dashed border-[#162436]/20 flex items-center justify-center text-xs text-[#475569]">
                         Generating QR...
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#3D4F24]/15 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#162436]/15 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={async () => {
@@ -495,16 +495,16 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                       link.href = href;
                       link.click();
                     }}
-                    className="flex-1 py-1.5 px-3 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-xs font-semibold text-[#1F2912] flex items-center justify-center gap-1.5"
+                    className="flex-1 py-1.5 px-3 rounded-xl bg-[#F4F6F9] hover:bg-[#162436]/10 text-xs font-semibold text-[#162436] flex items-center justify-center gap-1.5"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#C27B0E]" />
+                    <Download className="w-3.5 h-3.5 text-[#C26D1F]" />
                     <span>Stand PNG</span>
                   </button>
                   <a
                     href={locUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-1.5 px-3 rounded-xl bg-[#E59A1C]/15 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24] text-[#C27B0E] border border-[#E59A1C]/35 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                    className="py-1.5 px-3 rounded-xl bg-[#C26D1F]/15 hover:bg-[#162436] hover:text-white hover:border-[#162436] text-[#C26D1F] border border-[#C26D1F]/35 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Open</span>
@@ -528,33 +528,33 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
               id={`table-qr-card-${table.id}`}
               className={`rounded-2xl bg-white border p-5 transition-all flex flex-col justify-between ${
                 isActive
-                  ? 'border-[#3D4F24]/15 hover:border-[#3D4F24]/35 hover:shadow-xl'
-                  : 'border-dashed border-[#3D4F24]/15 opacity-75'
+                  ? 'border-[#162436]/15 hover:border-[#162436]/35 hover:shadow-xl'
+                  : 'border-dashed border-[#162436]/15 opacity-75'
               }`}
             >
               {/* Card Top */}
               <div>
-                <div className="flex items-start justify-between pb-3 border-b border-[#3D4F24]/15">
+                <div className="flex items-start justify-between pb-3 border-b border-[#162436]/15">
                   <div>
-                    <h3 className="text-sm font-bold text-[#1F2912] flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-[#162436] flex items-center gap-2">
                       {table.tableNumber}
                     </h3>
                     <div className="flex flex-wrap gap-1 mt-1">
-                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-[#F4F5F2] text-[#3D4F24]">
+                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-[#F4F6F9] text-[#162436]">
                         {table.zone}
                       </span>
                       {table.locationType && (
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-[#E59A1C]/15 text-[#C27B0E]">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-[#C26D1F]/15 text-[#C26D1F]">
                           {table.locationType.replace(/_/g, ' ')}
                         </span>
                       )}
                       {table.floor != null && (
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F5F2] text-[#5A634A]">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F6F9] text-[#475569]">
                           Fl {table.floor}
                         </span>
                       )}
                       {table.capacity != null && (
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F5F2] text-[#5A634A]">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F4F6F9] text-[#475569]">
                           {table.capacity} seats
                         </span>
                       )}
@@ -565,8 +565,8 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         isActive
-                          ? 'bg-emerald-500/10 text-[#5D7430] border border-emerald-500/30'
-                          : 'bg-[#F4F5F2] text-[#5A634A]'
+                          ? 'bg-emerald-500/10 text-[#274060] border border-emerald-500/30'
+                          : 'bg-[#F4F6F9] text-[#475569]'
                       }`}
                     >
                       {table.status}
@@ -575,8 +575,8 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                       onClick={() => onToggleTableStatus(table.id)}
                       className={`p-1.5 rounded-lg transition-colors ${
                         isActive
-                          ? 'text-[#5D7430] hover:bg-[#F4F5F2]'
-                          : 'text-[#5A634A] hover:text-[#1F2912] hover:bg-[#F4F5F2]'
+                          ? 'text-[#274060] hover:bg-[#F4F6F9]'
+                          : 'text-[#475569] hover:text-[#162436] hover:bg-[#F4F6F9]'
                       }`}
                       title={isActive ? 'Deactivate Table QR' : 'Activate Table QR'}
                     >
@@ -585,7 +585,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                     {onDeleteTable && (
                       <button
                         onClick={() => onDeleteTable(table.id)}
-                        className="p-1.5 rounded-lg text-[#5A634A] hover:text-red-600 hover:bg-[#F4F5F2] transition-colors"
+                        className="p-1.5 rounded-lg text-[#475569] hover:text-red-600 hover:bg-[#F4F6F9] transition-colors"
                         title="Delete Table"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -599,13 +599,13 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                   {isActive && qrImage ? (
                     <div
                       onClick={() => setSelectedTableId(table.id)}
-                      className="relative p-3.5 bg-white rounded-2xl shadow-lg border-4 border-[#3D4F24]/15 cursor-pointer group transition-colors hover:border-[#3D4F24]/40"
+                      className="relative p-3.5 bg-white rounded-2xl shadow-lg border-4 border-[#162436]/15 cursor-pointer group transition-colors hover:border-[#162436]/40"
                     >
                       <div className="text-center pb-1.5 border-b border-amber-200">
                         <span className="font-['Cinzel',serif] text-[9px] font-bold text-amber-900 tracking-wider uppercase block">
                           {hotelName}
                         </span>
-                        <span className="text-[8px] text-[#5A634A] block">
+                        <span className="text-[8px] text-[#475569] block">
                           Scan to View Digital Menu
                         </span>
                       </div>
@@ -622,14 +622,14 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                         </span>
                       </div>
 
-                      <div className="opacity-0 group-hover:opacity-100 absolute inset-0 bg-[#F4F5F2] rounded-xl flex items-center justify-center transition-opacity text-[#1F2912] text-xs font-semibold">
+                      <div className="opacity-0 group-hover:opacity-100 absolute inset-0 bg-[#F4F6F9] rounded-xl flex items-center justify-center transition-opacity text-[#162436] text-xs font-semibold">
                         Click to Enlarge / Print
                       </div>
                     </div>
                   ) : (
-                    <div className="h-44 w-44 rounded-2xl border-2 border-dashed border-[#3D4F24]/20 flex flex-col items-center justify-center p-4 text-center">
-                      <Smartphone className="w-8 h-8 text-[#5A634A] mb-2" />
-                      <span className="text-xs text-[#5A634A] font-medium">
+                    <div className="h-44 w-44 rounded-2xl border-2 border-dashed border-[#162436]/20 flex flex-col items-center justify-center p-4 text-center">
+                      <Smartphone className="w-8 h-8 text-[#475569] mb-2" />
+                      <span className="text-xs text-[#475569] font-medium">
                         {table.status === 'Inactive' ? 'Table QR Disabled' : 'QR Code Inactive'}
                       </span>
                       <button
@@ -638,7 +638,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                             ? onToggleTableStatus(table.id)
                             : handleRegenerateClick(table.id)
                         }
-                        className="mt-3 px-3 py-1 bg-[#E59A1C] text-[#1F2912] text-xs font-bold rounded-lg hover:bg-[#3D4F24] hover:text-white"
+                        className="mt-3 px-3 py-1 bg-[#C26D1F] text-white text-xs font-bold rounded-lg hover:bg-[#162436] hover:text-white"
                       >
                         {table.status === 'Inactive' ? 'Reactivate' : '+ Generate Code'}
                       </button>
@@ -648,20 +648,20 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
 
                 {/* Live Menu URL & Copy Token strip */}
                 {isActive && (
-                  <div className="mb-3 px-3 py-2 rounded-xl bg-white border border-[#3D4F24]/15 flex items-center justify-between gap-2">
+                  <div className="mb-3 px-3 py-2 rounded-xl bg-white border border-[#162436]/15 flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] uppercase tracking-wider text-[#5A634A] font-semibold">
+                      <p className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold">
                         Deep Link
                       </p>
-                      <p className="text-[11px] font-mono text-[#3D4F24] truncate">{menuUrl}</p>
+                      <p className="text-[11px] font-mono text-[#162436] truncate">{menuUrl}</p>
                     </div>
                     <button
                       onClick={() => handleCopy(menuUrl, `url-${table.id}`)}
-                      className="p-1.5 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#3D4F24] hover:text-[#C27B0E] shrink-0"
+                      className="p-1.5 rounded-lg bg-[#F4F6F9] hover:bg-[#162436]/10 text-[#162436] hover:text-[#C26D1F] shrink-0"
                       title="Copy Menu Link"
                     >
                       {copiedId === `url-${table.id}` ? (
-                        <Check className="w-3.5 h-3.5 text-[#5D7430]" />
+                        <Check className="w-3.5 h-3.5 text-[#274060]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -672,19 +672,19 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
 
               {/* Action Buttons */}
               {isActive && (
-                <div className="pt-3 border-t border-[#3D4F24]/15 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#162436]/15 flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleDownloadSingle(table, false)}
-                    className="flex-1 py-1.5 px-3 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-xs font-semibold text-[#1F2912] flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 py-1.5 px-3 rounded-xl bg-[#F4F6F9] hover:bg-[#162436]/10 text-xs font-semibold text-[#162436] flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {downloadSuccess === table.id ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#5D7430]" />
-                        <span className="text-[#5D7430]">Saved!</span>
+                        <Check className="w-3.5 h-3.5 text-[#274060]" />
+                        <span className="text-[#274060]">Saved!</span>
                       </>
                     ) : (
                       <>
-                        <Download className="w-3.5 h-3.5 text-[#C27B0E]" />
+                        <Download className="w-3.5 h-3.5 text-[#C26D1F]" />
                         <span>PNG</span>
                       </>
                     )}
@@ -692,11 +692,11 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
 
                   <button
                     onClick={() => handleRegenerateClick(table.id)}
-                    className="p-2 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#3D4F24] hover:text-[#C27B0E] transition-colors"
+                    className="p-2 rounded-xl bg-[#F4F6F9] hover:bg-[#162436]/10 text-[#162436] hover:text-[#C26D1F] transition-colors"
                     title="Regenerate QR Token"
                   >
                     <RefreshCw
-                      className={`w-3.5 h-3.5 ${regeneratingId === table.id ? 'animate-spin text-[#C27B0E]' : ''}`}
+                      className={`w-3.5 h-3.5 ${regeneratingId === table.id ? 'animate-spin text-[#C26D1F]' : ''}`}
                     />
                   </button>
 
@@ -704,7 +704,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                     href={menuUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-1.5 px-3 rounded-xl bg-[#E59A1C]/15 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24] text-[#C27B0E] border border-[#E59A1C]/35 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                    className="py-1.5 px-3 rounded-xl bg-[#C26D1F]/15 hover:bg-[#162436] hover:text-white hover:border-[#162436] text-[#C26D1F] border border-[#C26D1F]/35 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
                     title="Open Guest Menu in New Tab"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -721,31 +721,31 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
       {/* Enlarged QR Stand Modal with Printable Template */}
       {selectedTableForModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-          <div className="w-full max-w-md bg-[#161920] border border-[#3D4F24]/20 rounded-3xl p-6 shadow-2xl text-[#1F2912] flex flex-col items-center text-center relative">
+          <div className="w-full max-w-md bg-[#161920] border border-[#162436]/20 rounded-3xl p-6 shadow-2xl text-[#162436] flex flex-col items-center text-center relative">
             <button
               onClick={() => setSelectedTableId(null)}
-              className="absolute top-4 right-4 text-[#5A634A] hover:text-[#1F2912] p-1 rounded-lg hover:bg-[#F4F5F2]"
+              className="absolute top-4 right-4 text-[#475569] hover:text-[#162436] p-1 rounded-lg hover:bg-[#F4F6F9]"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-lg font-bold text-[#1F2912] mb-1">
+            <h3 className="text-lg font-bold text-[#162436] mb-1">
               {selectedTableForModal.tableNumber} Stand Template
             </h3>
-            <p className="text-xs text-[#5A634A] mb-2">
+            <p className="text-xs text-[#475569] mb-2">
               High-resolution QR placard linked directly to {hotelName} Guest Menu
             </p>
             <div className="flex flex-wrap items-center justify-center gap-1.5 mb-4">
-              <span className="px-2 py-0.5 rounded bg-[#F4F5F2] text-[10px] font-semibold text-[#3D4F24] uppercase">
+              <span className="px-2 py-0.5 rounded bg-[#F4F6F9] text-[10px] font-semibold text-[#162436] uppercase">
                 {selectedTableForModal.zone}
               </span>
               {selectedTableForModal.floor != null && (
-                <span className="px-2 py-0.5 rounded bg-[#F4F5F2] text-[10px] font-semibold text-[#3D4F24]">
+                <span className="px-2 py-0.5 rounded bg-[#F4F6F9] text-[10px] font-semibold text-[#162436]">
                   Floor {selectedTableForModal.floor}
                 </span>
               )}
               {selectedTableForModal.capacity != null && (
-                <span className="px-2 py-0.5 rounded bg-[#F4F5F2] text-[10px] font-semibold text-[#3D4F24]">
+                <span className="px-2 py-0.5 rounded bg-[#F4F6F9] text-[10px] font-semibold text-[#162436]">
                   {selectedTableForModal.capacity} Guests
                 </span>
               )}
@@ -767,7 +767,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                 <span className="text-xs font-extrabold uppercase tracking-widest text-amber-900 block">
                   {selectedTableForModal.tableNumber}
                 </span>
-                <span className="text-[10px] text-[#5A634A] font-medium block">
+                <span className="text-[10px] text-[#475569] font-medium block">
                   Scan for Food & Beverage Service
                 </span>
               </div>
@@ -775,10 +775,10 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
 
             {/* Token & URL copy strip */}
             {selectedTableForModal.qrToken && (
-              <div className="w-full mb-4 p-2.5 rounded-xl bg-white border border-[#3D4F24]/15 flex items-center justify-between gap-2 text-left">
+              <div className="w-full mb-4 p-2.5 rounded-xl bg-white border border-[#162436]/15 flex items-center justify-between gap-2 text-left">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] text-[#5A634A] uppercase font-semibold">QR Token</p>
-                  <p className="text-[11px] font-mono text-[#C27B0E] truncate">
+                  <p className="text-[10px] text-[#475569] uppercase font-semibold">QR Token</p>
+                  <p className="text-[11px] font-mono text-[#C26D1F] truncate">
                     {selectedTableForModal.qrToken}
                   </p>
                 </div>
@@ -786,16 +786,16 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                   onClick={() =>
                     handleCopy(selectedTableForModal.qrToken!, `tok-${selectedTableForModal.id}`)
                   }
-                  className="px-2.5 py-1.5 rounded-lg bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[11px] font-semibold text-[#1F2912] flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] hover:bg-[#162436]/10 text-[11px] font-semibold text-[#162436] flex items-center gap-1"
                 >
                   {copiedId === `tok-${selectedTableForModal.id}` ? (
                     <>
-                      <Check className="w-3 h-3 text-[#5D7430]" />
+                      <Check className="w-3 h-3 text-[#274060]" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <QrCode className="w-3 h-3 text-[#C27B0E]" />
+                      <QrCode className="w-3 h-3 text-[#C26D1F]" />
                       <span>Copy</span>
                     </>
                   )}
@@ -807,17 +807,17 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
             <div className="grid grid-cols-2 gap-2.5 w-full">
               <button
                 onClick={() => handleDownloadSingle(selectedTableForModal, true)}
-                className="py-2.5 px-3 bg-[#3D4F24] hover:bg-[#5D7430] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-[#3D4F24]"
+                className="py-2.5 px-3 bg-[#162436] hover:bg-[#274060] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-[#162436]"
               >
-                <Printer className="w-4 h-4 text-[#C27B0E]" />
+                <Printer className="w-4 h-4 text-[#C26D1F]" />
                 <span>Stand Card PNG</span>
               </button>
 
               <button
                 onClick={() => handleDownloadSingle(selectedTableForModal, false)}
-                className="py-2.5 px-3 bg-[#3D4F24] hover:bg-[#5D7430] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-[#3D4F24]"
+                className="py-2.5 px-3 bg-[#162436] hover:bg-[#274060] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-[#162436]"
               >
-                <Download className="w-4 h-4 text-[#C27B0E]" />
+                <Download className="w-4 h-4 text-[#C26D1F]" />
                 <span>Raw QR PNG</span>
               </button>
 
@@ -825,7 +825,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                 href={getTargetMenuUrl(selectedTableForModal)}
                 target="_blank"
                 rel="noreferrer"
-                className="col-span-2 py-2.5 px-3 bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20"
+                className="col-span-2 py-2.5 px-3 bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Open Live Menu</span>
@@ -838,11 +838,11 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
       {/* Add New Table Modal */}
       {isAddTableModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-[#151921] border border-[#3D4F24]/20 rounded-2xl p-6 text-[#1F2912]">
-            <h3 className="text-base font-bold text-[#1F2912] mb-3">Add Dining Table or Room QR Spot</h3>
+          <div className="w-full max-w-md bg-[#151921] border border-[#162436]/20 rounded-2xl p-6 text-[#162436]">
+            <h3 className="text-base font-bold text-[#162436] mb-3">Add Dining Table or Room QR Spot</h3>
             <form onSubmit={handleCreateNewTable} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                <label className="block text-xs font-semibold text-[#162436] mb-1">
                   Table / Room Identifier
                 </label>
                 <input
@@ -851,19 +851,19 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                   placeholder="e.g. 9, Suite 305, or Cabana 01"
                   value={newTableNum}
                   onChange={(e) => setNewTableNum(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">
                     Location Type
                   </label>
                   <select
                     value={newLocationType}
                     onChange={(e) => setNewLocationType(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] cursor-pointer"
+                    className="w-full px-3 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436] cursor-pointer"
                   >
                     <option value="RESTAURANT_TABLE">Restaurant Table</option>
                     <option value="ROOM">Hotel Room / Suite</option>
@@ -875,13 +875,13 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">
                     Dining Zone
                   </label>
                   <select
                     value={newTableZone}
                     onChange={(e) => setNewTableZone(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] cursor-pointer"
+                    className="w-full px-3 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436] cursor-pointer"
                   >
                     <option value="MAIN DINING">MAIN DINING</option>
                     <option value="TERRACE">TERRACE</option>
@@ -893,7 +893,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">
                     Floor Number
                   </label>
                   <input
@@ -902,11 +902,11 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                     max={99}
                     value={newFloor}
                     onChange={(e) => setNewFloor(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">
                     Seat Capacity
                   </label>
                   <input
@@ -915,7 +915,7 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                     max={50}
                     value={newCapacity}
                     onChange={(e) => setNewCapacity(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full px-3.5 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
               </div>
@@ -924,13 +924,13 @@ export const QrCodeScreen: React.FC<QrCodeScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddTableModalOpen(false)}
-                  className="px-3 py-1.5 text-xs text-[#5A634A] hover:text-[#1F2912]"
+                  className="px-3 py-1.5 text-xs text-[#475569] hover:text-[#162436]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-[#E59A1C] text-[#1F2912] font-bold text-xs rounded-xl"
+                  className="px-4 py-1.5 bg-[#C26D1F] text-white font-bold text-xs rounded-xl"
                 >
                   Create QR Spot
                 </button>

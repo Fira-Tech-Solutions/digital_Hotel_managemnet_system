@@ -41,8 +41,8 @@ export function Header({
       id="adama-app-header"
       className={`shrink-0 w-full z-40 px-4 md:px-8 lg:px-12 pt-[max(0.85rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between transition-colors duration-300 select-none ${
         isLanding
-          ? 'absolute top-0 left-0 right-0 bg-gradient-to-b from-[#1F2912]/90 via-[#1F2912]/45 to-transparent'
-          : 'relative bg-[#1F2912] text-[#FFFFFF] border-b border-[#E59A1C]/25 shadow-md'
+          ? 'absolute top-0 left-0 right-0 bg-gradient-to-b from-[#162436]/90 via-[#162436]/45 to-transparent'
+          : 'relative bg-[#162436] text-[#FFFFFF] border-b border-[#C26D1F]/25 shadow-md'
       }`}
     >
       {/* Left: Hamburger (mobile) + Desktop Brand */}
@@ -51,7 +51,7 @@ export function Header({
           id="btn-header-menu"
           onClick={onOpenDrawer}
           aria-label="Open navigation menu"
-          className="w-10 h-10 -ml-1 flex items-center justify-center text-[#F6CE55] hover:text-white transition-colors active:scale-95 focus:outline-none md:hidden cursor-pointer"
+          className="w-10 h-10 -ml-1 flex items-center justify-center text-[#E89B4B] hover:text-white transition-colors active:scale-95 focus:outline-none md:hidden cursor-pointer"
         >
           <Menu className="w-6 h-6 stroke-[1.8]" />
         </button>
@@ -64,10 +64,10 @@ export function Header({
           <img
             src="/logo.png"
             alt="Melka Adama Hotel"
-            className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#E59A1C]/30"
+            className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shadow-sm border border-[#C26D1F]/30"
           />
           <div className="flex flex-col items-start leading-none">
-            <span className="font-serif-luxury text-lg font-bold tracking-[0.06em] text-[#F6CE55] group-hover:text-white transition-colors">
+            <span className="font-serif-luxury text-lg font-bold tracking-[0.06em] text-[#E89B4B] group-hover:text-white transition-colors">
               Melka Adama
             </span>
             <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-[#FFFFFF]/75 mt-0.5">
@@ -79,10 +79,10 @@ export function Header({
 
       {/* Center: Mobile Brand Title / Desktop Primary Navigation */}
       <div className="flex items-center gap-2 md:hidden">
-        <img src="/logo.png" alt="Melka Adama" className="w-8 h-8 rounded-lg bg-white p-0.5 object-contain border border-[#E59A1C]/30" />
+        <img src="/logo.png" alt="Melka Adama" className="w-8 h-8 rounded-lg bg-white p-0.5 object-contain border border-[#C26D1F]/30" />
         <h1
           id="header-brand-logo"
-          className="font-serif-luxury text-lg font-bold tracking-[0.06em] text-[#F6CE55] select-none"
+          className="font-serif-luxury text-lg font-bold tracking-[0.06em] text-[#E89B4B] select-none"
         >
           Melka Adama
         </h1>
@@ -91,7 +91,7 @@ export function Header({
       {!isLanding && onSelectTab && (
         <nav
           aria-label="Desktop Navigation"
-          className="hidden md:flex items-center gap-1 bg-[#3D4F24]/55 border border-[#5D7430]/50 rounded-full p-1"
+          className="hidden md:flex items-center gap-1 bg-[#162436]/55 border border-[#274060]/50 rounded-full p-1"
         >
           {desktopTabs.map((tab) => {
             const Icon = tab.icon;
@@ -105,9 +105,9 @@ export function Header({
                 onClick={() => onSelectTab(tab.id)}
                 className={`relative px-4 py-2 rounded-xl text-xs font-semibold tracking-wide flex items-center gap-2 transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#3D4F24] text-white border border-white/25'
+                    ? 'bg-[#162436] text-white border border-white/25'
                     : hasUnsentCart
-                      ? 'text-[#F6CE55] bg-[#1F2912] border border-white/20 hover:bg-[#3D4F24]'
+                      ? 'text-[#E89B4B] bg-[#162436] border border-white/20 hover:bg-[#162436]'
                       : 'text-white/80 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -117,8 +117,8 @@ export function Header({
                   <span
                     className={`px-1.5 py-0.5 min-w-[18px] text-[10px] font-bold rounded-full flex items-center justify-center ${
                       isActive
-                        ? 'bg-[#1F2912] text-[#F6CE55]'
-                        : 'bg-[#E59A1C] text-[#1F2912]'
+                        ? 'bg-[#162436] text-[#E89B4B]'
+                        : 'bg-[#C26D1F] text-white'
                     }`}
                   >
                     {tab.badge}
@@ -140,8 +140,8 @@ export function Header({
           onClick={onTableClick}
           className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer ${
             hasScannedQr
-              ? 'bg-[#3D4F24] border-[#5D7430] text-white hover:border-white/50'
-              : 'bg-[#E59A1C] border-[#E59A1C] text-[#1F2912] font-bold hover:bg-white'
+              ? 'bg-[#162436] border-[#274060] text-white hover:border-white/50'
+              : 'bg-[#C26D1F] border-[#C26D1F] text-white font-bold hover:bg-white hover:text-[#162436]'
           }`}
           title={hasScannedQr ? 'View Scanned Location' : 'Scan Table or Room QR Code'}
         >
@@ -167,10 +167,10 @@ export function Header({
             title="Unsent items in Cart — tap to submit order"
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
-            className="md:hidden relative p-2 text-[#F6CE55] hover:text-white transition-colors cursor-pointer"
+            className="md:hidden relative p-2 text-[#E89B4B] hover:text-white transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-5 h-5" />
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#E59A1C] text-[#1F2912] text-[10px] font-bold rounded-full flex items-center justify-center shadow-md tabular-nums">
+            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#C26D1F] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-md tabular-nums">
               {cartCount}
             </span>
           </motion.button>

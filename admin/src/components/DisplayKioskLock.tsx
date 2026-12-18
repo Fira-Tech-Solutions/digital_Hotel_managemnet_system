@@ -243,10 +243,10 @@ export const DisplayKioskLockControls: React.FC<{
           <button
             type="button"
             onClick={lock.enterFullscreenSafely}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#3D4F24] border border-[#3D4F24]/20 hover:bg-[#F4F5F2] cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#162436] border border-[#162436]/20 hover:bg-[#F4F6F9] cursor-pointer"
             title="Re-enter browser full screen"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-[#C27B0E]" />
+            <Maximize2 className="w-3.5 h-3.5 text-[#C26D1F]" />
             <span>Fullscreen</span>
           </button>
         )}
@@ -258,7 +258,7 @@ export const DisplayKioskLockControls: React.FC<{
             lock.setUnlockError(null);
             lock.setIsUnlockModalOpen(true);
           }}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white shadow-md shadow-amber-500/20 transition-all cursor-pointer"
         >
           <Unlock className="w-3.5 h-3.5" />
           <span>Unlock &amp; Exit</span>
@@ -272,7 +272,7 @@ export const DisplayKioskLockControls: React.FC<{
       id={`btn-lock-fullscreen-${idPrefix}`}
       type="button"
       onClick={lock.handleOpenLockModal}
-      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#E59A1C]/15 hover:bg-[#3D4F24] hover:text-white hover:border-[#3D4F24] text-[#C27B0E] border border-[#E59A1C]/35 transition-colors cursor-pointer"
+      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#C26D1F]/15 hover:bg-[#162436] hover:text-white hover:border-[#162436] text-[#C26D1F] border border-[#C26D1F]/35 transition-colors cursor-pointer"
       title="Enter full screen and lock display with PIN"
     >
       <Maximize2 className="w-3.5 h-3.5" />
@@ -290,35 +290,35 @@ export const DisplayKioskLockModals: React.FC<{
     {/* Modal 1: Enter Fullscreen & Lock Configuration */}
     {lock.isSetupLockOpen && (
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div className="w-full max-w-md bg-white border border-[#3D4F24]/20 rounded-2xl shadow-2xl p-6 text-[#1F2912]">
-          <div className="flex items-center justify-between pb-3 border-b border-[#3D4F24]/15 mb-4">
+        <div className="w-full max-w-md bg-white border border-[#162436]/20 rounded-2xl shadow-2xl p-6 text-[#162436]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#162436]/15 mb-4">
             <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#C27B0E]" />
-              <h3 className="text-base font-bold text-[#1F2912]">Full Screen &amp; PIN Lock</h3>
+              <Lock className="w-4 h-4 text-[#C26D1F]" />
+              <h3 className="text-base font-bold text-[#162436]">Full Screen &amp; PIN Lock</h3>
             </div>
             <button
               type="button"
               onClick={() => lock.setIsSetupLockOpen(false)}
-              className="p-1 text-[#5A634A] hover:text-[#1F2912] rounded-lg hover:bg-[#F4F5F2]"
+              className="p-1 text-[#475569] hover:text-[#162436] rounded-lg hover:bg-[#F4F6F9]"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="text-xs text-[#5A634A] mb-4">
+          <p className="text-xs text-[#475569] mb-4">
             Locks this device on the {displayLabel} screen in full screen. Returning to the Admin navigation will require a verified staff PIN.
           </p>
 
           {lock.hasDbPin && (
-            <div className="mb-4 p-4 rounded-xl bg-[#E59A1C]/15 border border-[#E59A1C]/35 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#C27B0E]">
+            <div className="mb-4 p-4 rounded-xl bg-[#C26D1F]/15 border border-[#C26D1F]/35 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#C26D1F]">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Your account already has a staff PIN configured.</span>
               </div>
               <button
                 type="button"
                 onClick={lock.activateKioskLock}
-                className="w-full py-2.5 bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white text-[#1F2912] font-bold text-xs rounded-xl transition-all cursor-pointer"
+                className="w-full py-2.5 bg-[#C26D1F] hover:bg-[#162436] hover:text-white text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
               >
                 Enter Full Screen &amp; Lock Now
               </button>
@@ -326,7 +326,7 @@ export const DisplayKioskLockModals: React.FC<{
           )}
 
           <form onSubmit={lock.handleSavePinAndLock} className="space-y-3">
-            <div className="text-xs font-semibold text-[#3D4F24]">
+            <div className="text-xs font-semibold text-[#162436]">
               {lock.hasDbPin ? 'Or set a new 4–6 digit PIN before locking:' : 'Set a 4–6 digit unlock PIN before locking:'}
             </div>
 
@@ -338,7 +338,7 @@ export const DisplayKioskLockModals: React.FC<{
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-[#5A634A] mb-1">New PIN (4–6 digits)</label>
+                <label className="block text-[11px] text-[#475569] mb-1">New PIN (4–6 digits)</label>
                 <input
                   type="password"
                   inputMode="numeric"
@@ -347,11 +347,11 @@ export const DisplayKioskLockModals: React.FC<{
                   value={lock.setupPin}
                   onChange={(e) => lock.setSetupPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="••••"
-                  className="w-full px-3 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] tracking-widest font-mono focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] tracking-widest font-mono focus:outline-none focus:border-[#162436]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#5A634A] mb-1">Confirm PIN</label>
+                <label className="block text-[11px] text-[#475569] mb-1">Confirm PIN</label>
                 <input
                   type="password"
                   inputMode="numeric"
@@ -360,7 +360,7 @@ export const DisplayKioskLockModals: React.FC<{
                   value={lock.setupConfirmPin}
                   onChange={(e) => lock.setSetupConfirmPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="••••"
-                  className="w-full px-3 py-2 bg-white border border-[#3D4F24]/20 rounded-xl text-sm text-[#1F2912] tracking-widest font-mono focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full px-3 py-2 bg-white border border-[#162436]/20 rounded-xl text-sm text-[#162436] tracking-widest font-mono focus:outline-none focus:border-[#162436]"
                 />
               </div>
             </div>
@@ -369,14 +369,14 @@ export const DisplayKioskLockModals: React.FC<{
               <button
                 type="button"
                 onClick={() => lock.setIsSetupLockOpen(false)}
-                className="px-3.5 py-2 text-xs text-[#5A634A] hover:text-[#1F2912] rounded-xl"
+                className="px-3.5 py-2 text-xs text-[#475569] hover:text-[#162436] rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={lock.isSavingPin}
-                className="px-4 py-2 bg-[#3D4F24] hover:bg-[#5D7430] disabled:opacity-60 text-white border border-[#3D4F24] font-bold text-xs rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-[#162436] hover:bg-[#274060] disabled:opacity-60 text-white border border-[#162436] font-bold text-xs rounded-xl cursor-pointer"
               >
                 {lock.isSavingPin ? 'Saving PIN...' : 'Save PIN & Lock'}
               </button>
@@ -389,13 +389,13 @@ export const DisplayKioskLockModals: React.FC<{
     {/* Modal 2: Unlock PIN Pad */}
     {lock.isUnlockModalOpen && (
       <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-        <div className="w-full max-w-sm bg-white border border-[#3D4F24]/20 rounded-2xl shadow-2xl p-6 text-[#1F2912] flex flex-col items-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#E59A1C]/15 border border-[#E59A1C]/35 flex items-center justify-center mb-3 text-[#C27B0E]">
+        <div className="w-full max-w-sm bg-white border border-[#162436]/20 rounded-2xl shadow-2xl p-6 text-[#162436] flex flex-col items-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#C26D1F]/15 border border-[#C26D1F]/35 flex items-center justify-center mb-3 text-[#C26D1F]">
             <Lock className="w-6 h-6" />
           </div>
 
-          <h3 className="text-base font-bold text-[#1F2912]">Enter PIN to Exit Display</h3>
-          <p className="text-xs text-[#5A634A] text-center mt-1 mb-5">
+          <h3 className="text-base font-bold text-[#162436]">Enter PIN to Exit Display</h3>
+          <p className="text-xs text-[#475569] text-center mt-1 mb-5">
             Verify your 4–6 digit staff or manager PIN to unlock navigation.
           </p>
 
@@ -405,10 +405,10 @@ export const DisplayKioskLockModals: React.FC<{
                 key={i}
                 className={`w-3.5 h-3.5 rounded-full border transition-all ${
                   i < lock.unlockPin.length
-                    ? 'bg-[#3D4F24] border-[#3D4F24]'
+                    ? 'bg-[#162436] border-[#162436]'
                     : i < 4
                       ? 'border-slate-500 bg-transparent'
-                      : 'border-[#3D4F24]/20 bg-transparent opacity-40'
+                      : 'border-[#162436]/20 bg-transparent opacity-40'
                 }`}
               />
             ))}
@@ -426,7 +426,7 @@ export const DisplayKioskLockModals: React.FC<{
                 key={digit}
                 type="button"
                 onClick={() => lock.handleUnlockDigit(digit)}
-                className="h-12 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24] border border-[#3D4F24]/15 text-lg font-bold text-[#1F2912] hover:text-white font-mono transition-colors cursor-pointer"
+                className="h-12 rounded-xl bg-[#F4F6F9] hover:bg-[#162436] border border-[#162436]/15 text-lg font-bold text-[#162436] hover:text-white font-mono transition-colors cursor-pointer"
               >
                 {digit}
               </button>
@@ -437,7 +437,7 @@ export const DisplayKioskLockModals: React.FC<{
                 lock.setUnlockPin((prev) => prev.slice(0, -1));
                 lock.setUnlockError(null);
               }}
-              className="h-12 rounded-xl bg-white hover:bg-[#F4F5F2] border border-[#3D4F24]/15 flex items-center justify-center text-[#5A634A] hover:text-[#1F2912] transition-colors cursor-pointer"
+              className="h-12 rounded-xl bg-white hover:bg-[#F4F6F9] border border-[#162436]/15 flex items-center justify-center text-[#475569] hover:text-[#162436] transition-colors cursor-pointer"
               aria-label="Backspace"
             >
               <Delete className="w-5 h-5" />
@@ -445,7 +445,7 @@ export const DisplayKioskLockModals: React.FC<{
             <button
               type="button"
               onClick={() => lock.handleUnlockDigit('0')}
-              className="h-12 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24] border border-[#3D4F24]/15 text-lg font-bold text-[#1F2912] hover:text-white font-mono transition-colors cursor-pointer"
+              className="h-12 rounded-xl bg-[#F4F6F9] hover:bg-[#162436] border border-[#162436]/15 text-lg font-bold text-[#162436] hover:text-white font-mono transition-colors cursor-pointer"
             >
               0
             </button>
@@ -453,7 +453,7 @@ export const DisplayKioskLockModals: React.FC<{
               type="button"
               disabled={lock.unlockPin.length < 4 || lock.isVerifyingPin}
               onClick={() => lock.handleVerifyUnlock(lock.unlockPin)}
-              className="h-12 rounded-xl bg-[#E59A1C] hover:bg-[#3D4F24] hover:text-white disabled:opacity-40 text-[#1F2912] font-bold text-xs transition-all cursor-pointer"
+              className="h-12 rounded-xl bg-[#C26D1F] hover:bg-[#162436] hover:text-white disabled:opacity-40 text-white font-bold text-xs transition-all cursor-pointer"
             >
               {lock.isVerifyingPin ? '...' : 'Unlock'}
             </button>
@@ -468,7 +468,7 @@ export const DisplayKioskLockModals: React.FC<{
                 lock.setUnlockError(null);
                 lock.enterFullscreenSafely();
               }}
-              className="flex-1 py-2.5 rounded-xl bg-[#F4F5F2] hover:bg-[#3D4F24]/10 text-[#1F2912] text-xs font-semibold cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-[#F4F6F9] hover:bg-[#162436]/10 text-[#162436] text-xs font-semibold cursor-pointer"
             >
               Stay Locked
             </button>

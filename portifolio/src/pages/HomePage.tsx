@@ -108,7 +108,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="bg-white text-[#1F2912]">
+    <div className="bg-white text-[#162436]">
       <HomeOpeningCurtain />
 
       {/* Full-Bleed Horizontal Parallax Carousel with Docked Availability Bar */}
@@ -118,7 +118,7 @@ export default function HomePage() {
       <section className="py-20 sm:py-28 px-6 bg-white">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] lg:aspect-[5/6] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+            <div className="relative aspect-[4/3] lg:aspect-[5/6] rounded-2xl overflow-hidden border border-[#DCE2EA]">
               <img
                 src="/images/hero/hero-twilight-entrance.jpg"
                 alt={`${hotelName} exterior at twilight`}
@@ -129,30 +129,30 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#1F2912] leading-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#162436] leading-tight">
               Three-Star Hospitality Opposite Aba Gadaa Conference Center
             </h2>
-            <p className="text-[#5A634A] text-sm sm:text-base leading-relaxed">
+            <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
               {hotel?.description || staticHotel.description}
             </p>
 
             {/* Hairline architectural property specifications */}
-            <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+            <div className="border-t border-[#DCE2EA] divide-y divide-[#DCE2EA]">
               <div className="py-3.5 flex items-center justify-between text-sm">
-                <span className="text-[#5A634A]">Recognition</span>
-                <span className="font-semibold text-[#1F2912]">Oromia Tourism Commission 3-Star Award</span>
+                <span className="text-[#475569]">Recognition</span>
+                <span className="font-semibold text-[#162436]">Oromia Tourism Commission 3-Star Award</span>
               </div>
               <div className="py-3.5 flex items-center justify-between text-sm">
-                <span className="text-[#5A634A]">Guest Accommodation</span>
-                <span className="font-semibold text-[#1F2912] tabular-nums">{totalRoomInventory} Rooms and Suites</span>
+                <span className="text-[#475569]">Guest Accommodation</span>
+                <span className="font-semibold text-[#162436] tabular-nums">{totalRoomInventory} Rooms and Suites</span>
               </div>
               <div className="py-3.5 flex items-center justify-between text-sm">
-                <span className="text-[#5A634A]">Check-In and Check-Out</span>
-                <span className="font-semibold text-[#1F2912] tabular-nums">14:00 Arrival | 11:00 Departure</span>
+                <span className="text-[#475569]">Check-In and Check-Out</span>
+                <span className="font-semibold text-[#162436] tabular-nums">14:00 Arrival | 11:00 Departure</span>
               </div>
               <div className="py-3.5 flex items-center justify-between text-sm">
-                <span className="text-[#5A634A]">Guest Reception</span>
-                <span className="font-semibold text-[#1F2912]">24-Hour Front Desk and Free Secure Parking</span>
+                <span className="text-[#475569]">Guest Reception</span>
+                <span className="font-semibold text-[#162436]">24-Hour Front Desk and Free Secure Parking</span>
               </div>
             </div>
 
@@ -169,7 +169,7 @@ export default function HomePage() {
       </section>
 
       {/* 2. Rooms & Suites Showcase */}
-      <section className="py-20 sm:py-28 px-6 bg-[#F4F5F2] border-y border-[#E2E5DE]">
+      <section className="py-20 sm:py-28 px-6 bg-[#F4F6F9] border-y border-[#DCE2EA]">
         <div className="max-w-7xl mx-auto">
           <SectionHeader
             title="Rooms & Suites"
@@ -179,11 +179,11 @@ export default function HomePage() {
           {loading && rooms.length === 0 ? (
             <div className="grid md:grid-cols-3 gap-8">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="rounded-2xl bg-white border border-[#E2E5DE] overflow-hidden">
-                  <div className="aspect-[4/3] bg-[#E2E5DE]/60" />
+                <div key={i} className="rounded-2xl bg-white border border-[#DCE2EA] overflow-hidden">
+                  <div className="aspect-[4/3] bg-[#DCE2EA]/60" />
                   <div className="p-6 space-y-3">
-                    <div className="h-5 bg-[#E2E5DE]/60 rounded w-2/3" />
-                    <div className="h-4 bg-[#E2E5DE]/40 rounded w-1/2" />
+                    <div className="h-5 bg-[#DCE2EA]/60 rounded w-2/3" />
+                    <div className="h-4 bg-[#DCE2EA]/40 rounded w-1/2" />
                   </div>
                 </div>
               ))}
@@ -193,9 +193,9 @@ export default function HomePage() {
               {featuredRooms.map((room) => (
                 <div
                   key={room.id}
-                  className="group rounded-2xl bg-white border border-[#E2E5DE] hover:border-[#3D4F24]/50 transition-colors overflow-hidden flex flex-col h-full"
+                  className="group rounded-2xl bg-white border border-[#DCE2EA] hover:border-[#162436]/50 transition-colors overflow-hidden flex flex-col h-full"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#1F2912]">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#162436]">
                     <img
                       src={room.images?.[0] || FALLBACK_ROOM_IMG}
                       alt={room.name}
@@ -203,14 +203,14 @@ export default function HomePage() {
                       loading="lazy"
                     />
                     <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-1 rounded-md bg-[#1F2912]/85 text-[11px] text-white font-semibold tabular-nums">
+                      <span className="px-2.5 py-1 rounded-md bg-[#162436]/85 text-[11px] text-white font-semibold tabular-nums">
                         {room.availableRoomsCount} of {room.totalRoomsCount} ready
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setDetailRoom(room)}
-                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#1F2912] hover:bg-[#3D4F24] hover:text-white text-[11px] font-semibold shadow-sm transition-colors cursor-pointer"
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#162436] hover:bg-[#162436] hover:text-white text-[11px] font-semibold shadow-sm transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" /> Quick View
                     </button>
@@ -218,33 +218,33 @@ export default function HomePage() {
 
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="font-display text-xl sm:text-2xl text-[#1F2912] font-semibold mb-1.5">
+                      <h3 className="font-display text-xl sm:text-2xl text-[#162436] font-semibold mb-1.5">
                         {room.name}
                       </h3>
-                      <p className="text-[#5A634A] text-xs font-medium mb-3 tabular-nums">
+                      <p className="text-[#475569] text-xs font-medium mb-3 tabular-nums">
                         {room.bedType || 'King'} | Up to {room.maxCapacity} Guests
                         {room.sizeSqm ? ` | ${room.sizeSqm} m²` : ''}
                       </p>
-                      <p className="text-[#5A634A] text-sm leading-relaxed mb-4 line-clamp-2">
+                      <p className="text-[#475569] text-sm leading-relaxed mb-4 line-clamp-2">
                         {room.description}
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-[#E2E5DE] flex items-center justify-between gap-2">
+                    <div className="pt-4 border-t border-[#DCE2EA] flex items-center justify-between gap-2">
                       <div>
-                        <span className="text-[#3D4F24] font-display text-lg font-bold block leading-tight tabular-nums">
+                        <span className="text-[#162436] font-display text-lg font-bold block leading-tight tabular-nums">
                           {formatETB(room.basePrice)}
-                          <span className="text-[#5A634A] text-xs font-sans font-normal">/night</span>
+                          <span className="text-[#475569] text-xs font-sans font-normal">/night</span>
                         </span>
                         {room.usdBasePrice && (
-                          <span className="text-[11px] text-[#5D7430] font-medium tabular-nums">
+                          <span className="text-[11px] text-[#274060] font-medium tabular-nums">
                             International: {formatBookingMoney(room.usdBasePrice, 'USD')}
                           </span>
                         )}
                       </div>
                       <Link
                         to={`/booking?roomTypeId=${encodeURIComponent(room.id)}`}
-                        className="inline-flex items-center px-4 py-2 rounded-lg bg-[#3D4F24] text-white hover:bg-[#5D7430] text-xs font-semibold uppercase tracking-wider transition-colors"
+                        className="inline-flex items-center px-4 py-2 rounded-lg bg-[#162436] text-white hover:bg-[#274060] text-xs font-semibold uppercase tracking-wider transition-colors"
                       >
                         Reserve
                       </Link>
@@ -267,7 +267,7 @@ export default function HomePage() {
       <section className="py-20 sm:py-24 px-6 bg-white">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#DCE2EA]">
               <img
                 src={
                   featuredDishes[0]?.imageUrl ||
@@ -281,22 +281,22 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6 space-y-5">
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#162436]">
               Restaurant, Bar &amp; Lounge
             </h2>
-            <p className="text-sm sm:text-base text-[#5A634A] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
               Prepared daily by our kitchen and bar team with morning breakfast service, traditional Ethiopian specialties, grilled Rift Valley dishes, and direct table or room QR ordering.
             </p>
 
             {featuredDishes.length > 0 && (
-              <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+              <div className="border-t border-[#DCE2EA] divide-y divide-[#DCE2EA]">
                 {featuredDishes.map((dish) => (
                   <div key={dish.id} className="py-3 flex items-baseline justify-between gap-4">
                     <div>
-                      <p className="text-sm font-semibold text-[#1F2912]">{dish.name}</p>
-                      <p className="text-xs text-[#5A634A] line-clamp-1">{dish.description}</p>
+                      <p className="text-sm font-semibold text-[#162436]">{dish.name}</p>
+                      <p className="text-xs text-[#475569] line-clamp-1">{dish.description}</p>
                     </div>
-                    <span className="text-sm font-semibold text-[#3D4F24] tabular-nums shrink-0">
+                    <span className="text-sm font-semibold text-[#162436] tabular-nums shrink-0">
                       {formatETB(dish.price)}
                     </span>
                   </div>
@@ -312,7 +312,7 @@ export default function HomePage() {
                 href={menuAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#3D4F24]/30 text-[#3D4F24] hover:bg-[#3D4F24] hover:text-white text-xs font-semibold tracking-[0.1em] uppercase transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#162436]/30 text-[#162436] hover:bg-[#162436] hover:text-white text-xs font-semibold tracking-[0.1em] uppercase transition-colors"
               >
                 <span>Open Digital Menu</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -323,27 +323,27 @@ export default function HomePage() {
       </section>
 
       {/* 4. Alternating Editorial Split: Health Club & Spa */}
-      <section className="py-20 sm:py-24 px-6 bg-[#F4F5F2] border-y border-[#E2E5DE]">
+      <section className="py-20 sm:py-24 px-6 bg-[#F4F6F9] border-y border-[#DCE2EA]">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6 order-2 lg:order-1 space-y-5">
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#162436]">
               Health Club &amp; Spa
             </h2>
-            <p className="text-sm sm:text-base text-[#5A634A] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
               Complimentary fitness center and gym access for staying guests, paired with herbal steam, dry Finnish sauna, and individual massage therapy packages.
             </p>
 
-            <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+            <div className="border-t border-[#DCE2EA] divide-y divide-[#DCE2EA]">
               {wellnessServices
                 .flatMap((g) => g.services)
                 .slice(0, 4)
                 .map((srv) => (
                   <div key={srv.name} className="py-3 flex items-baseline justify-between gap-4">
                     <div>
-                      <p className="text-sm font-semibold text-[#1F2912]">{srv.name}</p>
-                      <p className="text-xs text-[#5A634A]">{srv.duration}</p>
+                      <p className="text-sm font-semibold text-[#162436]">{srv.name}</p>
+                      <p className="text-xs text-[#475569]">{srv.duration}</p>
                     </div>
-                    <span className="text-sm font-semibold text-[#3D4F24] tabular-nums shrink-0">
+                    <span className="text-sm font-semibold text-[#162436] tabular-nums shrink-0">
                       {srv.price > 0 ? formatETB(srv.price) : 'Complimentary'}
                     </span>
                   </div>
@@ -370,7 +370,7 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6 order-1 lg:order-2">
-            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#DCE2EA]">
               <img
                 src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1000&q=80"
                 alt="Melka Adama Health Club, steam, sauna, and massage suite"
@@ -386,7 +386,7 @@ export default function HomePage() {
       <section className="py-20 sm:py-24 px-6 bg-white">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E5DE]">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#DCE2EA]">
               <img
                 src="/images/hero/hero-daylight-welcome.jpg"
                 alt="Melka Adama Hotel gateway opposite Aba Gadaa Conference Center"
@@ -397,14 +397,14 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6 space-y-5">
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#162436]">
               Conference, Meeting &amp; Wedding Halls
             </h2>
-            <p className="text-sm sm:text-base text-[#5A634A] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
               Situated directly across from Aba Gadaa Conference Center, our halls accommodate institutional workshops, regional summits, executive meetings, and Adama wedding banquets.
             </p>
 
-            <div className="border-t border-[#E2E5DE] divide-y divide-[#E2E5DE]">
+            <div className="border-t border-[#DCE2EA] divide-y divide-[#DCE2EA]">
               {(eventVenues.length > 0
                 ? eventVenues.slice(0, 3).map((v) => ({
                     name: v.name,
@@ -418,8 +418,8 @@ export default function HomePage() {
                   )
               ).map((hall) => (
                 <div key={hall.name} className="py-3 flex items-baseline justify-between gap-4">
-                  <span className="text-sm font-semibold text-[#1F2912]">{hall.name}</span>
-                  <span className="text-xs text-[#5A634A] tabular-nums">{hall.meta}</span>
+                  <span className="text-sm font-semibold text-[#162436]">{hall.name}</span>
+                  <span className="text-xs text-[#475569] tabular-nums">{hall.meta}</span>
                 </div>
               ))}
             </div>
@@ -446,14 +446,14 @@ export default function HomePage() {
       </section>
 
       {/* 6. Verified Guest Conveniences */}
-      <section className="py-16 sm:py-20 px-6 bg-[#F4F5F2] border-y border-[#E2E5DE]">
+      <section className="py-16 sm:py-20 px-6 bg-[#F4F6F9] border-y border-[#DCE2EA]">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <h2 className="font-display text-3xl font-semibold text-[#1F2912]">
+              <h2 className="font-display text-3xl font-semibold text-[#162436]">
                 Guest Conveniences
               </h2>
-              <p className="text-sm text-[#5A634A] mt-2 max-w-xl">
+              <p className="text-sm text-[#475569] mt-2 max-w-xl">
                 Practical on-property amenities available to every staying guest and event delegate.
               </p>
             </div>
@@ -462,16 +462,16 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[#E2E5DE] pt-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[#DCE2EA] pt-8">
             {guestConvenienceGroups.map((group) => (
               <div key={group.category} className="space-y-3">
-                <h3 className="font-display text-lg font-semibold text-[#1F2912]">
+                <h3 className="font-display text-lg font-semibold text-[#162436]">
                   {group.category}
                 </h3>
                 <ul className="space-y-2">
                   {group.items.map((it) => (
-                    <li key={it} className="flex items-start gap-2 text-xs text-[#5A634A]">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#5D7430] shrink-0 mt-0.5" />
+                    <li key={it} className="flex items-start gap-2 text-xs text-[#475569]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#274060] shrink-0 mt-0.5" />
                       <span>{it}</span>
                     </li>
                   ))}
@@ -483,7 +483,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. Guest Perspectives */}
-      <section className="py-20 sm:py-24 px-6 bg-[#1F2912] text-white">
+      <section className="py-20 sm:py-24 px-6 bg-[#162436] text-white">
         <div className="max-w-7xl mx-auto">
           <SectionHeader title="Guest Perspectives" light />
           <div className="grid md:grid-cols-3 gap-10 border-t border-white/15 pt-10">
@@ -492,7 +492,7 @@ export default function HomePage() {
                 <div className="space-y-4">
                   <div className="flex gap-1">
                     {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="w-3.5 h-3.5 fill-[#E59A1C] text-[#E59A1C]" />
+                      <Star key={j} className="w-3.5 h-3.5 fill-[#C26D1F] text-[#C26D1F]" />
                     ))}
                   </div>
                   <p className="text-white/85 text-sm leading-relaxed">
@@ -500,7 +500,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="pt-4 border-t border-white/10">
-                  <p className="text-[#F6CE55] text-sm font-semibold">{t.author}</p>
+                  <p className="text-[#E89B4B] text-sm font-semibold">{t.author}</p>
                   <p className="text-white/65 text-xs">{t.location}</p>
                 </div>
               </div>
@@ -521,7 +521,7 @@ export default function HomePage() {
               <Link
                 key={i}
                 to="/gallery"
-                className="group relative aspect-square rounded-xl overflow-hidden border border-[#E2E5DE]"
+                className="group relative aspect-square rounded-xl overflow-hidden border border-[#DCE2EA]"
               >
                 <img
                   src={img.src}
@@ -529,8 +529,8 @@ export default function HomePage() {
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-[#1F2912]/0 group-hover:bg-[#1F2912]/35 transition-colors duration-200" />
-                <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#1F2912]/85 text-[11px] text-white font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute inset-0 bg-[#162436]/0 group-hover:bg-[#162436]/35 transition-colors duration-200" />
+                <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#162436]/85 text-[11px] text-white font-medium opacity-0 group-hover:opacity-100 transition-opacity">
                   {img.category}
                 </span>
               </Link>
@@ -545,27 +545,27 @@ export default function HomePage() {
       </section>
 
       {/* 9. Location & Direct Reservations */}
-      <section className="py-16 px-6 bg-[#F4F5F2] border-t border-[#E2E5DE]">
-        <div className="max-w-7xl mx-auto rounded-2xl bg-white border border-[#E2E5DE] p-8 sm:p-12 grid md:grid-cols-2 gap-8 items-center">
+      <section className="py-16 px-6 bg-[#F4F6F9] border-t border-[#DCE2EA]">
+        <div className="max-w-7xl mx-auto rounded-2xl bg-white border border-[#DCE2EA] p-8 sm:p-12 grid md:grid-cols-2 gap-8 items-center">
           <div className="space-y-4">
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F2912]">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#162436]">
               Plan Your Stay at Melka Adama Hotel
             </h2>
-            <div className="space-y-2.5 text-sm text-[#5A634A]">
+            <div className="space-y-2.5 text-sm text-[#475569]">
               <p className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#3D4F24] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#162436] shrink-0 mt-0.5" />
                 <span>{hotel?.address || staticHotel.address}</span>
               </p>
               <p className="flex items-center gap-2.5 tabular-nums">
-                <Phone className="w-4 h-4 text-[#3D4F24] shrink-0" />
+                <Phone className="w-4 h-4 text-[#162436] shrink-0" />
                 <span>{hotel?.contactPhone || `${staticHotel.phone} / ${staticHotel.secondaryPhone}`}</span>
               </p>
               <p className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#3D4F24] shrink-0" />
+                <Mail className="w-4 h-4 text-[#162436] shrink-0" />
                 <span>{hotel?.contactEmail || staticHotel.email}</span>
               </p>
               <p className="flex items-center gap-2.5 tabular-nums">
-                <Clock className="w-4 h-4 text-[#3D4F24] shrink-0" />
+                <Clock className="w-4 h-4 text-[#162436] shrink-0" />
                 <span>Check-in 14:00 | Check-out 11:00 | 24-Hour Front Desk | Minimum Age 18</span>
               </p>
             </div>
@@ -593,16 +593,16 @@ export default function HomePage() {
       {/* Direct Facility Inquiry Modal (Spa / Conference & Wedding Halls) */}
       {inquiryModal?.open && (
         <div
-          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#1F2912]/75 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#162436]/75 backdrop-blur-sm animate-fadeIn"
           onClick={() => setInquiryModal(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white border border-[#E2E5DE] shadow-2xl overflow-hidden animate-scaleIn"
+            className="w-full max-w-lg rounded-2xl bg-white border border-[#DCE2EA] shadow-2xl overflow-hidden animate-scaleIn"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-6 py-4 bg-[#1F2912] text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#162436] text-white">
               <div>
-                <p className="text-xs text-[#F6CE55] font-medium">Melka Adama Front Desk</p>
+                <p className="text-xs text-[#E89B4B] font-medium">Melka Adama Front Desk</p>
                 <h3 className="font-display text-xl font-semibold">{inquiryModal.title}</h3>
               </div>
               <button
@@ -630,43 +630,43 @@ export default function HomePage() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-[#162436] mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   value={inqName}
                   onChange={(e) => setInqName(e.target.value)}
                   placeholder="Abebe Bikila"
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-2.5 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Email Address</label>
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">Email Address</label>
                   <input
                     type="email"
                     required
                     value={inqEmail}
                     onChange={(e) => setInqEmail(e.target.value)}
                     placeholder="guest@example.com"
-                    className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-2.5 text-sm text-[#162436] focus:outline-none focus:border-[#162436]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D4F24] mb-1">Phone Number</label>
+                  <label className="block text-xs font-semibold text-[#162436] mb-1">Phone Number</label>
                   <input
                     type="tel"
                     value={inqPhone}
                     onChange={(e) => setInqPhone(e.target.value)}
                     placeholder="+251 9..."
-                    className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] tabular-nums focus:outline-none focus:border-[#3D4F24]"
+                    className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-2.5 text-sm text-[#162436] tabular-nums focus:outline-none focus:border-[#162436]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#3D4F24] mb-1">
+                <label className="block text-xs font-semibold text-[#162436] mb-1">
                   Preferred Date, Guests &amp; Details
                 </label>
                 <textarea
@@ -679,7 +679,7 @@ export default function HomePage() {
                       ? 'Preferred time, number of guests, and massage/steam package...'
                       : 'Event date, estimated delegates/guests, and seating/catering needs...'
                   }
-                  className="w-full rounded-xl bg-[#F4F5F2] border border-[#E2E5DE] px-4 py-2.5 text-sm text-[#1F2912] focus:outline-none focus:border-[#3D4F24] resize-none"
+                  className="w-full rounded-xl bg-[#F4F6F9] border border-[#DCE2EA] px-4 py-2.5 text-sm text-[#162436] focus:outline-none focus:border-[#162436] resize-none"
                 />
               </div>
 
@@ -687,14 +687,14 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setInquiryModal(null)}
-                  className="px-4 py-2.5 rounded-xl border border-[#E2E5DE] text-xs font-semibold text-[#3D4F24] hover:bg-[#F4F5F2] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-[#DCE2EA] text-xs font-semibold text-[#162436] hover:bg-[#F4F6F9] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={inqSubmitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3D4F24] hover:bg-[#5D7430] text-white text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#162436] hover:bg-[#274060] text-white text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {inqSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Send Request</span>
